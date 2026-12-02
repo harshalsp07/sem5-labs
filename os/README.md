@@ -12,6 +12,7 @@
 | [`lab11/`](./lab11) | Philosophers and banker's-algorithm request handling |
 | [`lab12/`](./lab12) | File-system commands (`myls`, `mymv`) and directory traversal |
 | [`labs-not-in-exam/`](./labs-not-in-exam) | Earlier labs kept for reference (boot, shell, scheduling, page replacement) |
+| [`simplified_labs/`](./simplified_labs) | Beginner-friendly standalone rewrites of Labs 1–6, with build instructions |
 | [`xv6/`](./xv6) | xv6-riscv source tree with course modifications |
 | [`notes/`](./notes) | Class notes and end-semester theory revision |
 | [`exam-kit/`](./exam-kit) | Lab-wise notes, code library, debugging commands, cheat sheet, mock papers, and coding question bank |

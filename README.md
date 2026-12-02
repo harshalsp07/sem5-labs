@@ -42,12 +42,14 @@ material for five courses.
 │   ├── lab-1/ … lab13/  # Lab assignments
 │   ├── Group Assignment 1/
 │   ├── Group_assignment_2/
+│   ├── NLP_SUBMISSION/  # Earlier GA-1 submission snapshot
 │   ├── project/         # RouterGuard: post-training MoE compression
 │   ├── lectures/
 │   └── lab-exam-prep/
 └── os/                  # Operating Systems
     ├── lab-3/ … lab12/  # Current lab assignments
     ├── labs-not-in-exam/ # Older labs kept for reference
+    ├── simplified_labs/ # Standalone rewrites of Labs 1–6
     ├── xv6/             # xv6-riscv changes
     ├── notes/
     └── exam-kit/

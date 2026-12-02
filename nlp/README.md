@@ -26,6 +26,7 @@ and the RouterGuard project on post-training compression of Mixture-of-Experts m
 
 - [`Group Assignment 1/`](./Group%20Assignment%201) — four-question NLP assignment with
   notebooks, a CLI, a dashboard, and the final report.
+- [`NLP_SUBMISSION/`](./NLP_SUBMISSION) — an earlier GA-1 submission snapshot (questions 1–4).
 - [`Group_assignment_2/`](./Group_assignment_2) — transformer implementation, training and
   evaluation scripts, plots, and the report.
 
