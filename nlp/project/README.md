@@ -20,6 +20,8 @@ parts — post-hoc router load balancing and redundancy-aware expert pruning. Th
 cd routerguard
 python -m venv .venv
 source .venv/bin/activate
+# CPU-only PyTorch first; on a CUDA/Kaggle runtime use the preinstalled build instead.
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python -m pytest tests/ -q
 ```

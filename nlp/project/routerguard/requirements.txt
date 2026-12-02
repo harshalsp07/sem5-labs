@@ -1,0 +1,12 @@
+# Kaggle provides the CUDA-enabled torch build; do not replace it blindly.
+transformers==4.48.3
+huggingface-hub>=0.24,<1.0
+datasets>=2.19,<5
+bitsandbytes>=0.43.3
+accelerate>=0.34
+safetensors
+pyyaml
+numpy
+matplotlib
+sentencepiece
+pytest

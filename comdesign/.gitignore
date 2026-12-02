@@ -1,9 +1,10 @@
-# Build artifacts and binaries
-lexer
-parser
+# Build artifacts and binaries. Source files live in this directory and are tracked.
+/Lexer/lex
+/Lexer/lexer
+/parser/parser
 lex.yy.c
-parser.tab.c
-parser.tab.h
+*.tab.c
+*.tab.h
 *.o
 *.out
 *.aux

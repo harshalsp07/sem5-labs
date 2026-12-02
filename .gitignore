@@ -89,7 +89,8 @@ comdesign/bootstrap/minicc
 # ---------------------------------------------------------------------------
 # Core dumps and local logs
 # ---------------------------------------------------------------------------
-core
+# Only a bare core dump at the repository root; source packages may be named core.
+/core
 core.*
 *.core
 vgcore.*

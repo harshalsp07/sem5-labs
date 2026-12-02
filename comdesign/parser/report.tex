@@ -1,0 +1,770 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==============================================================================
+% PACKAGES & DOCUMENT SETUP
+% ==============================================================================
+\usepackage[margin=0.85in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{fancybox}
+\usepackage{tcolorbox}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, decorations.pathreplacing}
+
+\tcbuselibrary{skins, breakable}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdfauthor={Harshal Patel, Kanad Bajpai, Kumar Utkarsh},
+    pdftitle={MiniC Syntax Parser Report}
+}
+
+% Section Spacing
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{5pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{3pt plus 1pt minus 1pt}
+
+% Colors
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codeframe}{gray}{0.80}
+\definecolor{lightblue}{HTML}{E3F2FD}
+\definecolor{lightgreen}{HTML}{E8F5E9}
+\definecolor{lightyellow}{HTML}{FFF8E1}
+\definecolor{lightred}{HTML}{FFEBEE}
+\definecolor{darkblue}{HTML}{1565C0}
+\definecolor{darkgreen}{HTML}{2E7D32}
+\definecolor{darkorange}{HTML}{E65100}
+\definecolor{newcolor}{HTML}{D32F2F}
+
+% Code Block Styling
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    aboveskip=5pt,
+    belowskip=5pt,
+    xleftmargin=8pt,
+    xrightmargin=8pt,
+    framexleftmargin=5pt,
+    framexrightmargin=5pt
+}
+
+% Tcolorbox styles
+\newtcolorbox{keyinsight}{
+    colback=lightblue,
+    colframe=darkblue,
+    fonttitle=\bfseries,
+    title={Key Insight},
+    boxrule=0.8pt,
+    arc=3pt,
+    left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newtcolorbox{newfeature}{
+    colback=lightgreen,
+    colframe=darkgreen,
+    fonttitle=\bfseries,
+    title={Extension Added},
+    boxrule=0.8pt,
+    arc=3pt,
+    left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% Document Formatting
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{3pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+
+% ==============================================================================
+% DOCUMENT CONTENT
+% ==============================================================================
+\begin{document}
+\setstretch{1.10}
+
+% ------------------------------------------------------------------------------
+% TITLE BLOCK
+% ------------------------------------------------------------------------------
+\begin{center}
+    {\LARGE \textbf{MiniC Syntax Parser}}\\[0.3em]
+    {\large Recursive-Descent on Intel 8085 \& LALR(1) via Flex/Bison}\\[0.5em]
+    {\normalsize \textbf{Harshal Patel} (B24CS016) \quad$\vert$\quad
+    \textbf{Kanad Bajpai} (B24CS018) \quad$\vert$\quad
+    \textbf{Kumar Utkarsh} (B24CS021)}
+\end{center}
+
+\vspace{0.2em}
+\hrule
+\vspace{0.8em}
+
+% ==============================================================================
+% 1. INTRODUCTION
+% ==============================================================================
+\section{Introduction}
+
+The \textbf{syntax parser} is the second phase of the compiler front-end. While the lexer answered ``\emph{what token is this?}'', the parser answers ``\emph{is this token legal here?}'' --- validating the token stream against the language grammar and implicitly building the parse tree.
+
+We present two implementations of the same grammar:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Intel 8085 Assembly:} a hand-compiled \emph{recursive-descent} parser --- one subroutine per grammar rule, one lookahead register per decision, grammar recursion carried by the hardware call stack.
+    \item \textbf{Flex + Bison:} a declarative LALR(1) parser with automatic table generation, detailed error messages, error recovery, and AST + symbol table construction.
+\end{itemize}
+
+Both consume the \emph{identical} 2-byte token records produced by the Phase-1 lexer, so the parser plugs directly onto the lexer's output with zero conversion.
+
+% --- How it fits together ---
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=4pt, minimum height=1.1cm, minimum width=2.8cm, align=center, font=\small\sffamily},
+    arrow/.style={-{Stealth[length=3mm]}, thick},
+    data/.style={font=\scriptsize\ttfamily, text=darkblue, align=center}
+]
+    \node[block, fill=lightyellow] (src) {Source Code\\{\scriptsize\texttt{2000H}}};
+    \node[block, fill=lightblue, right=1.6cm of src] (lex) {Phase A\\Scanner};
+    \node[block, fill=lightgreen, right=1.6cm of lex] (par) {Phase B\\Parser};
+    \node[block, fill=lightred!50, right=1.6cm of par] (res) {Result Flags\\{\scriptsize\texttt{7F20H+}}};
+
+    \draw[arrow] (src) -- (lex) node[midway, above, data] {ASCII};
+    \draw[arrow] (lex) -- (par) node[midway, above, data] {[Type,Val]\\at 2800H};
+    \draw[arrow] (par) -- (res) node[midway, above, data] {PARSE\_OK\\NODE\_CNT};
+
+    % Line table
+    \node[below=0.5cm of lex, font=\scriptsize\ttfamily, text=darkgreen] (lt) {Line Table @ 3000H};
+    \draw[-{Stealth}, dashed, darkgreen] (lex) -- (lt);
+    \draw[-{Stealth}, dashed, darkgreen] (lt) -| (par);
+\end{tikzpicture}
+\caption{Two-phase pipeline: scanner outputs tokens + line numbers, parser validates grammar.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{newfeature}
+The parser extends the base MiniC grammar with two capabilities:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Comparison operators} \texttt{>}~(\texttt{0AH}) and \texttt{==}~(\texttt{0BH}) --- a new, loosest-binding expression level.
+    \item \textbf{Parenthesized grouping} \texttt{(}~(\texttt{0CH}) and \texttt{)}~(\texttt{0DH}) --- introduces \emph{true recursion}: \texttt{PARSE\_FC} calls \texttt{PARSE\_E} through the 8085 call stack.
+\end{enumerate}
+On the scanner side, \texttt{==} is recognized by peeking one character ahead after \texttt{=}.
+\end{newfeature}
+
+% ==============================================================================
+% 2. GRAMMAR & TOKEN SPECIFICATION
+% ==============================================================================
+\section{Grammar and Token Specification}
+
+\subsection{Extended Context-Free Grammar}
+
+\begin{lstlisting}
+Program      -> DeclOrStmt*
+DeclOrStmt   -> Decl ';' | Stmt ';'               (dispatch on 1 lookahead)
+Decl         -> 'int' IDENT ('=' Expr)? ';'
+Stmt         -> IDENT '=' Expr                     ';'
+Expr         -> Simple ('>' | '==') Simple ?        [NEW comparison level]
+Simple       -> Term (('+' | '-') Term)*
+Term         -> Factor (('*' | '/') Factor)*
+Factor       -> IDENT | NUMBER | '(' Expr ')'       [NEW grouping recursion]
+\end{lstlisting}
+
+Precedence is encoded by the grammar structure itself --- each level of the call hierarchy binds tighter than the one above:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    level/.style={draw, rounded corners=3pt, minimum width=3cm, minimum height=0.7cm, text centered, font=\small\sffamily},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick, gray}
+]
+    \node[level, fill=lightred!30] (expr) at (0,0) {\texttt{Expr} --- comparison (\texttt{>}, \texttt{==})};
+    \node[level, fill=lightyellow!60] (simp) at (0,-1.2) {\texttt{Simple} --- addition (\texttt{+}, \texttt{-})};
+    \node[level, fill=lightblue!40] (term) at (0,-2.4) {\texttt{Term} --- multiplication (\texttt{*}, \texttt{/})};
+    \node[level, fill=lightgreen!40] (fact) at (0,-3.6) {\texttt{Factor} --- primaries (IDENT, NUM, \texttt{(...)})};
+
+    \draw[arrow] (expr) -- (simp);
+    \draw[arrow] (simp) -- (term);
+    \draw[arrow] (term) -- (fact);
+
+    \node[right=1.5cm of expr, font=\scriptsize, text=gray] {loosest};
+    \node[right=1.5cm of fact, font=\scriptsize, text=gray] {tightest};
+
+    \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, gray]
+        ([xshift=1.2cm]expr.north east) -- ([xshift=1.2cm]fact.south east)
+        node[midway, right=8pt, font=\scriptsize\sffamily, text=gray, align=center] {binding\\strength};
+\end{tikzpicture}
+\caption{Precedence hierarchy encoded by grammar levels (each subroutine calls the one below).}
+\label{fig:precedence}
+\end{figure}
+
+\subsection{Token Classes}
+Tokens are 2-byte records \texttt{[Type, Value]} at \texttt{2800H + 2k}. IDs \texttt{00H}--\texttt{09H} are unchanged from the lexer; four new tokens are added:
+
+\begin{table}[H]
+\centering\small
+\caption{Token Classes --- new tokens in \textcolor{newcolor}{\textbf{bold red}}}
+\label{tab:tokens}
+\begin{tabularx}{\textwidth}{|c|l|l|X|c|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{ID} & \textbf{Name} & \textbf{Lexeme} & \textbf{Value Byte Meaning} & \textbf{Example} \\
+\hline
+\texttt{00H} & \texttt{TOK\_EOF}    & \texttt{\textbackslash0}/\texttt{\$} & End-of-input sentinel & \texttt{00 00} \\
+\hline
+\texttt{01H} & \texttt{TOK\_INT}    & \texttt{int}  & Keyword constant \texttt{00H} & \texttt{01 00} \\
+\hline
+\texttt{02H} & \texttt{TOK\_IDENT}  & identifier    & ASCII of first character & \texttt{02 61} \\
+\hline
+\texttt{03H} & \texttt{TOK\_NUM}    & number        & 8-bit unsigned value & \texttt{03 78} \\
+\hline
+\texttt{04H}--\texttt{07H} & \texttt{+}/\texttt{-}/\texttt{*}/\texttt{/} & operators & \texttt{00H} & \texttt{04 00} \\
+\hline
+\texttt{08H} & \texttt{TOK\_EQUAL}  & \texttt{=}    & Assignment & \texttt{08 00} \\
+\hline
+\texttt{09H} & \texttt{TOK\_SEMI}   & \texttt{;}    & Terminator & \texttt{09 00} \\
+\hline
+\textcolor{newcolor}{\texttt{0AH}} & \textcolor{newcolor}{\texttt{TOK\_GT}} & \texttt{>} & Relational greater-than & \texttt{0A 00} \\
+\hline
+\textcolor{newcolor}{\texttt{0BH}} & \textcolor{newcolor}{\texttt{TOK\_EQEQ}} & \texttt{==} & Relational equality & \texttt{0B 00} \\
+\hline
+\textcolor{newcolor}{\texttt{0CH}} & \textcolor{newcolor}{\texttt{TOK\_LPAREN}} & \texttt{(} & Grouping open & \texttt{0C 00} \\
+\hline
+\textcolor{newcolor}{\texttt{0DH}} & \textcolor{newcolor}{\texttt{TOK\_RPAREN}} & \texttt{)} & Grouping close & \texttt{0D 00} \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ==============================================================================
+% 3. LL(1) PARSING THEORY
+% ==============================================================================
+\section{LL(1) Predictive Parsing Theory}
+
+A grammar is \textbf{LL(1)} when every choice between alternatives can be resolved with a single lookahead token. We verify this by computing the FIRST and FOLLOW sets:
+
+\begin{table}[H]
+\centering\small
+\caption{FIRST and FOLLOW Sets}
+\begin{tabularx}{\textwidth}{|l|X|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Nonterminal} & \textbf{FIRST} & \textbf{FOLLOW} \\
+\hline
+\texttt{DeclOrStmt} & \texttt{\{int, IDENT\}} & \texttt{\{$\perp$\}} \\
+\hline
+\texttt{Expr} & \texttt{\{IDENT, NUM, (\}} & \texttt{\{;, ), $\perp$\}} \\
+\hline
+\texttt{Simple} & \texttt{\{IDENT, NUM, (\}} & \texttt{\{;, >, ==, ), $\perp$\}} \\
+\hline
+\texttt{Term} & \texttt{\{IDENT, NUM, (\}} & \texttt{\{;, +, -, >, ==, ), $\perp$\}} \\
+\hline
+\texttt{Factor} & \texttt{\{IDENT, NUM, (\}} & \texttt{\{;, +, -, *, /, >, ==, ), $\perp$\}} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{All checks pass:} \texttt{FIRST(Decl)=\{int\}} and \texttt{FIRST(Stmt)=\{IDENT\}} are disjoint; continuation sets (\texttt{>},\texttt{==} for Expr; \texttt{+},\texttt{-} for Simple; \texttt{*},\texttt{/} for Term) are disjoint from their FOLLOW contexts; Factor's three alternatives start with disjoint tokens. \textbf{No conflicts} --- the grammar is strictly LL(1) with zero backtracking.
+
+\subsection{Predictive Parse Table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Parse Table $M[A,a]$ (\texttt{--} = error, $\varepsilon$ = empty production, $\perp$ = EOF)}
+\begin{tabularx}{\textwidth}{|l|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\rowcolor[gray]{0.92}
+& \texttt{int} & \texttt{ID} & \texttt{NUM} & \texttt{;} & \texttt{=} & \texttt{>}/\texttt{==} & \texttt{+}/\texttt{-} & \texttt{*}/\texttt{/} & \texttt{(} & \texttt{)} & $\perp$ \\
+\hline
+\texttt{DeclOrStmt} & Decl & Stmt & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\hline
+\texttt{Decl$_t$} & -- & -- & -- & $\varepsilon$ & = Expr & -- & -- & -- & -- & -- & -- \\
+\hline
+\texttt{Expr$_t$} & -- & -- & -- & $\varepsilon$ & -- & op Sim & -- & -- & -- & $\varepsilon$ & $\varepsilon$ \\
+\hline
+\texttt{Simple$_t$} & -- & -- & -- & $\varepsilon$ & -- & $\varepsilon$ & op Trm & -- & -- & $\varepsilon$ & $\varepsilon$ \\
+\hline
+\texttt{Term$_t$} & -- & -- & -- & $\varepsilon$ & -- & $\varepsilon$ & $\varepsilon$ & op Fct & -- & $\varepsilon$ & $\varepsilon$ \\
+\hline
+\texttt{Factor} & -- & ID & NUM & -- & -- & -- & -- & -- & (Expr) & -- & -- \\
+\hline
+\texttt{Program} & DS* & DS* & -- & -- & -- & -- & -- & -- & -- & -- & accept \\
+\hline
+\end{tabularx}
+\end{table}
+
+In the 8085 assembly, each ``call'' cell becomes a \texttt{CALL} instruction, each ``op'' cell becomes a \texttt{CPI}+\texttt{JZ} pair, and $\varepsilon$ cells are fall-throughs to the subroutine's exit (\texttt{RET}).
+
+% ==============================================================================
+% 4. 8085 ASSEMBLY IMPLEMENTATION
+% ==============================================================================
+\section{Intel 8085 Assembly Implementation}
+
+\subsection{Memory Architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    memblock/.style={draw, minimum width=8cm, minimum height=0.8cm, align=center, font=\small\sffamily, anchor=north},
+    addr/.style={font=\scriptsize\ttfamily, text=darkblue},
+    note/.style={font=\scriptsize, text=gray}
+]
+    \node[memblock, fill=lightyellow!50] (src) at (0,0) {Source Code (ASCII, null-terminated)};
+    \node[addr, left=0.2cm of src.north west, anchor=south east] {2000H};
+
+    \node[memblock, fill=lightblue!30, below=0pt of src] (tok) {Token Stream --- \texttt{[Type, Value]} pairs};
+    \node[addr, left=0.2cm of tok.north west, anchor=south east] {2800H};
+
+    \node[memblock, fill=lightgreen!30, below=0pt of tok] (lin) {Line Table --- 1 byte per token (line number)};
+    \node[addr, left=0.2cm of lin.north west, anchor=south east] {3000H};
+    \node[note, right=0.2cm of lin.east] {\textbf{NEW}};
+
+    \node[memblock, fill=lightred!20, below=0pt of lin] (prg) {Parser Program (scanner + parser, 1018 bytes)};
+    \node[addr, left=0.2cm of prg.north west, anchor=south east] {4000H};
+
+    \node[memblock, fill=gray!10, below=0pt of prg] (stv) {State Variables (scanner + parser blocks)};
+    \node[addr, left=0.2cm of stv.north west, anchor=south east] {7F00H};
+
+    \node[memblock, fill=gray!20, below=0pt of stv] (stk) {Call Stack (grows downward)};
+    \node[addr, left=0.2cm of stk.north west, anchor=south east] {FFFFH};
+    \node[note, right=0.2cm of stk.east] {recursion medium};
+\end{tikzpicture}
+\caption{Memory map of the 8085 parser (new regions shaded).}
+\label{fig:memmap}
+\end{figure}
+
+\subsection{Nonterminal-to-Subroutine Map}
+
+Each grammar rule becomes exactly one subroutine. Every LL(1) decision is a \texttt{CPI}/\texttt{JZ} on the lookahead register:
+
+\begin{table}[H]
+\centering\small
+\caption{Grammar rules compiled into 8085 subroutines}
+\begin{tabularx}{\textwidth}{|l|l|c|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Nonterminal} & \textbf{Subroutine} & \textbf{Entry} & \textbf{Single-Lookahead Decision} \\
+\hline
+\texttt{Program}    & \texttt{PARSE\_PG} & \texttt{40A8H} & loop while \texttt{LD\_TYPE} $\ne$ \texttt{00H} \\
+\hline
+\texttt{DeclOrStmt} & \texttt{PARSE\_DS} & \texttt{40BEH} & \texttt{01H} $\to$ Decl; \texttt{02H} $\to$ Stmt; else error \\
+\hline
+\texttt{Decl}       & \texttt{PARSE\_DC} & \texttt{40D6H} & \texttt{08H} present? $\to$ initializer branch \\
+\hline
+\texttt{Stmt}       & \texttt{PARSE\_ST} & \texttt{40FCH} & fixed shape: \texttt{IDENT = Expr ;} \\
+\hline
+\texttt{Expr}       & \texttt{PARSE\_E}  & \texttt{4112H} & \texttt{0AH}/\texttt{0BH} $\to$ right-operand \\
+\hline
+\texttt{Simple}     & \texttt{PARSE\_SM} & \texttt{4136H} & \texttt{04H}/\texttt{05H} $\to$ loop \\
+\hline
+\texttt{Term}       & \texttt{PARSE\_TM} & \texttt{415DH} & \texttt{06H}/\texttt{07H} $\to$ loop \\
+\hline
+\texttt{Factor}     & \texttt{PARSE\_FC} & \texttt{4184H} & \texttt{03H}/\texttt{02H}/\texttt{0CH}; else error \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Recursive-Descent Flow}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm and 1.5cm,
+    block/.style={draw, rounded corners=3pt, minimum height=0.8cm, minimum width=2.2cm, align=center, font=\scriptsize\sffamily, fill=white},
+    decision/.style={draw, diamond, aspect=2.2, minimum height=0.6cm, align=center, font=\scriptsize\sffamily, fill=lightyellow!60, inner sep=1pt},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick},
+    lbl/.style={font=\tiny\sffamily}
+]
+    \node[block, fill=lightblue!30] (start) {SCAN\_DONE\\preload LD\_TK};
+    \node[decision, below=0.5cm of start] (eof) {LD\_TYPE\\= EOF?};
+    \node[block, fill=lightgreen!30, below left=0.6cm and 1cm of eof] (ds) {PARSE\_DS};
+    \node[block, fill=lightred!20, below right=0.6cm and 1cm of eof] (ok) {PARSE\_OK=01H\\HLT};
+
+    \draw[arrow] (start) -- (eof);
+    \draw[arrow] (eof) -- (ds) node[midway, above left, lbl] {no};
+    \draw[arrow] (eof) -- (ok) node[midway, above right, lbl] {yes};
+
+    \node[decision, below=0.5cm of ds] (which) {LD\_TYPE?};
+    \node[block, fill=lightyellow!40, below left=0.5cm and 0.5cm of which] (dc) {PARSE\_DC\\(decl)};
+    \node[block, fill=lightyellow!40, below right=0.5cm and 0.5cm of which] (st) {PARSE\_ST\\(stmt)};
+
+    \draw[arrow] (ds) -- (which);
+    \draw[arrow] (which) -- (dc) node[midway, above left, lbl] {01H};
+    \draw[arrow] (which) -- (st) node[midway, above right, lbl] {02H};
+
+    % Loop back
+    \draw[arrow] (dc) -- ++(0,-0.6) -| ([xshift=-2.5cm]eof.west) -- (eof.west);
+    \draw[arrow] (st) -- ++(0,-0.6) -| ([xshift=3.5cm]eof.east) -- (eof.east);
+
+    % Expr chain note
+    \node[block, below=2.8cm of which, fill=gray!10, minimum width=6cm] (chain) {Expression chain: \texttt{E} $\to$ \texttt{SM} $\to$ \texttt{TM} $\to$ \texttt{FC}\\{\tiny FC with \texttt{(} calls E again --- real recursion}};
+    \draw[-{Stealth}, dashed, gray] (st.south) -- ++(0,-0.4) -- (chain.north);
+    \draw[-{Stealth}, dashed, gray] (dc.south) -- ++(0,-0.4) -| (chain.north west);
+\end{tikzpicture}
+\caption{Recursive-descent control flow: main parse loop with expression chain.}
+\label{fig:rdflow}
+\end{figure}
+
+\subsection{Key Subroutines}
+
+\textbf{1.\ Lookahead Manager (\texttt{LD\_TK}).} Loads the next 2-byte token record plus its line number into the three lookahead registers (\texttt{LD\_TYPE}, \texttt{LD\_VAL}, \texttt{LD\_LINE}) and advances both pointers.
+
+\textbf{2.\ Token Match (\texttt{MATCH}).} The \emph{only} way a token is accepted --- caller passes the expected type in register \texttt{B}; on match the lookahead advances and one leaf is counted; on mismatch, control jumps to \texttt{PARS\_ERROR}:
+\begin{lstlisting}
+MATCH:  LDA LD_TYPE
+        CMP B              ; Z=1 <=> expected type found
+        JZ MATCH_OK
+        JMP PARS_ERROR     ; fail fast, no backtracking
+MATCH_OK:
+        CALL LD_TK         ; advance lookahead
+        CALL NT_OK         ; count one matched leaf
+        RET
+\end{lstlisting}
+
+\textbf{3.\ Comparison Level (\texttt{PARSE\_E}).} The new expression level --- parses a \texttt{Simple}, then optionally a relational operator and a second \texttt{Simple}. A single-load idiom lets register \texttt{A} serve both the comparison test and the operand pass-through:
+\begin{lstlisting}
+PARSE_E:
+        CALL D_IN               ; depth bookkeeping
+        CALL PARSE_SM            ; left operand
+E_CHK:  LDA LD_TYPE
+        CPI TOK_GT   / JZ E_REL
+        CPI TOK_EQEQ / JZ E_REL
+        JMP E_OUT                ; no comparison present
+E_REL:  MOV B, A                 ; reuse A as B argument
+        CALL MATCH / CALL PARSE_SM
+E_OUT:  CALL D_OUT / CALL NT_OK / RET
+\end{lstlisting}
+
+\textbf{4.\ Grouping Recursion (\texttt{PARSE\_FC}).} The parenthesized branch is \emph{real recursion} --- \texttt{PARSE\_FC} calls \texttt{PARSE\_E}, which walks the entire \texttt{E}$\to$\texttt{SM}$\to$\texttt{TM}$\to$\texttt{FC} chain again:
+\begin{lstlisting}
+FC_PAREN:
+        MVI B, TOK_LPAREN
+        CALL MATCH               ; consume '('
+        CALL PARSE_E             ; recursive descent into the group
+        MVI B, TOK_RPAREN
+        CALL MATCH               ; closing ')'
+\end{lstlisting}
+
+\textbf{5.\ Fail-Fast Error Handler (\texttt{PARS\_ERROR}).} Records a complete diagnostic context (offending token type, source line, and memory address) and halts:
+\begin{lstlisting}
+PARS_ERROR:
+        XRA A  /  STA PARSE_OK   ; 00H = rejected
+        LDA LD_TYPE  /  STA ERR_TOK
+        LDA LD_LINE  /  STA ERR_LINE
+        LHLD PARSE_PTR  /  DCX H  /  DCX H
+        SHLD ERR_ADDR             ; points at the bad record
+        JMP PARS_HALT
+\end{lstlisting}
+
+\subsection{Parser State Variables (\texttt{7F20H--7F2FH})}
+
+\begin{table}[H]
+\centering\small
+\caption{Result flags, counters, and error context}
+\begin{tabularx}{\textwidth}{|l|c|l|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Address} & \textbf{Size} & \textbf{Name} & \textbf{Purpose} \\
+\hline
+\texttt{7F20H} & 1 & \texttt{PARSE\_OK}  & \texttt{01H} accepted / \texttt{00H} rejected \\
+\hline
+\texttt{7F21H} & 1 & \texttt{STMT\_CNT}  & Declarations + statements successfully parsed \\
+\hline
+\texttt{7F22H} & 1 & \texttt{NODE\_CNT}  & Parse-tree size (leaves + nonterminal completions) \\
+\hline
+\texttt{7F23H} & 1 & \texttt{DEPTH}      & Current recursion depth (0 when halted if balanced) \\
+\hline
+\texttt{7F24H} & 1 & \texttt{MAX\_DEPTH} & Peak depth $= 4 + 4 \times \text{paren nesting}$ \\
+\hline
+\texttt{7F25H} & 2 & \texttt{PARSE\_PTR} & Token stream read pointer \\
+\hline
+\texttt{7F29H} & 1 & \texttt{ERR\_TOK}   & Type code of the offending token (\texttt{00H} = none) \\
+\hline
+\texttt{7F2AH} & 1 & \texttt{ERR\_LINE}  & Source line of the offending token \\
+\hline
+\texttt{7F2BH} & 2 & \texttt{ERR\_ADDR}  & Address of the offending record in the \texttt{2800H} stream \\
+\hline
+\texttt{7F2DH} & 1 & \texttt{LD\_TYPE}   & Current lookahead token type \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Node Counting and Recursion Depth}
+
+\texttt{NODE\_CNT} counts every \emph{matched token leaf} (in \texttt{MATCH\_OK}) plus every \emph{completed nonterminal} (each rule calls \texttt{NT\_OK} once before returning). Verified ledger for the reference program:
+
+\begin{table}[H]
+\centering\small
+\caption{Node ledger --- reference program (total = 51 = \texttt{33H})}
+\begin{tabularx}{\textwidth}{|X|c|X|c|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Statement} & \textbf{Leaves} & \textbf{Nonterminal Completions} & \textbf{Total} \\
+\hline
+\texttt{int a;} & 3 & \texttt{decl} $\times 1$ & \textbf{4} \\
+\hline
+\texttt{int b = 5;} & 5 & \texttt{decl, expr, simple, term, factor} & \textbf{10} \\
+\hline
+\texttt{int c = a*b+3;} & 9 & \texttt{decl, expr, simple, term}$\times 2$, \texttt{factor}$\times 3$ & \textbf{17} \\
+\hline
+\texttt{int d;} & 3 & \texttt{decl} $\times 1$ & \textbf{4} \\
+\hline
+\texttt{d = c-b*2;} & 8 & \texttt{stmt, expr, simple, term}$\times 2$, \texttt{factor}$\times 3$ & \textbf{16} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Recursion depth follows a closed form, verified on all samples:
+\[
+\texttt{MAX\_DEPTH} = 4 + 4 \times \text{(paren nesting depth)}
+\]
+For instance, \texttt{(24-5)*3} has one level of nesting $\Rightarrow$ $4 + 4 \times 1 = 8$ (\texttt{08H}).
+
+% ==============================================================================
+% 5. PARSE TREE VISUALIZATION
+% ==============================================================================
+\subsection{Parse Tree: \texttt{d = c - b * 2;}}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    treenode/.style={draw, rounded corners=2pt, minimum height=0.55cm, minimum width=1cm, align=center, font=\scriptsize\sffamily},
+    leaf/.style={treenode, fill=lightgreen!40},
+    internal/.style={treenode, fill=lightblue!30},
+    level distance=1.1cm,
+    sibling distance=1.6cm,
+    edge from parent/.style={draw, -{Stealth[length=2mm]}, thick}
+]
+    \node[internal] (stmt) {$\langle$stmt$\rangle$}
+        child { node[leaf] {IDENT d} }
+        child { node[leaf] {=} }
+        child { node[internal] {$\langle$expr$\rangle$}
+            child { node[internal] {$\langle$simple$\rangle$}
+                child { node[internal] {$\langle$term$\rangle$}
+                    child { node[leaf] {c} }
+                }
+                child { node[leaf] {$-$} }
+                child { node[internal] {$\langle$term$\rangle$}
+                    child { node[leaf] {b} }
+                    child { node[leaf] {*} }
+                    child { node[leaf] {2} }
+                }
+            }
+        }
+        child { node[leaf] {semi} }
+    ;
+\end{tikzpicture}
+\caption{Implicit parse tree for \texttt{d = c - b * 2;} (8 leaves + 8 nonterminals = 16 nodes).}
+\label{fig:parsetree}
+\end{figure}
+
+% ==============================================================================
+% 5. FLEX/BISON IMPLEMENTATION
+% ==============================================================================
+\section{Flex/Bison High-Level Implementation}
+
+The same grammar is declared once in BNF; Bison derives the LALR(1) tables automatically. Key differences from the 8085 build:
+
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Error recovery:} \texttt{item: error TOK\_SEMI} resynchronizes at the next \texttt{;}, so one faulty statement does not terminate analysis.
+    \item \textbf{Semantic values:} each grammar rule action builds an AST node (\texttt{N\_DECL}, \texttt{N\_ASSIGN}, \texttt{N\_VAR}, \texttt{N\_NUM}, \texttt{N\_BIN}) and populates a symbol table with 8085-style addresses (\texttt{3800H+i}).
+    \item \textbf{Diagnostics:} \texttt{\%define parse.error detailed} + token string aliases produce messages like \texttt{unexpected '=', expecting identifier}.
+\end{itemize}
+
+\begin{lstlisting}[caption={Core grammar rules in \texttt{parser.y}}]
+decl   : TOK_INT TOK_IDENT decl_tail TOK_SEMI  { add symbol; build decl node }
+assign : TOK_IDENT TOK_EQUAL expr TOK_SEMI     { lookup symbol; record assign }
+expr   : simple | simple TOK_GT simple | simple TOK_EQEQ simple
+simple : simple TOK_PLUS term | simple TOK_MINUS term | term
+term   : term TOK_STAR factor | term TOK_SLASH factor | factor
+factor : TOK_IDENT | TOK_NUM | TOK_LPAREN expr TOK_RPAREN
+\end{lstlisting}
+
+The scanner bridge (\texttt{parser.l}) uses the \emph{same numeric token codes} as the 8085 layout, keeping both implementations aligned.
+
+% ==============================================================================
+% 6. WORKED EXAMPLE
+% ==============================================================================
+\section{Worked Example and Memory Trace}
+
+Reference program (embedded as \texttt{DB} bytes at \texttt{2000H} --- the simulator needs no setup):
+\begin{lstlisting}
+int a;
+int b = 5;
+int c = a * b + 3;
+int d;
+d = c - b * 2;
+\end{lstlisting}
+
+\subsection{Token Stream at \texttt{2800H}}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Token stream (28 tokens + EOF sentinel)}
+\begin{tabularx}{\textwidth}{|c|c|l|c|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{\#} & \textbf{Address} & \textbf{Tokens} & \textbf{Type IDs} & \textbf{Source} \\
+\hline
+0--2 & \texttt{2800H} & INT, IDENT, SEMI & \texttt{01,02,09} & \texttt{int a ;} \\
+\hline
+3--7 & \texttt{2806H} & INT, IDENT, EQUAL, NUM, SEMI & \texttt{01,02,08,03,09} & \texttt{int b = 5 ;} \\
+\hline
+8--16 & \texttt{2810H} & INT, IDENT, EQUAL, IDENT, STAR, IDENT, PLUS, NUM, SEMI & -- & \texttt{int c = a * b + 3 ;} \\
+\hline
+17--19 & \texttt{2822H} & INT, IDENT, SEMI & -- & \texttt{int d ;} \\
+\hline
+20--27 & \texttt{2828H} & IDENT, EQUAL, IDENT, MINUS, IDENT, STAR, NUM, SEMI & -- & \texttt{d = c - b * 2 ;} \\
+\hline
+28 & \texttt{2838H} & EOF & \texttt{00} & end \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Line Table at \texttt{3000H}}
+One byte per token: \texttt{3000H + k} = line number of token $k$. The EOF sentinel rides on line 7.
+\begin{lstlisting}
+3000H: 02 02 02 | 03 03 03 03 03 | 04 04 04 04 04 04 04 04 04 | 05 05 05 | 06 ... 06 | 07
+       #0-#2      #3-#7              #8-#16                       #17-#19     #20-#27    EOF
+\end{lstlisting}
+
+\subsection{Parser Result Flags at Halt}
+
+\begin{table}[H]
+\centering\small
+\caption{Parser state after successful parse of the reference program}
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Field} & \textbf{Value} & \textbf{Meaning} \\
+\hline
+\texttt{PARSE\_OK}  & \texttt{01H} & \textbf{SYNTAX ACCEPTED} \\
+\hline
+\texttt{STMT\_CNT}  & \texttt{05H} & 5 units (4 declarations + 1 assignment) \\
+\hline
+\texttt{NODE\_CNT}  & \texttt{33H} & 51 nodes (28 leaves + 23 nonterminals) \\
+\hline
+\texttt{MAX\_DEPTH} & \texttt{04H} & flat expressions: baseline depth 4 \\
+\hline
+\texttt{DEPTH}      & \texttt{00H} & stack fully balanced \\
+\hline
+\texttt{PARSE\_PTR} & \texttt{283AH} & entire stream consumed \\
+\hline
+\texttt{ERR\_*}     & \texttt{00H} & no errors \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Error Sample Trace (\texttt{int = 7;} on line 3)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    block/.style={draw, rounded corners=3pt, minimum height=0.7cm, align=center, font=\scriptsize\sffamily},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+    \node[block, fill=lightgreen!30, minimum width=2.8cm] (s1) at (0,0) {Stmt 1: \texttt{int a = 5;}\\parsed OK};
+    \node[block, fill=lightred!40, minimum width=3.2cm, right=1cm of s1] (s2) {\texttt{int = 7;}\\expected IDENT, got \texttt{=}};
+    \node[block, fill=gray!15, minimum width=2.2cm, right=1cm of s2] (s3) {Stmt 3, 4\\not reached};
+
+    \draw[arrow] (s1) -- (s2);
+    \draw[arrow, dashed, gray] (s2) -- (s3) node[midway, above, font=\tiny\sffamily] {8085: halts here};
+
+    \node[below=0.5cm of s2, font=\scriptsize\ttfamily, text=newcolor] {ERR\_TOK=08H \quad ERR\_LINE=03 \quad ERR\_ADDR=280CH};
+\end{tikzpicture}
+\caption{Fail-fast error: parser halts at the first mismatch with full diagnostic context.}
+\label{fig:error}
+\end{figure}
+
+The 8085 parser halts at the first error by design. The Bison parser, in contrast, reports \emph{all} errors with resynchronization and exits with code 1.
+
+% ==============================================================================
+% 7. COMPARATIVE EVALUATION
+% ==============================================================================
+\section{Comparative Evaluation}
+
+\begin{table}[H]
+\centering\small
+\caption{8085 Recursive Descent vs.\ Flex/Bison LALR(1)}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|X|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Metric} & \textbf{8085 Recursive Descent} & \textbf{Flex/Bison LALR(1)} \\
+\hline
+Design paradigm & hand-compiled LL(1); one \texttt{CALL} per derivation & table-driven; automaton from BNF \\
+\hline
+Decision mechanism & \texttt{CPI} + \texttt{JZ} on one lookahead register & packed automaton tables \\
+\hline
+Grammar recursion & hardware call stack (\texttt{CALL}/\texttt{RET}) & explicit engine-managed parse stack \\
+\hline
+Semantics & syntax counters only & full AST + symbol table \\
+\hline
+Error model & \textbf{fail-fast}: first error halts & \textbf{recovering}: multiple errors, \texttt{error ;} resync \\
+\hline
+Footprint & $\sim$1.0 KB, zero dependencies & tens of KB (C runtime + tables) \\
+\hline
+Extensibility & manual: new branch per rule & one grammar line $\to$ new table rows \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{keyinsight}
+The two parsers are \emph{complementary teaching artifacts}. The 8085 parser exposes every accept/reject decision at instruction granularity --- you can watch the \texttt{CMP B}/\texttt{JZ} decisions tick through the simulator. The Bison parser demonstrates industrial practice: declare the grammar once, get error recovery and AST construction for free.
+\end{keyinsight}
+
+% ==============================================================================
+% 8. TESTING & VERIFICATION
+% ==============================================================================
+\section{Testing and Verification}
+
+Four test programs exercise every new feature. All values were confirmed by instruction-level simulation and hand-derived ledgers:
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Verified results across all samples}
+\begin{tabularx}{\textwidth}{|X|X|c|c|c|c|c|X|}
+\hline
+\rowcolor[gray]{0.92}
+\textbf{Sample} & \textbf{Focus} & \textbf{OK} & \textbf{STMT} & \textbf{NODE} & \textbf{TOK} & \textbf{MAX\_D} & \textbf{Error Fields} \\
+\hline
+\texttt{sample1.mc} & reference parity & \texttt{01} & \texttt{05} & \texttt{33} & \texttt{1C} & \texttt{04} & --- \\
+\hline
+\texttt{sample2.mc} & \texttt{(24-5)*3}, grouping & \texttt{01} & \texttt{03} & \texttt{3C} & \texttt{1D} & \texttt{08} & --- \\
+\hline
+\texttt{sample3.mc} & \texttt{a+b>25}, \texttt{a==b-2} & \texttt{01} & \texttt{04} & \texttt{38} & \texttt{1A} & \texttt{04} & --- \\
+\hline
+\texttt{error\_sample} & \texttt{int=7;} malformed & \texttt{00} & \texttt{01} & \texttt{0B} & \texttt{12} & \texttt{04} & \texttt{08H}, ln 3, \texttt{280CH} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Equivalence checks:}
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Lexer parity:} \texttt{sample1}'s token stream is byte-identical to the Phase-1 lexer's output.
+    \item \textbf{Depth formula:} \texttt{MAX\_DEPTH} = \texttt{04H} (flat) and \texttt{08H} (one paren level), matching $4 + 4n$.
+    \item \textbf{Accept/reject match:} Flex/Bison accepts samples 1--3 (exit 0) and rejects sample 4 (exit 1) --- verdicts agree with the 8085 build on all four cases.
+    \item \textbf{Stack balance:} \texttt{DEPTH} returns to \texttt{00H} on every accepted run.
+\end{enumerate}
+
+% ==============================================================================
+% 9. CONCLUSION
+% ==============================================================================
+\section{Conclusion}
+
+The MiniC Syntax Parser completes the two-phase compiler front-end. The \textbf{8085 recursive-descent parser} demonstrates that an LL(1) grammar can literally become machine code --- one lookahead register, one subroutine per nonterminal, the hardware call stack carrying grammar recursion, and eight bytes of memory flags fully enumerating the parse result. The \textbf{Flex/Bison parser} demonstrates the industrial workflow --- declare the grammar once, receive table generation, detailed diagnostics, error recovery, and AST construction. Both consume the same token protocol, agree on accept/reject across all test cases, and document the same parse trees.
+
+\end{document}
