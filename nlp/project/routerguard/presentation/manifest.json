@@ -1,0 +1,167 @@
+{
+  "source_runs": {
+    "sign": [
+      "routerguard-kaggle-results.zip",
+      "20261115-132639_unknown_kaggle_full"
+    ],
+    "prop": [
+      "routerguard-kaggle-results-propotional.zip",
+      "20261115-192307_unknown_kaggle_proportional"
+    ],
+    "lb": [
+      "routerguard-kaggle-results-layer-budget.zip",
+      "20261115-214158_unknown_kaggle_layer_budget"
+    ]
+  },
+  "frame_count": 21,
+  "element_count": 907,
+  "slides": [
+    {
+      "number": 0,
+      "title": "RouterGuard",
+      "file": "slides/00-routerguard.excalidraw",
+      "preview": "previews/00-routerguard.svg",
+      "element_count": 20
+    },
+    {
+      "number": 1,
+      "title": "Why compress an MoE?",
+      "file": "slides/01-why-compress-an-moe.excalidraw",
+      "preview": "previews/01-why-compress-an-moe.svg",
+      "element_count": 26
+    },
+    {
+      "number": 2,
+      "title": "Where do we intervene?",
+      "file": "slides/02-where-do-we-intervene.excalidraw",
+      "preview": "previews/02-where-do-we-intervene.svg",
+      "element_count": 32
+    },
+    {
+      "number": 3,
+      "title": "One token inside an MoE block",
+      "file": "slides/03-one-token-inside-an-moe-block.excalidraw",
+      "preview": "previews/03-one-token-inside-an-moe-block.svg",
+      "element_count": 31
+    },
+    {
+      "number": 4,
+      "title": "A tiny routing example",
+      "file": "slides/04-a-tiny-routing-example.excalidraw",
+      "preview": "previews/04-a-tiny-routing-example.svg",
+      "element_count": 65
+    },
+    {
+      "number": 5,
+      "title": "Calibration is not gradient training",
+      "file": "slides/05-calibration-is-not-gradient-training.excalidraw",
+      "preview": "previews/05-calibration-is-not-gradient-training.svg",
+      "element_count": 22
+    },
+    {
+      "number": 6,
+      "title": "How the balancing update works",
+      "file": "slides/06-how-the-balancing-update-works.excalidraw",
+      "preview": "previews/06-how-the-balancing-update-works.svg",
+      "element_count": 25
+    },
+    {
+      "number": 7,
+      "title": "What does redundancy mean?",
+      "file": "slides/07-what-does-redundancy-mean.excalidraw",
+      "preview": "previews/07-what-does-redundancy-mean.svg",
+      "element_count": 27
+    },
+    {
+      "number": 8,
+      "title": "What physical pruning changes",
+      "file": "slides/08-what-physical-pruning-changes.excalidraw",
+      "preview": "previews/08-what-physical-pruning-changes.svg",
+      "element_count": 182
+    },
+    {
+      "number": 9,
+      "title": "How we test the hypothesis",
+      "file": "slides/09-how-we-test-the-hypothesis.excalidraw",
+      "preview": "previews/09-how-we-test-the-hypothesis.svg",
+      "element_count": 39
+    },
+    {
+      "number": 10,
+      "title": "Engineering checks and evidence",
+      "file": "slides/10-engineering-checks-and-evidence.excalidraw",
+      "preview": "previews/10-engineering-checks-and-evidence.svg",
+      "element_count": 24
+    },
+    {
+      "number": 11,
+      "title": "What the metrics tell us",
+      "file": "slides/11-what-the-metrics-tell-us.excalidraw",
+      "preview": "previews/11-what-the-metrics-tell-us.svg",
+      "element_count": 46
+    },
+    {
+      "number": 12,
+      "title": "Result 1 / balance transfers",
+      "file": "slides/12-result-1---balance-transfers.excalidraw",
+      "preview": "previews/12-result-1---balance-transfers.svg",
+      "element_count": 47
+    },
+    {
+      "number": 13,
+      "title": "Result 2 / frequency wins",
+      "file": "slides/13-result-2---frequency-wins.excalidraw",
+      "preview": "previews/13-result-2---frequency-wins.svg",
+      "element_count": 52
+    },
+    {
+      "number": 14,
+      "title": "Result 3 / storage is not quality",
+      "file": "slides/14-result-3---storage-is-not-quality.excalidraw",
+      "preview": "previews/14-result-3---storage-is-not-quality.svg",
+      "element_count": 40
+    },
+    {
+      "number": 15,
+      "title": "Result 4 / layer budgets collapsed",
+      "file": "slides/15-result-4---layer-budgets-collapsed.excalidraw",
+      "preview": "previews/15-result-4---layer-budgets-collapsed.svg",
+      "element_count": 61
+    },
+    {
+      "number": 16,
+      "title": "What MMLU and throughput do not prove",
+      "file": "slides/16-what-mmlu-and-throughput-do-not-prove.excalidraw",
+      "preview": "previews/16-what-mmlu-and-throughput-do-not-prove.svg",
+      "element_count": 44
+    },
+    {
+      "number": 17,
+      "title": "What we built vs what we ran",
+      "file": "slides/17-what-we-built-vs-what-we-ran.excalidraw",
+      "preview": "previews/17-what-we-built-vs-what-we-ran.svg",
+      "element_count": 38
+    },
+    {
+      "number": 18,
+      "title": "The conclusion we can defend",
+      "file": "slides/18-the-conclusion-we-can-defend.excalidraw",
+      "preview": "previews/18-the-conclusion-we-can-defend.svg",
+      "element_count": 25
+    },
+    {
+      "number": 19,
+      "title": "Viva questions / short answers",
+      "file": "slides/19-viva-questions---short-answers.excalidraw",
+      "preview": "previews/19-viva-questions---short-answers.svg",
+      "element_count": 42
+    },
+    {
+      "number": 20,
+      "title": "How to present and show the evidence",
+      "file": "slides/20-how-to-present-and-show-the-evidence.excalidraw",
+      "preview": "previews/20-how-to-present-and-show-the-evidence.svg",
+      "element_count": 19
+    }
+  ]
+}

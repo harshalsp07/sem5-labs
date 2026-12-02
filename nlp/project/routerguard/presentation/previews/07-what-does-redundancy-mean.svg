@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">07 / What does redundancy mean?</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Compare expert outputs on the same inputs — not their names or usage counts.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Implementation: similarity.py + prune.py; all experts run during this calibration analysis.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">07</text>
+<rect x="64" y="225" width="380" height="120" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="254.0" y="277.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#865b17">Common calibration</text>
+<text x="254.0" y="314.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#865b17">hidden states h</text>
+<rect x="575" y="225" width="330" height="105" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="740.0" y="288.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#2b2521">Expert E1(h)</text>
+<polyline points="452,285 566,277" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="390" width="330" height="105" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="740.0" y="453.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#2b2521">Expert E2(h)</text>
+<polyline points="452,285 566,442" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="555" width="330" height="105" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="740.0" y="618.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#2b2521">… Expert E64(h)</text>
+<polyline points="452,285 566,607" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1020" y="340" width="356" height="190" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="1198.0" y="393.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">Mean-center outputs</text>
+<text x="1198.0" y="428.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">↓</text>
+<text x="1198.0" y="463.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">Cosine similarity</text>
+<text x="1198.0" y="498.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">matrix per layer</text>
+<polyline points="912,277 1011,435" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="912,442 1011,435" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="912,607 1011,435" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="64" y="724.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="start" fill="#2b2521">Greedy removal: low uniqueness + utilization signal → remove → recompute.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#7a2e2e">Similar outputs on sampled text are evidence to test, not proof that two experts are interchangeable.</text>
+</svg>

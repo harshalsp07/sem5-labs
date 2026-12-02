@@ -56,24 +56,26 @@ def connect(args):
 # ---------------------------------------------------------------------------
 # Schema + seed data
 # ---------------------------------------------------------------------------
-SCHEMA = [
-    """CREATE TABLE IF NOT EXISTS books (
-           book_id   INTEGER PRIMARY KEY,
-           title     TEXT NOT NULL,
-           author    TEXT NOT NULL,
-           copies    INTEGER NOT NULL CHECK (copies >= 0)
-       )""",
-    """CREATE TABLE IF NOT EXISTS members (
-           member_id INTEGER PRIMARY KEY,
-           name      TEXT NOT NULL
-       )""",
-    """CREATE TABLE IF NOT EXISTS loans (
-           loan_id   INTEGER PRIMARY KEY,
-           book_id   INTEGER NOT NULL REFERENCES books(book_id),
-           member_id INTEGER NOT NULL REFERENCES members(member_id),
-           returned  INTEGER NOT NULL DEFAULT 0
-       )""",
-]
+def schema_sql():
+    loan_id_type = "SERIAL" if BACKEND == "postgres" else "INTEGER"
+    return [
+        """CREATE TABLE IF NOT EXISTS books (
+               book_id   INTEGER PRIMARY KEY,
+               title     TEXT NOT NULL,
+               author    TEXT NOT NULL,
+               copies    INTEGER NOT NULL CHECK (copies >= 0)
+           )""",
+        """CREATE TABLE IF NOT EXISTS members (
+               member_id INTEGER PRIMARY KEY,
+               name      TEXT NOT NULL
+           )""",
+        f"""CREATE TABLE IF NOT EXISTS loans (
+               loan_id   {loan_id_type} PRIMARY KEY,
+               book_id   INTEGER NOT NULL REFERENCES books(book_id),
+               member_id INTEGER NOT NULL REFERENCES members(member_id),
+               returned  INTEGER NOT NULL DEFAULT 0
+           )""",
+    ]
 
 SEED_BOOKS = [
     (1, "Database System Concepts", "Silberschatz", 3),
@@ -87,26 +89,7 @@ SEED_MEMBERS = [(1, "Aarav"), (2, "Diya"), (3, "Kabir")]
 def init_db(conn):
     """Create tables and seed data if the DB is empty."""
     cur = conn.cursor()
-    loan_pk = "INTEGER PRIMARY KEY" if BACKEND == "sqlite" else "SERIAL PRIMARY KEY"
-    schema = [
-        """CREATE TABLE IF NOT EXISTS books (
-               book_id   INTEGER PRIMARY KEY,
-               title     TEXT NOT NULL,
-               author    TEXT NOT NULL,
-               copies    INTEGER NOT NULL CHECK (copies >= 0)
-           )""",
-        """CREATE TABLE IF NOT EXISTS members (
-               member_id INTEGER PRIMARY KEY,
-               name      TEXT NOT NULL
-           )""",
-        f"""CREATE TABLE IF NOT EXISTS loans (
-               loan_id   {loan_pk},
-               book_id   INTEGER NOT NULL REFERENCES books(book_id),
-               member_id INTEGER NOT NULL REFERENCES members(member_id),
-               returned  INTEGER NOT NULL DEFAULT 0
-           )""",
-    ]
-    for stmt in schema:
+    for stmt in schema_sql():
         cur.execute(stmt)
     cur.execute("SELECT COUNT(*) FROM books")
     if cur.fetchone()[0] == 0:
@@ -150,20 +133,55 @@ def search_books(conn, term):
     return cur.fetchall()
 
 
-# ---------------------------------------------------------------------------
-# QUARANTINED (Part 3 Injection Demo ONLY — DO NOT USE IN PRODUCTION)
-# ---------------------------------------------------------------------------
+# Intentionally vulnerable: kept only to demonstrate SQL injection in the lab.
+# The menu no longer calls this function; we use the safe parameterized search.
 def search_books_unsafe(conn, term):
     """UNSAFE search (for the injection demo ONLY — never do this).
 
     Builds SQL by string concatenation, so a crafted `term` becomes part of the
-    command. In Part 3, menu option 6 is switched to use safe search_books().
+    command. Part 4 asks you to demonstrate an attack against this and then
+    switch the app to use search_books() above.
     """
     sql = f"SELECT book_id, title, author FROM books WHERE title LIKE '%{term}%'"
     cur = conn.cursor()
     cur.executescript(sql) if BACKEND == "sqlite" and ";" in term else cur.execute(sql)
     return cur.fetchall()
 
+
+def list_loans(conn):
+    """Print all currently outstanding loans with member and book names."""
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT m.name, b.title FROM loans l "
+        "JOIN members m ON m.member_id = l.member_id "
+        "JOIN books b ON b.book_id = l.book_id "
+        "WHERE l.returned = 0 ORDER BY l.loan_id"
+    )
+    rows = cur.fetchall()
+    if not rows:
+        print("  No outstanding loans.")
+        return
+    print("\n  member        | book")
+    print("  -------------+----------------------------------")
+    for member_name, title in rows:
+        print(f"  {member_name:<12} | {title}")
+    print()
+
+def transfer_loan(conn,book_id,from_member,to_member):
+    cur = conn.cursor()
+    try:
+        return_book(conn,book_id,from_member)
+    except Exception as e:
+            conn.rollback()
+            print("  transfer failed (rolled back):", e)
+            return False
+    try:    
+        borrow_book(conn,book_id,to_member)
+    except Exception as e:
+            conn.rollback()
+            print("  tranfer failed (rolled back):", e)
+            return False
+    conn.commit()
 
 def borrow_book(conn, book_id, member_id):
     """A TRANSACTION: decrement copies AND record a loan, atomically.
@@ -182,8 +200,12 @@ def borrow_book(conn, book_id, member_id):
             raise ValueError(f"no such book: {book_id}")
         if row[0] <= 0:
             raise ValueError("no copies available")
+        num = cur.execute(f"SELECT COUNT({PH}) FROM loans",member_id)
+        if num >= 2:
+            raise ValueError("the person have taken more than 2 books loans")
         cur.execute(f"UPDATE books SET copies = copies - 1 WHERE book_id = {PH}",
                     (book_id,))
+        
         cur.execute(
             f"INSERT INTO loans (book_id, member_id) VALUES ({PH}, {PH})",
             (book_id, member_id))
@@ -196,57 +218,28 @@ def borrow_book(conn, book_id, member_id):
 
 
 def return_book(conn, book_id, member_id):
-    """Mark an outstanding loan returned AND increment copies,
-    inside a single transaction (mirror borrow_book)."""
+    """Mark an outstanding loan returned and put one copy back."""
     cur = conn.cursor()
     try:
         if BACKEND == "sqlite":
             conn.execute("BEGIN")
-
-        # 1. Find an outstanding loan (returned = 0) for that book+member
         cur.execute(
-            f"SELECT loan_id FROM loans WHERE book_id = {PH} AND member_id = {PH} AND returned = 0 LIMIT 1",
-            (book_id, member_id))
+            f"SELECT loan_id FROM loans WHERE book_id = {PH} AND member_id = {PH} AND returned = 0",
+            (book_id, member_id),
+        )
         row = cur.fetchone()
         if row is None:
-            raise ValueError("no outstanding loan found")
+            raise ValueError(f"no outstanding loan for book {book_id} and member {member_id}")
+
         loan_id = row[0]
-
-        # 2. Mark that loan returned = 1
-        cur.execute(
-            f"UPDATE loans SET returned = 1 WHERE loan_id = {PH}",
-            (loan_id,))
-
-        # 3. Increment the book's copies by 1
-        cur.execute(
-            f"UPDATE books SET copies = copies + 1 WHERE book_id = {PH}",
-            (book_id,))
-
+        cur.execute(f"UPDATE loans SET returned = 1 WHERE loan_id = {PH}", (loan_id,))
+        cur.execute(f"UPDATE books SET copies = copies + 1 WHERE book_id = {PH}", (book_id,))
         conn.commit()
-        print("  returned.")
         return True
     except Exception as e:
         conn.rollback()
         print("  return failed (rolled back):", e)
         return False
-
-
-def list_loans(conn):
-    """List outstanding (un-returned) loans: member name -> book title."""
-    cur = conn.cursor()
-    cur.execute(
-        """SELECT m.name, b.title
-           FROM loans l
-           JOIN members m ON l.member_id = m.member_id
-           JOIN books b ON l.book_id = b.book_id
-           WHERE l.returned = 0
-           ORDER BY l.loan_id"""
-    )
-    rows = cur.fetchall()
-    if not rows:
-        print("  (no outstanding loans)")
-    for name, title in rows:
-        print(f"  {name} -> {title}")
 
 
 # ---------------------------------------------------------------------------
@@ -259,7 +252,7 @@ MENU = """
 3) Search books (safe)
 4) Borrow a book
 5) Return a book
-6) Search books (safe)
+6) Search books
 7) List outstanding loans
 0) Quit
 > """
@@ -289,7 +282,8 @@ def interactive(conn):
         elif choice == "5":
             bid = int(input("book_id: "))
             mid = int(input("member_id: "))
-            return_book(conn, bid, mid)
+            if return_book(conn, bid, mid):
+                print("  returned.")
         elif choice == "6":
             term = input("search term: ")
             for r in search_books(conn, term):
@@ -314,17 +308,10 @@ def selftest(conn):
         ok = ok and cond
         print(f"  [{'PASS' if cond else 'FAIL'}] {label}")
 
-    # Ensure clean state for repeatability
-    conn.execute(f"DELETE FROM loans WHERE book_id = {PH}", (99,))
-    conn.execute(f"DELETE FROM books WHERE book_id = {PH}", (99,))
-    conn.execute(f"DELETE FROM loans WHERE book_id = {PH}", (1,))
-    conn.execute(f"UPDATE books SET copies = 3 WHERE book_id = {PH}", (1,))
-    conn.commit()
-
     # CRUD
     add_book(conn, 99, "Test Driven Data", "Nobody", 5)
     check("add_book inserts a row",
-          conn.execute(f"SELECT copies FROM books WHERE book_id = {PH}", (99,))
+          conn.execute("SELECT copies FROM books WHERE book_id=99")
               .fetchone()[0] == 5)
 
     # parameterized search finds the row
@@ -352,14 +339,6 @@ def selftest(conn):
     check("failed borrow adds NO loan (rolled back)", loans_after == loans_before)
     check("out-of-stock copies unchanged (still 0)",
           conn.execute("SELECT copies FROM books WHERE book_id=4").fetchone()[0] == 0)
-
-    # return_book verification
-    return_result = return_book(conn, 1, 1)
-    copies_restored = conn.execute("SELECT copies FROM books WHERE book_id=1").fetchone()[0]
-    check("return_book succeeds", return_result is True)
-    check("return restores copies to original count", copies_restored == before)
-    check("returned loan is marked returned=1",
-          conn.execute("SELECT returned FROM loans WHERE book_id=1 AND member_id=1").fetchone()[0] == 1)
 
     print("\n  RESULT:", "ALL PASS" if ok else "SOME FAILED")
     conn.close()

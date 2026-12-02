@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">09 / How we test the hypothesis</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Controlled comparisons: same checkpoint, precision and held-out token block.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Sources: ablation_2x2.json for each selected full run; 16 mask-evaluation cells per run.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">09</text>
+<rect x="64" y="220" width="290" height="100" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Router</text>
+<rect x="354" y="220" width="340" height="100" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="369" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Random control</text>
+<rect x="694" y="220" width="340" height="100" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="709" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Frequency</text>
+<rect x="1034" y="220" width="342" height="100" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1049" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Redundancy</text>
+<rect x="64" y="320" width="290" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="362.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Original</text>
+<rect x="354" y="320" width="340" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="369" y="362.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Seeds 42 / 123</text>
+<rect x="694" y="320" width="340" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="709" y="362.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Least-used first</text>
+<rect x="1034" y="320" width="342" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1049" y="362.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Least-unique first</text>
+<rect x="64" y="420" width="290" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="462.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Frozen bias</text>
+<rect x="354" y="420" width="340" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="369" y="462.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Seeds 42 / 123</text>
+<rect x="694" y="420" width="340" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="709" y="462.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Counts after bias</text>
+<rect x="1034" y="420" width="342" height="100" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1049" y="462.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Similarity + counts</text>
+<rect x="64" y="590" width="610" height="120" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="369.0" y="660.875" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="middle" fill="#865b17">Repeat for 25% and 50% removal</text>
+<rect x="766" y="590" width="610" height="120" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="1071.0" y="643.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">Then physically prune the</text>
+<text x="1071.0" y="678.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">predeclared 50% redundancy arm</text>
+<polyline points="682,650 758,650" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Question: does balancing change which experts can be removed safely?</text>
+</svg>

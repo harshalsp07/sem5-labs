@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">10 / Engineering checks and evidence</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">A working notebook is necessary, but it is not evidence that the method wins.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Sources: tests/, configs/protocol.yaml, env.txt, notebook_settings.json and metrics/*.json.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">10</text>
+<text x="64" y="245.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Software checks</text>
+<rect x="64" y="312" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="326.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Zero-bias/no-removal patch preserves</text>
+<text x="89" y="358.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">behavior.</text>
+<rect x="64" y="409.0" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="423.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Mask simulation agrees with physical</text>
+<text x="89" y="455.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">removal under tested tolerances.</text>
+<rect x="64" y="506.0" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="520.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Bias selection is separated from mixing.</text>
+<text x="762" y="245.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Experiment record</text>
+<rect x="762" y="312" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="787" y="326.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Pinned versions + actual 8-bit CUDA</text>
+<text x="787" y="358.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">preflight.</text>
+<rect x="762" y="409.0" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="787" y="423.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Resolved config, code revision, bias tensors</text>
+<text x="787" y="455.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">and logs.</text>
+<rect x="762" y="506.0" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="787" y="520.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Separate smoke runs from full-run evidence.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Passing regression tests validates implementation behavior, not compression quality.</text>
+</svg>

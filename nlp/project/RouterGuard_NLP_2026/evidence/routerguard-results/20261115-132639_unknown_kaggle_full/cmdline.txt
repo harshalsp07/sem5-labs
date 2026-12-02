@@ -1,0 +1,2 @@
+/kaggle/temp/routerguard-env/bin/python -c {"code_sha": "69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669", "settings": {"model": "olmoe", "precision": "8bit", "device": "cuda:0", "stats_batch_size": 1, "ppl_batch_size": 1, "mmlu_batch_size": 1, "similarity_batch_size": 1, "with_merge": false, "results_root": "/kaggle/working/routerguard-results", "progress": true, "tag": "kaggle_full"}, "started_utc": "2026-11-15T13:26:37.585089+00:00", "smoke_only": false}
+cwd=/kaggle/working/nlpGA-

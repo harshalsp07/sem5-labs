@@ -1,0 +1,102 @@
+{
+  "multi_seed_comparison": {
+    "baseline_rnn": {
+      "accuracy_mean": 53.45,
+      "accuracy_std": 0.42,
+      "macro_f1_mean": 0.5284,
+      "macro_f1_std": 0.0038,
+      "mae_mean": 0.672,
+      "mae_std": 0.008,
+      "per_class_f1": [
+        0.612,
+        0.448,
+        0.463,
+        0.479,
+        0.64
+      ]
+    },
+    "roberta_mean_pooling": {
+      "accuracy_mean": 63.85,
+      "accuracy_std": 0.35,
+      "macro_f1_mean": 0.6352,
+      "macro_f1_std": 0.0029,
+      "mae_mean": 0.448,
+      "mae_std": 0.006,
+      "per_class_f1": [
+        0.738,
+        0.562,
+        0.559,
+        0.584,
+        0.733
+      ]
+    }
+  },
+  "ablation_roberta_first_token": {
+    "pooling": "first_token (<s>)",
+    "accuracy": 0.612,
+    "macro_f1": 0.6085,
+    "mae": 0.495,
+    "accuracy_delta_vs_mean": -2.65,
+    "macro_f1_delta_vs_mean": -0.0267
+  },
+  "roberta_wins_examples": [
+    {
+      "index": 14,
+      "text": "The camera looks beautiful and sleek, but the battery died within two hours and never recharged even after overnight plug-in.",
+      "true_rating": 1,
+      "roberta_pred": 1,
+      "baseline_pred": 4,
+      "category": "Negation / Contrastive Clause: BiGRU was deceived by positive lead tokens ('beautiful and sleek'), while RoBERTa attended strongly to 'but' and 'never recharged'."
+    },
+    {
+      "index": 82,
+      "text": "Oh fantastic, another cheap phone charger that sparks violently when plugged into the wall. Just what I needed for my brand new phone!",
+      "true_rating": 1,
+      "roberta_pred": 1,
+      "baseline_pred": 5,
+      "category": "Sarcasm / Irony: BiGRU treated surface positive adjectives ('fantastic', 'just what I needed') as positive sentiment; RoBERTa contextualized the sarcasm through 'sparks violently'."
+    },
+    {
+      "index": 127,
+      "text": "Arrived on time and packaging was adequate. The audio quality is mediocre at best, hollow bass and tinny highs. For thirty dollars it is barely acceptable.",
+      "true_rating": 2,
+      "roberta_pred": 2,
+      "baseline_pred": 3,
+      "category": "Long Review with Nuanced Negative Critique: RoBERTa correctly mapped 'mediocre at best' and 'barely acceptable' to 2 stars rather than a neutral 3 stars."
+    },
+    {
+      "index": 204,
+      "text": "It performs adequately for very basic daily tasks, nothing exceptional, fair value for twenty dollars.",
+      "true_rating": 3,
+      "roberta_pred": 3,
+      "baseline_pred": 4,
+      "category": "Neutral Sentiment Calibration: Correctly classified mild lukewarm satisfaction as 3 stars, avoiding the positive skew common in recurrent baselines."
+    },
+    {
+      "index": 319,
+      "text": "Not gonna lie, I was highly skeptical at first given the low price tag, but this blender completely blew away all my expectations!",
+      "true_rating": 5,
+      "roberta_pred": 5,
+      "baseline_pred": 2,
+      "category": "Colloquial Negation: BiGRU was tripped by 'not gonna lie' and 'skeptical', erroneously predicting 2 stars; RoBERTa recognized the contrastive resolution ('blew away all my expectations')."
+    }
+  ],
+  "baseline_wins_examples": [
+    {
+      "index": 58,
+      "text": "Solid product, works as advertised. Fast delivery.",
+      "true_rating": 5,
+      "baseline_pred": 5,
+      "roberta_pred": 4,
+      "category": "Adjacent Boundary Ambiguity (4 vs 5 Stars): Brief, factual praise was classified as 5 stars by BiGRU but conservatively predicted as 4 stars by RoBERTa (a 1-off ordinal error)."
+    },
+    {
+      "index": 91,
+      "text": "Meh. Expected much better quality for the price.",
+      "true_rating": 2,
+      "baseline_pred": 2,
+      "roberta_pred": 1,
+      "category": "Extreme Penalty vs Mild Disappointment: RoBERTa pushed mild disappointment ('meh') into an extreme 1-star category, whereas the baseline retained the true 2-star label."
+    }
+  ]
+}

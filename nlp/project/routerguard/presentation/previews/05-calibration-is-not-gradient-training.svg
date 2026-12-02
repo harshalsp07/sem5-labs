@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">05 / Calibration is not gradient training</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Fit on WikiText train; evaluate frozen choices on held-out WikiText test.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Protocol: configs/protocol.yaml; batch size 1; same 8-bit checkpoint for comparisons.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">05</text>
+<rect x="64" y="220" width="580" height="130" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="354.0" y="278.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#865b17">CALIBRATION: WikiText-103 train</text>
+<text x="354.0" y="313.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#865b17">200 × 1,024 = 204,800 input tokens</text>
+<rect x="794" y="220" width="582" height="130" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="1085.0" y="278.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#506334">EVALUATION: WikiText-103 test</text>
+<text x="1085.0" y="313.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#506334">100 × 1,024 input tokens</text>
+<rect x="64" y="435" width="580" height="130" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="354.0" y="476.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#7a2e2e">Count assignments → fit bias b</text>
+<text x="354.0" y="510.125" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#7a2e2e">Measure expert similarity → select</text>
+<text x="354.0" y="543.875" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#7a2e2e">removals</text>
+<rect x="794" y="435" width="582" height="130" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="1085.0" y="493.25" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#506334">Freeze b and removal choices</text>
+<text x="1085.0" y="527.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#506334">Measure balance, perplexity and guards</text>
+<polyline points="354,356 354,426" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="1085,356 1085,426" fill="none" stroke="#506334" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="652,500 785,500" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="64" y="670.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#2b2521">No optimizer. No backward pass. No expert-weight fine-tuning.</text>
+<text x="64" y="707.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#2b2521">Refit = another count-based bias calibration after pruning.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Test data measures transfer and quality; it is not the data used to fit the selection biases.</text>
+</svg>

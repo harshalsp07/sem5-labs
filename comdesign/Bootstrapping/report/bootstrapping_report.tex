@@ -1,0 +1,380 @@
+% ============================================================================
+%  Bootstrapped MiniC Compiler in Intel 8085 Assembly — Lab Report
+%  Build: latexmk -xelatex -interaction=nonstopmode bootstrapping_report.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{texgyrepagella-regular.otf}{%
+  \setmainfont{texgyrepagella-regular.otf}[%
+    BoldFont=texgyrepagella-bold.otf,%
+    ItalicFont=texgyrepagella-italic.otf,%
+    BoldItalicFont=texgyrepagella-bolditalic.otf]%
+}{\setmainfont{DejaVu Serif}}
+\IfFontExistsTF{Fira Sans}{\setsansfont{Fira Sans}[Scale=0.92]}{\setsansfont{DejaVu Sans}[Scale=0.92]}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.82]}{\setmonofont{Noto Sans Mono}[Scale=0.82]}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz,float}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{caption,titlesec,enumitem,microtype,listings,placeins}
+\usepackage[unicode,colorlinks=true,linkcolor=inknavy,urlcolor=inkslate,citecolor=inknavy]{hyperref}
+
+% ---- Restrained Academic Palette -------------------------------------------
+\definecolor{ink}{HTML}{1A1E24}
+\definecolor{inknavy}{HTML}{1B334B}
+\definecolor{inkslate}{HTML}{3F586E}
+\definecolor{muted}{HTML}{5C6670}
+\definecolor{rulecol}{HTML}{CFD6DE}
+\definecolor{tint}{HTML}{F4F6F8}
+\definecolor{softblue}{HTML}{EBF1F6}
+
+\hypersetup{
+  pdftitle={Bootstrapped MiniC Compiler in Intel 8085 Assembly},
+  pdfauthor={Harshal Patel; Kanad Bajpai; Kumar Utkarsh}
+}
+
+% ---- Clean Plain Page Numbers (No Running Header) --------------------------
+\pagestyle{plain}
+
+% ---- Typography & Rhythm ---------------------------------------------------
+\titleformat{\section}{\large\bfseries\sffamily\color{inknavy}}{\thesection.}{0.6em}{}[\vspace{1pt}{\color{rulecol}\titlerule[0.5pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{inkslate}}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\floatsep}{7pt}
+\setlength{\textfloatsep}{8pt}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1.5pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=1.5pt,topsep=2pt}
+
+\captionsetup{font=small,labelfont={bf,sf,color=inknavy},labelsep=period,skip=4pt,
+              justification=raggedright,singlelinecheck=false}
+\arrayrulecolor{rulecol}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{ink},
+  backgroundcolor=\color{tint},
+  frame=single,
+  rulecolor=\color{rulecol},
+  framerule=0.5pt,
+  breaklines=true,
+  columns=fixed,
+  basewidth=0.51em,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  framexleftmargin=5pt,
+  framexrightmargin=5pt
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\input{generated_values.tex}
+
+% ============================================================================
+\begin{document}
+\color{ink}
+\pagestyle{plain}
+
+% ---- Direct Title Block (No Institutional Header / No TOC) -----------------
+\begin{center}
+  {\LARGE\bfseries\sffamily\color{inknavy} Bootstrapped MiniC Compiler in Intel 8085 Assembly}\\[2mm]
+  {\large\color{inkslate} Incremental Compiler Construction from Phase-1 Lexer and Phase-2 Parser via Runtime Kernel Relocation, Backpatching, and Self-Contained Execution}\\[3mm]
+  {\normalsize
+    \textbf{Harshal Patel} (\code{B24CS016}) \quad$\cdot$\quad
+    \textbf{Kanad Bajpai} (\code{B24CS018}) \quad$\cdot$\quad
+    \textbf{Kumar Utkarsh} (\code{B24CS021})
+  }
+\end{center}
+
+\vspace{1.5mm}
+{\color{inknavy}\noindent\rule{\linewidth}{0.8pt}}
+
+\begin{quote}
+\small
+\textbf{\sffamily Abstract.} We construct an end-to-end MiniC compiler (\code{Bootstrapping/bootstrap\_compiler.asm}, \CompBytes{} bytes at \CompStart--\CompEnd) written entirely in Intel 8085 assembly on top of our earlier Lab-1 scanner (\code{Lexer/lexer.asm}) and Lab-2 recursive-descent parser (\code{parser/parser.asm}). Using the exact Phase-1 lexical grammar (token codes \code{00H}--\code{09H}), Phase A produces a byte-identical token stream at \code{2800H}, extends the parser's line table (\code{3000H}) with a full lexeme table (\code{3200H}) to prevent single-letter identifier collisions, and grafts a syntax-directed code generator onto the recursive-descent recognizers. A compact relocatable runtime seed (\code{RT\_SEED}, 48 bytes implementing \code{MUL8} and \code{DIV8} with divide-by-zero trapping) is planted at \code{3A00H}, dynamically relocated without hardcoded target jumps, and backpatched before compiling input expressions into native 8085 opcodes. Immediately upon accepting the program, the compiler invokes the emitted binary natively over static variable RAM (\code{3800H}+) and formats readable decimal/hex output into \code{7000H}. On reference \code{sample1.mc}, compilation plus native execution completes in \SampleSteps{} cycles, emitting \CodeLen{} bytes of standalone 8085 machine code and computing \code{a = 0 (00H)}, \code{b = 5 (05H)}, \code{c = 3 (03H)}, \code{d = 249 (F9H)}. All 16 verification checks pass under our two-pass assembler, CPU simulator, and disassembler.
+\end{quote}
+
+{\color{rulecol}\noindent\rule{\linewidth}{0.5pt}}
+
+% ============================================================================
+\section{Bootstrapping Model and Historical Motivation}
+% ============================================================================
+
+Early compilers for bare microprocessors (such as early Intel 8080/8085 systems) could not assume a host C compiler, operating system loader, or hardware multiplier/divider. Instead, compiler construction proceeded incrementally by \textbf{bootstrapping} each new capability directly onto smaller, already verified hand-assembled kernels:
+
+\begin{enumerate}
+  \item \textbf{Stage 0 (Bare-Metal Seeds):} In our prior labs, two standalone 8085 programs were hand-written directly in assembly: \code{Lexer/lexer.asm} (scanning raw ASCII into 2-byte \code{[Type, Val]} tokens at \code{2800H}) and \code{parser/parser.asm} (adding a parallel \code{3000H} line table and recursive-descent grammar validation). Together, they form an inspectable recognizer---\code{PARSE\_OK = 01H}---but emit no executable code and compute no values.
+  \item \textbf{Stage 1 (Relocatable Runtime + Syntax-Directed Translator):} To cross from recognizer to native compiler without abandoning 8085 hardware or invoking external tools (Flex/Bison/linkers), \code{bootstrap\_compiler.asm} plants a 48-byte bare-metal runtime kernel (\code{MUL8}, \code{DIV8}) into target memory (\code{3A00H}), dynamically relocates its internal branch targets, and attaches 8085 opcode emission directly inside each \code{PARSE\_*} subroutine alongside a symbol table (\code{3600H}).
+  \item \textbf{Stage 2 (Native Binary Execution \& Console Formatting):} Because emitted instructions are genuine 8085 machine bytes, the compiler invokes \code{CALL 3A00H} directly upon valid parse, computing variable storage at \code{3800H+} and formatting results into ASCII at \code{7000H}. Clearing \code{EXEC\_MODE} afterward leaves the emitted binary independently runnable from \code{PC = 3A00H}.
+\end{enumerate}
+
+\textbf{Boundary on Full Self-Hosting.} Strictly following the Phase-1 assignment grammar (\code{int} declarations, assignments, and four-operator arithmetic), the source language intentionally omits control flow (\code{if}, \code{while}), arrays, pointer indirection, and byte I/O. Because straight-line integer arithmetic is not Turing-complete, MiniC itself cannot express a compiler scanning arrays of characters. In standard T-diagram terms (Figure~\ref{fig:tdiagram}), bootstrapping here therefore means growing an executable $\text{MiniC} \to \text{8085}$ native compiler out of our pre-existing hand-assembled $\text{Stage-0}$ 8085 front end and bare-metal runtime stub rather than rewriting the compiler inside a non-Turing-complete subset.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={draw=inknavy!65, fill=tint, rounded corners=2pt, font=\sffamily\scriptsize, align=center, minimum height=10mm, minimum width=2.2cm, inner xsep=4pt},
+  core/.style={draw=inknavy, fill=softblue, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, align=center, minimum height=10mm, minimum width=2.4cm, inner xsep=4pt, text=inknavy},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=inknavy!75, semithick}
+]
+  % Left: T-Diagram of how Stage-0 seeds build Stage-1 compiler
+  \node[font=\sffamily\scriptsize\bfseries\color{inknavy}] at (-3.8, 1.35) {Classical Bootstrapping T-Diagram};
+  \draw[fill=tint, draw=inknavy!65] (-5.7, 0.90) -- (-1.9, 0.90) -- (-1.9, 0.25) -- (-3.15, 0.25) -- (-3.15, -0.50) -- (-4.45, -0.50) -- (-4.45, 0.25) -- (-5.7, 0.25) -- cycle;
+  \node[font=\ttfamily\scriptsize] at (-3.8, 0.58) {MiniC $\longrightarrow$ 8085};
+  \node[font=\ttfamily\scriptsize\bfseries\color{inknavy}] at (-3.8, -0.12) {8085};
+
+  \node[font=\sffamily\scriptsize\color{muted}, align=center] at (-3.8, -1.00)
+    {Built on \code{Lexer/lexer.asm} + \code{parser/parser.asm}\\and 48 B \code{RT\_SEED} (runs at \code{4000H})};
+
+  % Arrow between T-diagram and runtime pipeline
+  \draw[arr, dashed] (-1.65, 0.40) -- (-0.45, 0.40);
+
+  % Right: 4-Stage Memory Execution Pipeline using relative placement
+  \node[stage] (p0) at (0.85, 0.40) {\textbf{Phase A}\\Scanner\\\code{2000H$\to$2800H}};
+  \node[stage, right=4.5mm of p0] (p1) {\textbf{Stage 0}\\Reloc Kernel\\\code{$\to$3A00H}};
+  \node[core,  right=4.5mm of p1] (p2) {\textbf{Phase B+C}\\Parse+CodeGen\\\code{$\to$3A30H+}};
+  \node[stage, right=4.5mm of p2] (p3) {\textbf{Phase D}\\Run+Format\\\code{3800H$\to$7000H}};
+
+  \node[font=\sffamily\scriptsize\bfseries\color{inknavy}] at ($(p1.north east)+(0.22cm, 0.45cm)$)
+    {Execution Pipeline Inside Sim8085 (Single Run @ \code{4000H})};
+
+  \draw[arr] (p0) -- (p1);
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+
+  \node[font=\ttfamily\scriptsize\color{inkslate}, align=center] at ($(p1.south east)+(0.22cm, -0.55cm)$)
+    {\code{3A00H} machine code also executes standalone (\code{EXEC\_MODE=00H} $\to$ \code{HLT})};
+\end{tikzpicture}%
+}
+\caption{Bootstrapping progression from the existing Lab-1/Lab-2 front end (left) to the four-phase 8085 pipeline (right).}
+\label{fig:tdiagram}
+\end{figure}
+
+% ============================================================================
+\section{Grammar, Lexical Analysis, and Parser Architecture}
+% ============================================================================
+
+\subsection{Phase-1 Context-Free Grammar and LL(1) Properties}
+Rather than introducing the relational (\code{>}, \code{==}) or grouping (\code{(}, \code{)}) tokens added in Lab~2, this compiler returns strictly to the Phase-1 lexical specification so every production aligns 1-to-1 with \code{Lexer/lexer.asm}:
+
+\begin{lstlisting}
+Program    -> DeclOrStmt*
+DeclOrStmt -> Decl ';' | Stmt ';'
+Decl       -> 'int' IDENT ('=' Expr)?
+Stmt       -> IDENT '=' Expr
+Expr       -> Term (('+' | '-') Term)*
+Term       -> Factor (('*' | '/') Factor)*
+Factor     -> IDENT | NUMBER
+\end{lstlisting}
+
+Three structural properties make this grammar directly executable by a single-lookahead LL(1) recursive-descent parser on an 8-bit CPU without backtracking:
+\begin{itemize}
+  \item \textbf{Disjoint Statement Dispatch:} \code{FIRST(Decl) = \{TOK\_INT\}} and \code{FIRST(Stmt) = \{TOK\_IDENT\}}, so checking \code{LD\_TYPE} resolves \code{DeclOrStmt} unambiguously in $O(1)$.
+  \item \textbf{Iterative Left-Recursion Elimination:} Right-recursive arithmetic tails (\code{(('+'|'-') Term)*} and \code{(('*'|'/') Factor)*}) compile into tight loops (\code{EX\_LOOP}, \code{TM\_LOOP}) rather than growing the 8085 call stack linearly across chained operators like \code{a + b + c - d}.
+  \item \textbf{Stratified Precedence \& Associativity:} Nesting \code{PARSE\_EX} $\to$ \code{PARSE\_TM} $\to$ \code{PARSE\_FC} binds \code{*}/\code{/} tighter than \code{+}/\code{-}, while left-to-right loop evaluation enforces strict left-associativity (\code{20 - 5 - 3 = 12}, \code{24 / 3 / 2 = 4}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{LL(1) lookahead dispatch decisions across the recursive-descent parser subroutines.}
+\label{tab:ll1}
+\begin{tabularx}{\linewidth}{@{}l l l l L@{}}
+\toprule
+\textbf{Nonterminal} & \textbf{Subroutine} & \textbf{FIRST Set} & \textbf{FOLLOW Set} & \textbf{8085 Lookahead Decision (\code{LD\_TYPE})} \\
+\midrule
+\code{Program} & \code{PARSE\_PG} & \code{TOK\_INT, TOK\_IDENT, $\varepsilon$} & \code{TOK\_EOF} & Loops calling \code{PARSE\_DS} until \code{LD\_TYPE == 00H} \\
+\code{DeclOrStmt} & \code{PARSE\_DS} & \code{TOK\_INT, TOK\_IDENT} & \code{TOK\_INT, TOK\_IDENT, 00H} & \code{01H} $\to$ \code{PARSE\_DC}; \code{02H} $\to$ \code{PARSE\_ST}; else syntax error \\
+\code{OptInit} & \code{DC\_INIT} & \code{TOK\_EQUAL, $\varepsilon$} & \code{TOK\_SEMI} & \code{08H} consumes \code{=} + \code{PARSE\_EX}; otherwise emits \code{XRA A} \\
+\code{Expr} / \code{Term} & \code{PARSE\_EX/TM} & \code{TOK\_IDENT, TOK\_NUM} & \code{TOK\_SEMI} / \code{+,-,;} & Loops on \code{04H..07H}; returns when non-matching operator \\
+\code{Factor} & \code{PARSE\_FC} & \code{TOK\_IDENT, TOK\_NUM} & \code{+,-,*,/,;} & \code{03H} emits \code{MVI A, val}; \code{02H} emits \code{LDA addr}; else error \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lexical Analyzer Component (\texttt{GET\_NEXT\_TOKEN}, \texttt{2800H}, \texttt{3000H}, \texttt{3200H})}
+Phase~A reuses the bare-metal deterministic finite automaton from \code{Lexer/lexer.asm}. \code{SKIP\_WHITESPACE} discards spaces (\code{20H}), tabs (\code{09H}), and carriage returns (\code{0DH}), increments \code{LINE\_NUM} (\code{7F05H}) on \code{\textbackslash n} (\code{0AH}), and handles both \code{\#} comments and \code{//} comments (using 1-character lookahead \code{INX H; MOV A,M; DCX H} to distinguish \code{//} comments from single \code{/} division). Numeric lexemes convert ASCII digits to unsigned 8-bit binary without hardware multiply via shift-and-add accumulation ($10B = 8B + 2B$ in \code{SCAN\_NUMBER}). Identifiers buffer up to 8 characters in \code{CUR\_NAME} (\code{7F08H}) before \code{CHECK\_KEYWORD\_INT} tests against \code{"int\textbackslash 0"}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Complete Phase-A token encoding table (\code{2800H}) reused verbatim from \code{Lexer/lexer.asm}.}
+\label{tab:tokens}
+\begin{tabularx}{\linewidth}{@{}l l l L l@{}}
+\toprule
+\textbf{Code} & \textbf{Symbol} & \textbf{Pattern / Lexeme} & \textbf{Value Byte Semantics (\code{CUR\_VAL})} & \textbf{Stored Example} \\
+\midrule
+\code{00H} & \code{TOK\_EOF} & \code{\textbackslash 0} (\code{00H}) or \code{\$} (\code{24H}) & \code{00H} (end-of-input sentinel) & \code{00 00} \\
+\code{01H} & \code{TOK\_INT} & Exact word \code{int} & \code{00H} (matched by \code{CHECK\_KEYWORD\_INT}) & \code{01 00} \\
+\code{02H} & \code{TOK\_IDENT} & \code{[a-zA-Z\_][a-zA-Z0-9\_]*} & First-char ASCII; full $\le$8B string copied to \code{3200H} & \code{02 63} (\code{c}) \\
+\code{03H} & \code{TOK\_NUM} & \code{[0-9]+} ($0 \le N \le 255$) & Accumulated 8-bit binary integer via $8B + 2B + d$ & \code{03 03} (\code{3}) \\
+\code{04H--07H} & \code{PLUS..SLASH} & \code{+}, \code{-}, \code{*}, \code{/} & \code{00H} (arithmetic binary operators) & \code{06 00} (\code{*}) \\
+\code{08H--09H} & \code{EQUAL, SEMI} & \code{=}, \code{;} & \code{00H} (assignment \& statement terminator) & \code{08 00}, \code{09 00} \\
+\code{0FEH} & \code{TOK\_ERR} & Unrecognized printable char & Offending ASCII byte; halts cleanly in parser & \code{FE 28} (\code{(}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Compatibility \& Identifier Aliasing Fix.} Rather than breaking \code{2800H} binary compatibility with Lab~1 (where \code{TOK\_IDENT} stores only first-letter ASCII so \code{alpha}, \code{area}, and \code{a} would collide), \code{TOKEN\_LOOP} keeps writing standard 2-byte records to \code{2800H} and 1-byte lines to \code{3000H} (\code{LINE\_TBL}), while appending 9-byte null-terminated lexemes to \code{NAME\_TBL} (\code{3200H}) via \code{NAME\_WPTR}. Test \code{T8\_lexer\_byte\_compat} confirms that \code{2800H} matches \code{Lexer/lexer.asm} bit-for-bit across \code{sample1..3.mc} (after fixing a stray \code{00Hq} literal in the baseline file's embedded data). For line~4 of \code{sample1.mc} (\code{int c = a * b + 3;}), Phase~A emits tokens \code{8..16} as \code{01 00}, \code{02 63}, \code{08 00}, \code{02 61}, \code{06 00}, \code{02 62}, \code{04 00}, \code{03 03}, \code{09 00} with \code{LINE\_TBL[8..16] = 04H}.
+
+\subsection{Recursive-Descent Parser Component (\texttt{PARSE\_*} \& Diagnostics)}
+Phase~B preserves the lookahead machinery and instrumentation from \code{parser/parser.asm} in high RAM (\code{7F20H--7F2FH}):
+\begin{itemize}
+  \item \textbf{Lockstep Stream Loader (\code{LD\_TK}) \& Leaf Verifier (\code{MATCH}):} \code{LD\_TK} reads \code{LD\_TYPE}, \code{LD\_VAL}, and \code{LD\_LINE}, and when \code{LD\_TYPE == 02H} copies the 9-byte string at \code{NAME\_RPTR} into \code{LD\_NAME} (\code{7F47H}) before advancing cursors. \code{MATCH} compares \code{LD\_TYPE == B}, invokes \code{LD\_TK}, increments \code{NODE\_CNT} via \code{NT\_OK} (\code{48} nodes on \code{sample1.mc}), or jumps fail-fast to \code{PARS\_ERROR}.
+  \item \textbf{Call Depth \& Diagnostics (\code{D\_IN}/\code{D\_OUT}, \code{ERR\_*}):} Expression procedures \code{PARSE\_EX}, \code{PARSE\_TM}, and \code{PARSE\_FC} bracket entry/exit with \code{D\_IN}/\code{D\_OUT}, recording peak nesting \code{MAX\_DEPTH = 3} on \code{sample1.mc} while unwinding \code{DEPTH} back to \code{0}. Any mismatch populates \code{ERR\_KIND} (\code{01H} syntax, \code{02H} undeclared identifier, \code{03H} redeclaration, \code{04H} overflow), \code{ERR\_TOK}, \code{ERR\_LINE}, and \code{ERR\_ADDR}, formats \code{"ERR k L:n"} at \code{7000H}, and halts without jumping to \code{3A00H}.
+\end{itemize}
+
+\subsection{Segmented 64 KB Memory Map}
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  seg/.style={draw=inknavy!70, fill=white, font=\ttfamily\scriptsize, minimum height=9.5mm, align=center},
+  code/.style={draw=inknavy, fill=softblue, font=\ttfamily\scriptsize\bfseries, minimum height=9.5mm, align=center, text=inknavy},
+  meta/.style={draw=inkslate, fill=tint, font=\ttfamily\scriptsize, minimum height=9.5mm, align=center}
+]
+  \node[seg,  minimum width=1.70cm] (s0) at (0,0) {\textbf{2000H}\\ASCII Src};
+  \node[seg,  minimum width=1.75cm, right=0pt of s0] (s1) {\textbf{2800H}\\Tokens (2B)};
+  \node[meta, minimum width=1.55cm, right=0pt of s1] (s2) {\textbf{3000H}\\Lines (1B)};
+  \node[meta, minimum width=1.65cm, right=0pt of s2] (s3) {\textbf{3200H}\\Names (9B)};
+  \node[seg,  minimum width=1.60cm, right=0pt of s3] (s4) {\textbf{3600H}\\SymTab};
+  \node[seg,  minimum width=1.55cm, right=0pt of s4] (s5) {\textbf{3800H}\\Vars (1B)};
+  \node[code, minimum width=1.80cm, right=0pt of s5] (s6) {\textbf{3A00H}\\Target Bin};
+  \node[code, minimum width=1.80cm, right=0pt of s6] (s7) {\textbf{4000H}\\Compiler};
+  \node[seg,  minimum width=1.65cm, right=0pt of s7] (s8) {\textbf{7000H}\\Out Text};
+  \node[meta, minimum width=1.65cm, right=0pt of s8] (s9) {\textbf{7F00H}\\Telemetry};
+\end{tikzpicture}%
+}
+\caption{Non-overlapping 8085 RAM partitioning extending Lab-1 (\code{2000H}/\code{2800H}/\code{7F00H}) and Lab-2 (\code{3000H}/\code{7F20H}) addresses; hardware stack grows downward from \code{FFFFH}.}
+\label{fig:memmap}
+\end{figure}
+
+Each buffer enforces compile-time boundary checks (\code{ERR\_OVFLOW = 04H}): token output traps before \code{3000H}, \code{NAME\_TBL} traps before \code{3600H}, \code{SYM\_BASE} caps at 42 symbols ($42 \times 12 = 504$ bytes $< 512$ B), and emitted target code traps before colliding with compiler entry \code{4000H}.
+
+% ============================================================================
+\section{Kernel Relocation, Backpatching, and Code Generation}
+% ============================================================================
+
+\subsection{Stage-0 Runtime Kernel Seed \& Dynamic Relocator (\texttt{PLANT\_RT})}
+An earlier prototype (\code{MiniC\_Compiler.asm}) emitted a hardcoded 34-byte table referencing fixed addresses (\code{2803H}, \code{2815H}, \code{2822H}) computed manually by hand, breaking whenever an instruction changed and hanging indefinitely if \code{DIV8} divided by zero (since \code{CMP B} with \code{B=0} never sets the carry flag). Instead, \code{PLANT\_RT} implements genuine position-independent relocation:
+
+\begin{enumerate}
+  \item \textbf{Emit \& Measure:} Copies the 48-byte zero-origin \code{RT\_SEED} into \code{CODE\_BASE} (\code{3A00H}), leaving \code{OUT\_PTR = 3A30H}. The first 3 bytes are a placeholder \code{C3 00 00} (\code{JMP 0000H}).
+  \item \textbf{Backpatch Entry:} Writes \code{CODE\_ENTRY} (\code{3A30H}) into \code{3A01H..3A02H} and dynamically stores \code{RT\_MUL\_ADDR = 3A03H} and \code{RT\_DIV\_ADDR = 3A15H} into high RAM (\code{7F37H}, \code{7F39H}).
+  \item \textbf{Relocate Internal Jumps:} Iterates \code{RT\_RELOC} (\code{07H, 0FH, 19H, 20H, 25H, FFH}), loading each 16-bit relative offset inside \code{CODE\_BASE} and adding \code{CODE\_BASE} via \code{DAD B}. Relocating \code{0012H} $\to$ \code{3A12H} (\code{MUL\_ZERO}) and \code{0029H} $\to$ \code{3A29H} (\code{DIV\_ZERO}, setting \code{STA 7F42H} and returning \code{A=0}) makes the binary completely self-contained.
+\end{enumerate}
+
+\subsection{Syntax-Directed Lowering \& Static Checks}
+Each recursive-descent routine from \code{parser/parser.asm} preserves its \code{D\_IN}/\code{D\_OUT}/\code{NT\_OK} instrumentation and \code{PARSE\_*} hierarchy, guaranteeing operator precedence structurally (\code{PARSE\_TM} binds \code{*}/\code{/} tighter than \code{PARSE\_EX}'s \code{+}/\code{-}) and left-associativity via \code{EX\_LOOP}/\code{TM\_LOOP}. Table~\ref{tab:sdt} lists the 8085 opcodes emitted per grammar construct.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Syntax-directed translation rules emitted into \code{CODE\_BASE} (\code{3A30H+}) by Phase B+C.}
+\label{tab:sdt}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{Grammar Construct} & \textbf{Semantic Checks (\code{SYM\_TAB @ 3600H})} & \textbf{Generated 8085 Opcodes (Accum. \code{A} + Stack)} \\
+\midrule
+\code{int x;} & Reject duplicate \code{LD\_NAME}; allocate \code{addr} in \code{3800H+} & \code{XRA A; STA addr} (\code{AF 32 lo hi}) --- deterministic zero-init \\
+\code{int x = e;} & Reject duplicate; allocate \code{addr} before \code{MATCH} & \code{<code(e)>; STA addr} (\code{32 lo hi}) \\
+\code{x = e;} & Require \code{x} declared (\code{ERR\_KIND=02H} if missing) & \code{<code(e)>; STA addr} (\code{32 lo hi}) \\
+\code{e1 + e2} / \code{e1 - e2} & Standard LL(1) loop in \code{PARSE\_EX} & \code{<e1>; PUSH PSW; <e2>; MOV B,A; POP PSW; ADD B | SUB B} \\
+\code{t1 * t2} / \code{t1 / t2} & Standard LL(1) loop in \code{PARSE\_TM} & \code{<t1>; PUSH PSW; <t2>; MOV B,A; POP PSW; CALL RT\_MUL | RT\_DIV} \\
+\code{IDENT} / \code{NUMBER} & \code{IDENT} requires prior decl; literal 8-bit & \code{LDA addr} (\code{3A lo hi}) or \code{MVI A, val} (\code{3E val}) \\
+\code{EOF} Epilogue & Emitted cleanly in \code{PG\_DONE} & \code{LDA 7F40H; ORA A; RNZ; HLT} (returns to Phase D or halts) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Worked Trace (\texttt{sample1.mc}) and Verification Results}
+% ============================================================================
+
+When \code{bootstrap\_compiler.asm} runs from \code{4000H} on the embedded \code{sample1.mc} (\SrcBytes{} bytes: \code{int a; int b = 5; int c = a * b + 3; int d; d = c - b * 2;}), Phase A produces \TokCnt{} tokens (\code{7F04H = 1CH}) identical to \code{Lexer/lexer.asm}. Phase B+C validates \StmtCnt{} statements and \NodeCnt{} derivation nodes (peak recursion depth \MaxDepth), builds a \SymCnt-entry symbol table (\code{a -> 3800H}, \code{b -> 3801H}, \code{c -> 3802H}, \code{d -> 3803H}), and emits \CodeLen{} machine bytes (\code{48} B relocated kernel + \UserCodeLen{} B user code) shown disassembled in Table~\ref{tab:disasm}. Notice \code{d = c - b * 2} computes $3 - 10 = -7 \equiv 249 \pmod{256}$ (\code{F9H}) in 8-bit unsigned arithmetic, formatted by \code{FORMAT\_OUT} at \code{7000H} across \OutLen{} bytes: \code{a = 0 (00H) | b = 5 (05H) | c = 3 (03H) | d = 249 (F9H)}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Complete disassembled 8085 target binary (\code{3A00H..3A6CH}, \CodeLen{} bytes) generated from \code{sample1.mc}.}
+\label{tab:disasm}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l l | l l l@{}}
+\toprule
+\textbf{Addr} & \textbf{Hex Bytes} & \textbf{Instruction / Role (Kernel)} & \textbf{Addr} & \textbf{Hex Bytes} & \textbf{Compiled Instruction (\code{sample1.mc})} \\
+\midrule
+\code{3A00H} & \code{C3 30 3A} & \code{JMP 3A30H} (backpatched) & \code{3A39H} & \code{3A 00 38} & \code{LDA 3800H} (\code{a}, for \code{c = a*b+3}) \\
+\code{3A03H} & \code{4F 78 B7} & \code{MUL8}: \code{MOV C,A; MOV A,B; ORA A} & \code{3A3CH} & \code{F5} & \code{PUSH PSW} (save \code{a}) \\
+\code{3A06H} & \code{CA 12 3A} & \code{JZ 3A12H} (relocated) & \code{3A3DH} & \code{3A 01 38} & \code{LDA 3801H} (\code{b}) \\
+\code{3A09H} & \code{57 3E 00} & \code{MOV D,A; MVI A,00H} & \code{3A40H} & \code{47 F1 CD 03 3A} & \code{MOV B,A; POP PSW; CALL 3A03H} (\code{MUL8}) \\
+\code{3A0CH} & \code{81 15} & \code{ADD C; DCR D} & \code{3A45H} & \code{F5 3E 03} & \code{PUSH PSW; MVI A,03H} \\
+\code{3A0EH} & \code{C2 0C 3A C9} & \code{JNZ 3A0CH; RET} (relocated) & \code{3A48H} & \code{47 F1 80} & \code{MOV B,A; POP PSW; ADD B} \\
+\code{3A12H} & \code{3E 00 C9} & \code{MVI A,00H; RET} (\code{MUL\_ZERO}) & \code{3A4BH} & \code{32 02 38} & \code{STA 3802H} (\code{c = 03H}) \\
+\code{3A15H} & \code{57 78 B7} & \code{DIV8}: \code{MOV D,A; MOV A,B; ORA A} & \code{3A4EH} & \code{AF 32 03 38} & \code{XRA A; STA 3803H} (\code{int d = 0}) \\
+\code{3A18H} & \code{CA 29 3A} & \code{JZ 3A29H} (guard \code{B==0}) & \code{3A52H} & \code{3A 02 38 F5} & \code{LDA 3802H; PUSH PSW} (\code{c}) \\
+\code{3A1BH} & \code{7A 0E 00} & \code{MOV A,D; MVI C,00H} & \code{3A56H} & \code{3A 01 38 F5} & \code{LDA 3801H; PUSH PSW} (\code{b}) \\
+\code{3A1EH} & \code{B8 DA 27 3A} & \code{CMP B; JC 3A27H} (relocated) & \code{3A5AH} & \code{3E 02 47 F1} & \code{MVI A,02H; MOV B,A; POP PSW} \\
+\code{3A22H} & \code{90 0C C3 1E 3A} & \code{SUB B; INR C; JMP 3A1EH} & \code{3A5EH} & \code{CD 03 3A} & \code{CALL 3A03H} (\code{b * 2}) \\
+\code{3A27H} & \code{79 C9} & \code{MOV A,C; RET} (\code{DIV\_DONE}) & \code{3A61H} & \code{47 F1 90} & \code{MOV B,A; POP PSW; SUB B} \\
+\code{3A29H} & \code{3E 01 32 42 7F AF C9} & \code{MVI A,01H; STA 7F42H; XRA A; RET} & \code{3A64H} & \code{32 03 38} & \code{STA 3803H} (\code{d = F9H}) \\
+\code{3A30H} & \code{AF 32 00 38} & \code{XRA A; STA 3800H} (\code{int a = 0}) & \code{3A67H} & \code{3A 40 7F B7 C0 76} & \code{LDA 7F40H; ORA A; RNZ; HLT} \\
+\code{3A34H} & \code{3E 05 32 01 38} & \code{MVI A,05H; STA 3801H} (\code{int b = 5}) & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+To validate all code paths mechanically before testing on Sim8085, we ran \code{verify\_8085.py} across 16 positive, negative, and compatibility cases summarized in Table~\ref{tab:tests}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.05}
+\caption{Verification suite results (\code{python3 verify\_8085.py}): 16/16 checks passed on \code{bootstrap\_compiler.asm} (\CompBytes{} B).}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}l r r r r L@{}}
+\toprule
+\textbf{Test Case} & \textbf{Steps} & \textbf{Tok} & \textbf{Bin (B)} & \textbf{Ok} & \textbf{Observed Behavior / Computed Memory State} \\
+\midrule
+\code{T1\_embedded\_sample1} & 10,435 & 28 & 109 & 1 & \code{a=0, b=5, c=3, d=249}; \code{7000H} output \OutLen{} B \\
+\code{T1b\_standalone\_3A00H} & 70 & --- & --- & --- & Poisoned \code{3800H} to \code{AAH}, ran \code{PC=3A00H}: recomputed \code{[0, 5, 3, 249]} \\
+\code{T2\_sample2\_div\_multi} & 7,702 & 19 & 85 & 1 & \code{x=120, y=24, z=20} (\code{120 / 24 + 15}) \\
+\code{T3\_sample3\_reassign} & 10,047 & 28 & 112 & 1 & \code{a=45, b=25} (\code{10 + 20 * 2 - 5 / 1}) \\
+\code{T4\_multichar\_idents} & 7,780 & 19 & 86 & 1 & \code{alpha=7, area=21, a=14} (no first-letter aliasing) \\
+\code{T5\_prec\_left\_assoc} & 9,515 & 31 & 125 & 1 & \code{r=12, q=4, p=10} (\code{20-5-3}, \code{24/3/2}, \code{2+3*4-8/2}) \\
+\code{T6\_zero\_and\_wraparound} & 8,136 & 25 & 103 & 1 & \code{z=0, w=4, u=249} (0 mul, 8-bit overflow/underflow) \\
+\code{T7\_dollar\_and\_long\_id} & 5,836 & 12 & 71 & 1 & \code{verylong=42, other=50} (\code{\$} EOF sentinel, 8-char cap) \\
+\code{T8\_lexer\_byte\_compat} & --- & --- & --- & --- & \code{2800H} token bytes match \code{Lexer/lexer.asm} 100\% (\code{sample1..3}) \\
+\code{T9a/b/c\_syntax\_errors} & --- & --- & --- & 0 & \code{int 5;}, missing \code{;}, \code{(1+2)} $\to$ \code{ERR\_KIND=1} (\code{ERR 1 L:1/2}) \\
+\code{T10a/b\_undef\_var} & --- & --- & --- & 0 & Undeclared LHS / RHS identifier $\to$ \code{ERR\_KIND=2} at exact line \\
+\code{T11\_redecl\_var} & --- & --- & --- & 0 & Duplicate \code{int a} on line 3 $\to$ \code{ERR\_KIND=3} (\code{ERR 3 L:3}) \\
+\code{T12\_runtime\_div\_zero} & 6,726 & 17 & 79 & 2 & \code{a=10, b=0, c=0}; trapped cleanly (\code{RUNTIME\_ERR=1}, \code{[DIV/0]}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\FloatBarrier
+\section{Conclusion}
+% ============================================================================
+
+Building the bootstrapping assignment directly on top of \code{Lexer/lexer.asm} and \code{parser/parser.asm} turns earlier front-end labs from passive token and parse-flag analyzers into a complete native Intel 8085 compiler. Preserving exact \code{2800H} token compatibility, solving multi-character identifier aliasing via \code{NAME\_TBL}, relocating a guarded \code{RT\_SEED} kernel into \code{3A00H}, and executing the emitted binary automatically into \code{3800H} and \code{7000H} demonstrates classical compiler bootstrapping concretely inside a \CompBytes-byte 8085 image without external toolchains.
+
+\end{document}

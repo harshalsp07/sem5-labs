@@ -1,0 +1,1789 @@
+{
+  "codebase": {
+    "python_files": 38,
+    "python_loc": 3430,
+    "rust_files": 15,
+    "rust_loc": 1599,
+    "console_files": 9,
+    "console_loc": 1222,
+    "test_files": 18,
+    "test_loc": 1953
+  },
+  "datasets": {
+    "default-v1": {
+      "catalog": [
+        {
+          "name": "student",
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER"
+            },
+            {
+              "name": "name",
+              "type": "TEXT"
+            },
+            {
+              "name": "marks",
+              "type": "INTEGER"
+            },
+            {
+              "name": "dept_id",
+              "type": "INTEGER"
+            }
+          ],
+          "row_count": 4
+        },
+        {
+          "name": "department",
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER"
+            },
+            {
+              "name": "dept_name",
+              "type": "TEXT"
+            }
+          ],
+          "row_count": 3
+        }
+      ],
+      "queries": {
+        "pushdown": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": 12,
+              "post": 6
+            },
+            "join_pairs_matched": {
+              "pre": 4,
+              "post": 2
+            },
+            "left_in": {
+              "pre": 4,
+              "post": 2
+            },
+            "right_in": {
+              "pre": 3,
+              "post": 3
+            },
+            "rows_out": {
+              "pre": 2,
+              "post": 2
+            }
+          },
+          "rows_count": 2,
+          "rows_sample": [
+            [
+              "Asha",
+              "CSE"
+            ],
+            [
+              "Meera",
+              "ECE"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 21301
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 3,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 6849
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 7,
+                "left_in": 4,
+                "right_in": 3,
+                "rows_out": 4,
+                "join_pairs_tried": 12,
+                "join_pairs_matched": 4,
+                "time_ns": 39970
+              },
+              {
+                "node_id": 4,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 49772
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 2,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 60640
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 7488
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 3,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 4532
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 5,
+                "left_in": 2,
+                "right_in": 3,
+                "rows_out": 2,
+                "join_pairs_tried": 6,
+                "join_pairs_matched": 2,
+                "time_ns": 21096
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 2,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 25538
+              },
+              {
+                "node_id": 6,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 10862
+              }
+            ]
+          },
+          "plan_diff": [
+            {
+              "term_id": "term#1",
+              "term": "student.marks > 80",
+              "target": "left",
+              "from_node_id": 4,
+              "to_node_id": 6
+            }
+          ],
+          "plans_ascii": {
+            "pre": "Project(name, dept_name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)",
+            "post": "Project(name, dept_name)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Scan(department)"
+          },
+          "verified": true
+        },
+        "both_inputs": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": 12,
+              "post": 4
+            },
+            "join_pairs_matched": {
+              "pre": 4,
+              "post": 1
+            },
+            "left_in": {
+              "pre": 4,
+              "post": 2
+            },
+            "right_in": {
+              "pre": 3,
+              "post": 2
+            },
+            "rows_out": {
+              "pre": 1,
+              "post": 1
+            }
+          },
+          "rows_count": 1,
+          "rows_sample": [
+            [
+              "Asha",
+              "CSE"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 11250
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 3,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 4625
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 7,
+                "left_in": 4,
+                "right_in": 3,
+                "rows_out": 4,
+                "join_pairs_tried": 12,
+                "join_pairs_matched": 4,
+                "time_ns": 23816
+              },
+              {
+                "node_id": 4,
+                "operator": "Filter",
+                "label": "student.marks > 80 AND department.dept_name <> 'ECE'",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 1,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 30122
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 1,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 1,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 36384
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 6639
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 3,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 4775
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 4,
+                "left_in": 2,
+                "right_in": 2,
+                "rows_out": 1,
+                "join_pairs_tried": 4,
+                "join_pairs_matched": 1,
+                "time_ns": 22424
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 1,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 1,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 25171
+              },
+              {
+                "node_id": 6,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 9639
+              },
+              {
+                "node_id": 7,
+                "operator": "Filter",
+                "label": "department.dept_name <> 'ECE'",
+                "rows_in": 3,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 7582
+              }
+            ]
+          },
+          "plan_diff": [
+            {
+              "term_id": "term#1",
+              "term": "student.marks > 80",
+              "target": "left",
+              "from_node_id": 4,
+              "to_node_id": 6
+            },
+            {
+              "term_id": "term#2",
+              "term": "department.dept_name <> 'ECE'",
+              "target": "right",
+              "from_node_id": 4,
+              "to_node_id": 7
+            }
+          ],
+          "plans_ascii": {
+            "pre": "Project(name, dept_name)\n\u2514\u2500\u2500 Filter(student.marks > 80 AND department.dept_name <> 'ECE')\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)",
+            "post": "Project(name, dept_name)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Filter(department.dept_name <> 'ECE')\n        \u2514\u2500\u2500 Scan(department)"
+          },
+          "verified": true
+        },
+        "starter": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": null,
+              "post": null
+            },
+            "join_pairs_matched": {
+              "pre": null,
+              "post": null
+            },
+            "left_in": {
+              "pre": null,
+              "post": null
+            },
+            "right_in": {
+              "pre": null,
+              "post": null
+            },
+            "rows_out": {
+              "pre": 2,
+              "post": 2
+            }
+          },
+          "rows_count": 2,
+          "rows_sample": [
+            [
+              "Asha"
+            ],
+            [
+              "Meera"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 10579
+              },
+              {
+                "node_id": 2,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 15476
+              },
+              {
+                "node_id": 3,
+                "operator": "Project",
+                "label": "name",
+                "rows_in": 2,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 20461
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 4,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 6337
+              },
+              {
+                "node_id": 2,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 4,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 9477
+              },
+              {
+                "node_id": 3,
+                "operator": "Project",
+                "label": "name",
+                "rows_in": 2,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 2,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 12310
+              }
+            ]
+          },
+          "plan_diff": [],
+          "plans_ascii": {
+            "pre": "Project(name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Scan(student)",
+            "post": "Project(name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Scan(student)"
+          },
+          "verified": true
+        }
+      }
+    },
+    "classroom-60": {
+      "catalog": [
+        {
+          "name": "student",
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER"
+            },
+            {
+              "name": "name",
+              "type": "TEXT"
+            },
+            {
+              "name": "marks",
+              "type": "INTEGER"
+            },
+            {
+              "name": "dept_id",
+              "type": "INTEGER"
+            }
+          ],
+          "row_count": 60
+        },
+        {
+          "name": "department",
+          "columns": [
+            {
+              "name": "id",
+              "type": "INTEGER"
+            },
+            {
+              "name": "dept_name",
+              "type": "TEXT"
+            }
+          ],
+          "row_count": 6
+        }
+      ],
+      "queries": {
+        "pushdown": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": 360,
+              "post": 138
+            },
+            "join_pairs_matched": {
+              "pre": 60,
+              "post": 23
+            },
+            "left_in": {
+              "pre": 60,
+              "post": 23
+            },
+            "right_in": {
+              "pre": 6,
+              "post": 6
+            },
+            "rows_out": {
+              "pre": 23,
+              "post": 23
+            }
+          },
+          "rows_count": 23,
+          "rows_sample": [
+            [
+              "Ravi Sharma",
+              "ECE"
+            ],
+            [
+              "Arjun Sharma",
+              "IT"
+            ],
+            [
+              "Nisha Sharma",
+              "CSE"
+            ],
+            [
+              "Isha Sharma",
+              "EE"
+            ],
+            [
+              "Aditya Sharma",
+              "IT"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 76596
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 6,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 8527
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 66,
+                "left_in": 60,
+                "right_in": 6,
+                "rows_out": 60,
+                "join_pairs_tried": 360,
+                "join_pairs_matched": 60,
+                "time_ns": 144882
+              },
+              {
+                "node_id": 4,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 169711
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 23,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 188487
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 58528
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 6,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 6662
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 29,
+                "left_in": 23,
+                "right_in": 6,
+                "rows_out": 23,
+                "join_pairs_tried": 138,
+                "join_pairs_matched": 23,
+                "time_ns": 111569
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 23,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 124204
+              },
+              {
+                "node_id": 6,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 79777
+              }
+            ]
+          },
+          "plan_diff": [
+            {
+              "term_id": "term#1",
+              "term": "student.marks > 80",
+              "target": "left",
+              "from_node_id": 4,
+              "to_node_id": 6
+            }
+          ],
+          "plans_ascii": {
+            "pre": "Project(name, dept_name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)",
+            "post": "Project(name, dept_name)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Scan(department)"
+          },
+          "verified": true
+        },
+        "both_inputs": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": 360,
+              "post": 115
+            },
+            "join_pairs_matched": {
+              "pre": 60,
+              "post": 19
+            },
+            "left_in": {
+              "pre": 60,
+              "post": 23
+            },
+            "right_in": {
+              "pre": 6,
+              "post": 5
+            },
+            "rows_out": {
+              "pre": 19,
+              "post": 19
+            }
+          },
+          "rows_count": 19,
+          "rows_sample": [
+            [
+              "Arjun Sharma",
+              "IT"
+            ],
+            [
+              "Nisha Sharma",
+              "CSE"
+            ],
+            [
+              "Isha Sharma",
+              "EE"
+            ],
+            [
+              "Aditya Sharma",
+              "IT"
+            ],
+            [
+              "Kabir Patel",
+              "CE"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 133810
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 6,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 13759
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 66,
+                "left_in": 60,
+                "right_in": 6,
+                "rows_out": 60,
+                "join_pairs_tried": 360,
+                "join_pairs_matched": 60,
+                "time_ns": 236670
+              },
+              {
+                "node_id": 4,
+                "operator": "Filter",
+                "label": "student.marks > 80 AND department.dept_name <> 'ECE'",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 19,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 281676
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 19,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 19,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 308043
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 127825
+              },
+              {
+                "node_id": 2,
+                "operator": "Scan",
+                "label": "department",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 6,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 11895
+              },
+              {
+                "node_id": 3,
+                "operator": "Join",
+                "label": "student.dept_id = department.id",
+                "rows_in": 28,
+                "left_in": 23,
+                "right_in": 5,
+                "rows_out": 19,
+                "join_pairs_tried": 115,
+                "join_pairs_matched": 19,
+                "time_ns": 213682
+              },
+              {
+                "node_id": 5,
+                "operator": "Project",
+                "label": "name, dept_name",
+                "rows_in": 19,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 19,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 232361
+              },
+              {
+                "node_id": 6,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 159101
+              },
+              {
+                "node_id": 7,
+                "operator": "Filter",
+                "label": "department.dept_name <> 'ECE'",
+                "rows_in": 6,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 5,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 18359
+              }
+            ]
+          },
+          "plan_diff": [
+            {
+              "term_id": "term#1",
+              "term": "student.marks > 80",
+              "target": "left",
+              "from_node_id": 4,
+              "to_node_id": 6
+            },
+            {
+              "term_id": "term#2",
+              "term": "department.dept_name <> 'ECE'",
+              "target": "right",
+              "from_node_id": 4,
+              "to_node_id": 7
+            }
+          ],
+          "plans_ascii": {
+            "pre": "Project(name, dept_name)\n\u2514\u2500\u2500 Filter(student.marks > 80 AND department.dept_name <> 'ECE')\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)",
+            "post": "Project(name, dept_name)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Filter(department.dept_name <> 'ECE')\n        \u2514\u2500\u2500 Scan(department)"
+          },
+          "verified": true
+        },
+        "starter": {
+          "metrics": {
+            "join_pairs_tried": {
+              "pre": null,
+              "post": null
+            },
+            "join_pairs_matched": {
+              "pre": null,
+              "post": null
+            },
+            "left_in": {
+              "pre": null,
+              "post": null
+            },
+            "right_in": {
+              "pre": null,
+              "post": null
+            },
+            "rows_out": {
+              "pre": 23,
+              "post": 23
+            }
+          },
+          "rows_count": 23,
+          "rows_sample": [
+            [
+              "Ravi Sharma"
+            ],
+            [
+              "Arjun Sharma"
+            ],
+            [
+              "Nisha Sharma"
+            ],
+            [
+              "Isha Sharma"
+            ],
+            [
+              "Aditya Sharma"
+            ]
+          ],
+          "node_stats": {
+            "pre": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 157539
+              },
+              {
+                "node_id": 2,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 201798
+              },
+              {
+                "node_id": 3,
+                "operator": "Project",
+                "label": "name",
+                "rows_in": 23,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 232017
+              }
+            ],
+            "post": [
+              {
+                "node_id": 1,
+                "operator": "Scan",
+                "label": "student",
+                "rows_in": null,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 60,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 102569
+              },
+              {
+                "node_id": 2,
+                "operator": "Filter",
+                "label": "student.marks > 80",
+                "rows_in": 60,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 210339
+              },
+              {
+                "node_id": 3,
+                "operator": "Project",
+                "label": "name",
+                "rows_in": 23,
+                "left_in": null,
+                "right_in": null,
+                "rows_out": 23,
+                "join_pairs_tried": 0,
+                "join_pairs_matched": 0,
+                "time_ns": 279422
+              }
+            ]
+          },
+          "plan_diff": [],
+          "plans_ascii": {
+            "pre": "Project(name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Scan(student)",
+            "post": "Project(name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Scan(student)"
+          },
+          "verified": true
+        }
+      }
+    }
+  },
+  "classroom60_timings": {
+    "fixtures": {
+      "stage_mean_ms": {
+        "lex": 2.7404,
+        "parse": 0.3105,
+        "bind": 0.0442,
+        "plan": 0.0235,
+        "optimize": 0.161,
+        "execute": 0.3764,
+        "verify": 0.496
+      },
+      "total_mean_ms": 4.2605
+    },
+    "sqlite": {
+      "stage_mean_ms": {
+        "lex": 3.2335,
+        "parse": 0.3797,
+        "bind": 0.0547,
+        "plan": 0.0309,
+        "optimize": 0.1905,
+        "execute": 0.7597,
+        "verify": 0.6082
+      },
+      "total_mean_ms": 5.4069
+    },
+    "kb_db": {
+      "stage_mean_ms": {
+        "lex": 4.4983,
+        "parse": 0.581,
+        "bind": 0.078,
+        "plan": 0.0429,
+        "optimize": 0.2689,
+        "execute": 2.7948,
+        "verify": 0.9381
+      },
+      "total_mean_ms": 9.5349
+    }
+  },
+  "scaling": [
+    {
+      "student_rows": 4,
+      "dept_rows": 3,
+      "pairs_pre": 12,
+      "pairs_post": 6,
+      "rows_out": 2,
+      "kb_exec_ms": 1.879,
+      "fix_exec_ms": 0.306
+    },
+    {
+      "student_rows": 20,
+      "dept_rows": 3,
+      "pairs_pre": 60,
+      "pairs_post": 24,
+      "rows_out": 8,
+      "kb_exec_ms": 1.554,
+      "fix_exec_ms": 0.267
+    },
+    {
+      "student_rows": 60,
+      "dept_rows": 3,
+      "pairs_pre": 180,
+      "pairs_post": 78,
+      "rows_out": 26,
+      "kb_exec_ms": 2.43,
+      "fix_exec_ms": 0.377
+    },
+    {
+      "student_rows": 120,
+      "dept_rows": 3,
+      "pairs_pre": 360,
+      "pairs_post": 153,
+      "rows_out": 51,
+      "kb_exec_ms": 3.238,
+      "fix_exec_ms": 0.849
+    },
+    {
+      "student_rows": 180,
+      "dept_rows": 3,
+      "pairs_pre": 540,
+      "pairs_post": 231,
+      "rows_out": 77,
+      "kb_exec_ms": 7.462,
+      "fix_exec_ms": 1.032
+    },
+    {
+      "student_rows": 240,
+      "dept_rows": 3,
+      "pairs_pre": 720,
+      "pairs_post": 306,
+      "rows_out": 102,
+      "kb_exec_ms": 9.842,
+      "fix_exec_ms": 1.493
+    }
+  ],
+  "matrix": [
+    {
+      "frontend": "sql",
+      "backend": "fixtures",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 5.3193,
+        "parse": 0.518,
+        "bind": 0.0726,
+        "plan": 0.0419,
+        "optimize": 0.2644,
+        "execute": 0.1979,
+        "verify": 0.6858
+      },
+      "total_mean_ms": 7.2166,
+      "total_median_ms": 7.2733
+    },
+    {
+      "frontend": "sql",
+      "backend": "sqlite",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 4.0504,
+        "parse": 0.4824,
+        "bind": 0.0651,
+        "plan": 0.0356,
+        "optimize": 0.2388,
+        "execute": 0.4339,
+        "verify": 0.5151
+      },
+      "total_mean_ms": 5.9389,
+      "total_median_ms": 5.0592
+    },
+    {
+      "frontend": "sql",
+      "backend": "kb_db",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 4.6769,
+        "parse": 0.5099,
+        "bind": 0.0727,
+        "plan": 0.0404,
+        "optimize": 0.2994,
+        "execute": 1.5378,
+        "verify": 0.7607
+      },
+      "total_mean_ms": 8.0903,
+      "total_median_ms": 7.3189
+    },
+    {
+      "frontend": "builder",
+      "backend": "fixtures",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 13.6186,
+        "bind": 0.0576,
+        "plan": 0.0325,
+        "optimize": 0.1891,
+        "execute": 0.1457,
+        "verify": 0.5057
+      },
+      "total_mean_ms": 14.6479,
+      "total_median_ms": 12.0655
+    },
+    {
+      "frontend": "builder",
+      "backend": "sqlite",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 11.6195,
+        "bind": 0.0612,
+        "plan": 0.0396,
+        "optimize": 0.2021,
+        "execute": 0.4274,
+        "verify": 0.4873
+      },
+      "total_mean_ms": 12.9426,
+      "total_median_ms": 11.9026
+    },
+    {
+      "frontend": "builder",
+      "backend": "kb_db",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 12.8491,
+        "bind": 0.0732,
+        "plan": 0.0435,
+        "optimize": 0.2086,
+        "execute": 1.3587,
+        "verify": 0.6234
+      },
+      "total_mean_ms": 15.2966,
+      "total_median_ms": 14.0935
+    },
+    {
+      "frontend": "nl",
+      "backend": "fixtures",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 7.8882,
+        "parse": 0.6912,
+        "bind": 0.0537,
+        "plan": 0.0317,
+        "optimize": 0.1951,
+        "execute": 0.1345,
+        "verify": 0.4815
+      },
+      "total_mean_ms": 9.5699,
+      "total_median_ms": 9.179
+    },
+    {
+      "frontend": "nl",
+      "backend": "sqlite",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 7.4655,
+        "parse": 0.5654,
+        "bind": 0.0522,
+        "plan": 0.0328,
+        "optimize": 0.1748,
+        "execute": 0.368,
+        "verify": 0.4396
+      },
+      "total_mean_ms": 9.1927,
+      "total_median_ms": 9.3179
+    },
+    {
+      "frontend": "nl",
+      "backend": "kb_db",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 12.1382,
+        "parse": 0.7901,
+        "bind": 0.0687,
+        "plan": 0.044,
+        "optimize": 0.274,
+        "execute": 1.8399,
+        "verify": 0.7086
+      },
+      "total_mean_ms": 16.0388,
+      "total_median_ms": 11.8751
+    },
+    {
+      "frontend": "elastic",
+      "backend": "fixtures",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 0.0976,
+        "bind": 0.0307,
+        "plan": 0.013,
+        "optimize": 0.1385,
+        "execute": 0.0838,
+        "verify": 0.2488
+      },
+      "total_mean_ms": 0.6544,
+      "total_median_ms": 0.6154
+    },
+    {
+      "frontend": "elastic",
+      "backend": "sqlite",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 0.0945,
+        "bind": 0.0284,
+        "plan": 0.0132,
+        "optimize": 0.1406,
+        "execute": 0.2432,
+        "verify": 0.2615
+      },
+      "total_mean_ms": 0.8264,
+      "total_median_ms": 0.8021
+    },
+    {
+      "frontend": "elastic",
+      "backend": "kb_db",
+      "errors": [],
+      "rows": [
+        [
+          "Asha",
+          "CSE"
+        ],
+        [
+          "Meera",
+          "ECE"
+        ]
+      ],
+      "metrics": {
+        "join_pairs_tried": {
+          "pre": 12,
+          "post": 6
+        },
+        "join_pairs_matched": {
+          "pre": 4,
+          "post": 2
+        },
+        "left_in": {
+          "pre": 4,
+          "post": 2
+        },
+        "right_in": {
+          "pre": 3,
+          "post": 3
+        },
+        "rows_out": {
+          "pre": 2,
+          "post": 2
+        }
+      },
+      "verified": true,
+      "stage_mean_ms": {
+        "lex": 0.0,
+        "parse": 0.1225,
+        "bind": 0.0421,
+        "plan": 0.0183,
+        "optimize": 0.1778,
+        "execute": 0.6315,
+        "verify": 0.3986
+      },
+      "total_mean_ms": 1.4705,
+      "total_median_ms": 1.4063
+    }
+  ],
+  "cli_samples": {
+    "pushdown": "Stages: lex(ok, 3.35ms) \u2192 parse(ok, 0.59ms) \u2192 bind(ok, 0.06ms) \u2192 plan(ok, 0.04ms) \u2192 optimize(ok, 0.20ms) \u2192 execute(ok, 0.17ms) \u2192 verify(ok, 0.74ms)\n\nTokens:\n  SELECT(SELECT) IDENT(student) DOT(.) IDENT(name) COMMA(,) IDENT(department) DOT(.) IDENT(dept_name) FROM(FROM) IDENT(student) JOIN(JOIN) IDENT(department) ON(ON) IDENT(student) DOT(.) IDENT(dept_id) EQ(=) IDENT(department) DOT(.) IDENT(id) WHERE(WHERE) IDENT(student) DOT(.) IDENT(marks) COMP_OP(>) INT(80) SEMICOLON(;)\n\nAST:\nSelect\n\u251c\u2500\u2500 columns: [student.name, department.dept_name]\n\u251c\u2500\u2500 from: student\n\u251c\u2500\u2500 join: department ON student.dept_id = department.id\n\u2514\u2500\u2500 where: [Compare(student.marks, \">\", 80)]\n\nPlan (before pushdown):\nProject(name, dept_name)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)\n\nPlan (after pushdown):\nProject(name, dept_name)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Scan(department)\n\nPushdown diff (emitted as data):\n  term#1 moved left: student.marks > 80 (node 4 -> node 6)\n\nPer-node counts (pre -> post):\n  Scan(student); rows_out: 4\n  Scan(department); rows_out: 3\n  Join(student.dept_id = department.id); rows_in: 7 -> 5; left_in: 4 -> 2; right_in: 3; rows_out: 4 -> 2; join_pairs_tried: 12 -> 6; join_pairs_matched: 4 -> 2\n  Project(name, dept_name); rows_in: 2; rows_out: 2\n\nCandidate pairs tested: 12 -> 6\n\nRows (2):\n  ('Asha', 'CSE')\n  ('Meera', 'ECE')\n\nSQLite cross-check: PASSED\n  SELECT student.name, department.dept_name\nFROM student\nJOIN department ON student.dept_id = department.id\nWHERE student.marks > 80;",
+    "unknown_column": "SELECT grade FROM student;\n       ^\nSemantic error at 1:8. Unknown column 'grade' in table 'student'.",
+    "ambiguous": "SELECT id\n       ^\nSemantic error at 1:8. Column reference 'id' is ambiguous: could be 'department.id', 'student.id'.",
+    "nl_extra_col": "Stages: lex(ok, 8.65ms) \u2192 parse(ok, 0.88ms) \u2192 bind(ok, 0.05ms) \u2192 plan(ok, 0.03ms) \u2192 optimize(ok, 0.19ms) \u2192 execute(ok, 0.17ms) \u2192 verify(ok, 0.63ms)\n\nTokens:\n  COMMAND(show) WORD(student) WORD(names) AND(and) WORD(department) WORD(names) AND(and) WORD(marks) WHERE(where) WORD(marks) GT(>) INT(80)\n\nNatural-language AST:\nNLQuery(show)\n\u251c\u2500\u2500 Projection\n\u2502   \u251c\u2500\u2500 Field(student names)\n\u2502   \u251c\u2500\u2500 Field(department names)\n\u2502   \u2514\u2500\u2500 Field(marks)\n\u251c\u2500\u2500 Source(omitted)\n\u2514\u2500\u2500 Conditions\n    \u2514\u2500\u2500 Compare(marks, >, 80)\n\nLowered shared query AST:\nSelect\n\u251c\u2500\u2500 columns: [student.name, department.dept_name, student.marks]\n\u251c\u2500\u2500 from: student\n\u251c\u2500\u2500 join: department ON student.dept_id = department.id\n\u2514\u2500\u2500 where: [Compare(student.marks, \">\", 80)]\n\nPlan (before pushdown):\nProject(name, dept_name, marks)\n\u2514\u2500\u2500 Filter(student.marks > 80)\n    \u2514\u2500\u2500 Join(student.dept_id = department.id)\n        \u251c\u2500\u2500 Scan(student)\n        \u2514\u2500\u2500 Scan(department)\n\nPlan (after pushdown):\nProject(name, dept_name, marks)\n\u2514\u2500\u2500 Join(student.dept_id = department.id)\n    \u251c\u2500\u2500 Filter(student.marks > 80)\n    \u2502   \u2514\u2500\u2500 Scan(student)\n    \u2514\u2500\u2500 Scan(department)\n\nPushdown diff (emitted as data):\n  term#1 moved left: student.marks > 80 (node 4 -> node 6)\n\nPer-node counts (pre -> post):\n  Scan(student); rows_out: 4\n  Scan(department); rows_out: 3\n  Join(student.dept_id = department.id); rows_in: 7 -> 5; left_in: 4 -> 2; right_in: 3; rows_out: 4 -> 2; join_pairs_tried: 12 -> 6; join_pairs_matched: 4 -> 2\n  Project(name, dept_name, marks); rows_in: 2; rows_out: 2\n\nCandidate pairs tested: 12 -> 6\n\nRows (2):\n  ('Asha', 'CSE', 91)\n  ('Meera', 'ECE', 86)\n\nSQLite cross-check: PASSED\n  SELECT student.name, department.dept_name, student.marks FROM student JOIN department ON student.dept_id = department.id WHERE student.marks > 80;"
+  }
+}

@@ -1,0 +1,492 @@
+% ============================================================================
+%  SQL Query Compiler and Optimizer — Technical Project Report
+%  Build: latexmk -xelatex -interaction=nonstopmode sql_compiler_report.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{texgyrepagella-regular.otf}{%
+  \setmainfont{texgyrepagella-regular.otf}[%
+    BoldFont=texgyrepagella-bold.otf,%
+    ItalicFont=texgyrepagella-italic.otf,%
+    BoldItalicFont=texgyrepagella-bolditalic.otf]%
+}{\setmainfont{DejaVu Serif}}
+\IfFontExistsTF{Fira Sans}{\setsansfont{Fira Sans}[Scale=0.92]}{\setsansfont{DejaVu Sans}[Scale=0.92]}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.82]}{\setmonofont{Noto Sans Mono}[Scale=0.82]}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz,float}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{caption,fancyhdr,titlesec,enumitem,microtype,listings,fancyvrb,xurl,placeins}
+\usepackage[unicode,colorlinks=true,linkcolor=inknavy,urlcolor=inkslate,citecolor=inknavy]{hyperref}
+
+% ---- Restrained Print-Academic Palette --------------------------------------
+\definecolor{ink}{HTML}{1A1E24}
+\definecolor{inknavy}{HTML}{1B334B}
+\definecolor{inkslate}{HTML}{3F586E}
+\definecolor{muted}{HTML}{5C6670}
+\definecolor{rulecol}{HTML}{CFD6DE}
+\definecolor{tint}{HTML}{F4F6F8}
+\definecolor{softblue}{HTML}{EBF1F6}
+\definecolor{rust}{HTML}{8E3B2E}
+
+\hypersetup{
+  pdftitle={SQL Query Compiler and Optimizer — Technical Report},
+  pdfauthor={Harshal Patel; Kanad Bajpai; Kumar Utkarsh},
+  pdfsubject={Compiler Design (IIT Bhilai) — Project Report}
+}
+
+% ---- Clean Page Numbering (No Running Header) -------------------------------
+\pagestyle{plain}
+
+% ---- Section Typography & Rhythm --------------------------------------------
+\titleformat{\section}{\large\bfseries\sffamily\color{inknavy}}{\thesection.}{0.6em}{}[\vspace{1pt}{\color{rulecol}\titlerule[0.5pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{inkslate}}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3.5pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.20}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+
+\captionsetup{font=small,labelfont={bf,sf,color=inknavy},labelsep=period,skip=5pt,
+              justification=raggedright,singlelinecheck=false}
+\arrayrulecolor{rulecol}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+% ---- Code & Quote Styling ---------------------------------------------------
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{ink},
+  backgroundcolor=\color{tint},
+  frame=single,
+  rulecolor=\color{rulecol},
+  framerule=0.5pt,
+  breaklines=true,
+  columns=fixed,
+  basewidth=0.51em,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=5pt,
+  belowskip=5pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  framexleftmargin=5pt,
+  framexrightmargin=5pt
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\fig}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{figures/#1}
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+}
+
+\input{generated_values.tex}
+
+% ============================================================================
+\begin{document}
+\color{ink}
+\pagestyle{plain}
+
+% ---- Direct Title Block (No Institutional Header / No TOC) ------------------
+\begin{center}
+  {\LARGE\bfseries\sffamily\color{inknavy} SQL Query Compiler and Optimizer}\\[2mm]
+  {\large\color{inkslate} Multi-Frontend Compilation, Shared Source-Located AST, Algebraic Predicate Pushdown, and Verification over a Paged Rust Storage Engine}\\[3mm]
+  {\normalsize
+    \textbf{Harshal Patel} (\code{B24CS016}) \quad$\cdot$\quad
+    \textbf{Kanad Bajpai} (\code{B24CS018}) \quad$\cdot$\quad
+    \textbf{Kumar Utkarsh} (\code{B24CS021})
+  }
+\end{center}
+
+\vspace{1.5mm}
+{\color{inknavy}\noindent\rule{\linewidth}{0.8pt}}
+
+\begin{quote}
+\small
+\textbf{\sffamily Abstract.} We design and implement a declarative query compiler that lowers four distinct input notations---typed SQL, a JSON visual builder form, a grammar-constrained Natural Language subset, and an Elastic-style JSON DSL---into a single source-located abstract syntax tree (\code{Select}). Rather than lowering queries straight to an opaque database call, the compiler executes a deterministic seven-stage pipeline (\code{lex}, \code{parse}, \code{bind}, \code{plan}, \code{optimize}, \code{execute}, \code{verify}) producing a versioned JSON inspection artifact (\code{QueryRun v1}). Relational algebra operators run directly inside a Python interpreter over raw positional table scans drawn from any of three pluggable storage adapters: in-memory fixtures, an in-memory SQLite replica, and \code{kb\_db}, a custom 4,096-byte paged storage engine authored in Rust 2024 and accessed over framed NDJSON pipes. Algebraic predicate pushdown below inner equijoins reduces candidate join pair comparisons by 50.0\% to 68.1\% across preloaded and scaled workloads (up to 240 persisted student rows spanning multiple 4 KB disk pages past a 5-page LRU buffer pool) while verifying exact multiset equality between unoptimized plans, optimized plans, and an independent SQLite oracle. The complete implementation comprises \TotalFiles{} source and verification files (\TotalLoc{} LOC) and passes all 326 Pytest checks, 13 Cargo unit tests, and 32 Playwright browser end-to-end checks.
+\end{quote}
+
+{\color{rulecol}\noindent\rule{\linewidth}{0.5pt}}
+\vspace{2mm}
+
+% ============================================================================
+\section{System Architecture \& Module Isolation}
+% ============================================================================
+
+Most instructional query engines either stop at parsing SQL into syntax trees or delegate query execution directly to SQLite, hiding both join cardinality and physical storage mechanics. Our goal in this system is to keep every compiler boundary inspectable on disk and over the wire without duplicating compilation or optimization logic per input syntax. Four separate frontends normalize into one immutable AST definition (\code{sql\_compiler/ast\_nodes.py}); one seven-stage pipeline compiles, binds, rewrites, executes, and checks that AST; three storage backends implement a minimal \code{scan(table)} contract; and every run produces a self-contained JSON bundle consumed identically by the CLI and React workbench.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=inknavy!50, fill=white, rounded corners=2pt, font=\sffamily\scriptsize, align=center, minimum height=8.5mm, inner xsep=6pt},
+  corebox/.style={draw=inknavy, fill=softblue, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, align=center, minimum height=8.5mm, inner xsep=7pt, text=inknavy},
+  rootbox/.style={draw=inknavy, fill=inknavy, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, align=center, minimum height=8.5mm, inner xsep=7pt, text=white},
+  stage/.style={draw=inkslate!65, fill=white, rounded corners=1.5pt, font=\ttfamily\scriptsize, minimum width=13.5mm, minimum height=6.2mm, align=center},
+  grp/.style={draw=rulecol, fill=tint, rounded corners=3pt, inner sep=6pt},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=inknavy!75, semithick}
+]
+  \node[box] (f_sql) at (-4.6, 2.95) {\textbf{SQL Text}\\{\tiny\code{grammar.lark}}};
+  \node[box] (f_bld) at (-1.55, 2.95) {\textbf{Visual Builder}\\{\tiny JSON $\to$ SQL + remap}};
+  \node[box] (f_nl)  at (1.65, 2.95) {\textbf{Controlled NL}\\{\tiny\code{nl\_grammar.lark}}};
+  \node[box] (f_dsl) at (4.75, 2.95) {\textbf{Elastic DSL}\\{\tiny JSON + JsonPointer}};
+
+  \node[corebox, minimum width=5.8cm] (ast) at (0.05, 1.62)
+    {Shared Source-Located AST (\texttt{sql\_compiler/ast\_nodes.py :: Select})};
+
+  \draw[arr] (f_sql) -- (ast);
+  \draw[arr] (f_bld) -- (ast);
+  \draw[arr] (f_nl)  -- (ast);
+  \draw[arr] (f_dsl) -- (ast);
+
+  \node[grp, minimum width=12.4cm, minimum height=1.50cm] (pipebox) at (0.05, 0.15) {};
+  \node[anchor=north west, font=\sffamily\scriptsize\bfseries\color{inkslate}] at ($(pipebox.north west)+(2mm,-1mm)$)
+    {7-Stage Pipeline (\texttt{sql\_compiler/pipeline.py})};
+  \node[stage] (s1) at (-5.1, -0.05) {1. lex};
+  \node[stage] (s2) at (-3.4, -0.05) {2. parse};
+  \node[stage] (s3) at (-1.7, -0.05) {3. bind};
+  \node[stage] (s4) at (0.0,  -0.05) {4. plan};
+  \node[stage, fill=softblue, draw=inknavy] (s5) at (1.7, -0.05) {5. optimize};
+  \node[stage] (s6) at (3.45, -0.05) {6. execute};
+  \node[stage] (s7) at (5.2,  -0.05) {7. verify};
+  \draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3); \draw[arr] (s3)--(s4);
+  \draw[arr] (s4)--(s5); \draw[arr] (s5)--(s6); \draw[arr] (s6)--(s7);
+  \draw[arr] (ast) -- (pipebox.north);
+
+  \node[rootbox, minimum width=5.4cm] (comp) at (0.05, -1.42)
+    {Composition Root (\texttt{compose.py :: Runtime})};
+  \draw[arr] (s6.south) |- ($(comp.north)+(0.5cm,0.20cm)$) -- ($(comp.north)+(0.5cm,0)$)
+    node[midway, right, font=\tiny\ttfamily\color{muted}] {adapter.scan(table)};
+  \draw[arr] (s7.south) |- ($(comp.east)+(0.8cm,0)$) -- (comp.east);
+
+  \node[box, minimum width=3.4cm] (b_fix) at (-4.3, -2.75)
+    {\textbf{Python Fixtures}\\{\tiny Canonical session data}};
+  \node[box, minimum width=3.4cm] (b_sql) at (0.05, -2.75)
+    {\textbf{SQLite Replica}\\{\tiny + Oracle (\code{Counter})}};
+  \node[box, minimum width=3.6cm] (b_kb) at (4.45, -2.75)
+    {\textbf{Rust \texttt{kb\_db} Engine}\\{\tiny 4 KB pages · NDJSON stdio}};
+
+  \draw[arr] (comp.south) -| (b_fix.north);
+  \draw[arr] (comp.south) -- (b_sql.north);
+  \draw[arr] (comp.south) -| (b_kb.north);
+
+  \node[corebox, minimum width=5.0cm] (out) at (0.05, -3.95)
+    {\texttt{QueryRun v1} Bundle $\longrightarrow$ CLI (\texttt{cli.py}) \& FastAPI / React Console};
+  \draw[arr] ($(pipebox.west)+(0,0)$) -| (-6.45, -3.95) -- (out.west);
+\end{tikzpicture}
+\caption{Package and dataflow topology. Only \texttt{compose.py} imports both \texttt{sql\_compiler} and \texttt{storage}; \texttt{tests/test\_deps.py} fails the test suite if reverse or cross-layer imports appear.}
+\label{fig:architecture}
+\end{figure}
+
+Enforcing strict dependency direction (\code{tests/test\_deps.py}) prevents subtle coupling between parsing and storage. The \code{core/} module defines schema types and bundle envelopes with zero internal imports; \code{sql\_compiler/} and \code{storage/} each depend only on \code{core/}; and \code{frontends/} depends only on \code{core/} and AST/parser definitions in \code{sql\_compiler/}. Because joins, filters, and projections execute in Python inside \code{sql\_compiler/exec.py} rather than being pushed down into SQLite or Rust, changing the storage adapter never alters candidate join pair counts or relational semantics.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Codebase breakdown across Python, Rust, TypeScript, and test suites.}
+\label{tab:inventory}
+\begin{tabularx}{\linewidth}{@{}l l r r L@{}}
+\toprule
+\textbf{Subsystem} & \textbf{Language / Stack} & \textbf{Files} & \textbf{LOC} & \textbf{Responsibilities} \\
+\midrule
+Compiler, Frontends, Storage, API & Python 3.13 / Lark / FastAPI & \PyFiles & \PyLoc & 7-stage pipeline, 4 frontends, adapters, NDJSON client, REST DTOs, CLI \\
+Storage Engine (\code{key-vault/}) & Rust 2024 (\code{thiserror}, \code{serde}) & \RsFiles & \RsLoc & 4,096 B paged disk manager, 5-page LRU pool, RAII pins, v1 catalog/row codec \\
+Query Workbench (\code{console/}) & React 19 / TypeScript / Vite & \ConsoleFiles & \ConsoleLoc & Light-theme inspector, stage strip, plan tree diffing, dataset editor \\
+Verification Suites & Pytest / Cargo / Playwright & \TestFiles & \TestLoc & Dependency checks, frontend goldens, bridge contract, 4$\times$3 matrix, E2E \\
+\midrule
+\textbf{Total Repository} & \textbf{Multi-language} & \textbf{\TotalFiles} & \textbf{\TotalLoc} & \textbf{Verified: 326 Pytest + 13 Cargo + 32 Playwright} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Multi-Frontend Lexers, Grammars \& Source-Located AST}
+% ============================================================================
+
+Each query frontend maps its surface syntax into the immutable dataclasses in \code{sql\_compiler/\allowbreak ast\_nodes.py}. A compiled query root is \code{Select(\allowbreak columns, from\_table, join, where, locator)}, where \code{join} holds an optional \code{JoinClause} and \code{where} holds a tuple of conjunctive \code{Compare(column, op, literal, locator)} nodes. Every node embeds an \code{AnyLocator} union instance matching the user's original authoring representation: \code{SqlSpan} (\code{char\_start..char\_end}, \code{line}, \code{col}, token range) for raw SQL; \code{NlSpan} referencing character offsets in the prompt string for Natural Language (never generated display SQL); \code{BuilderNode} path strings such as \code{"filters[1]"} for the form UI; \code{JsonPointer} strings such as \code{"\$.query.bool.filter[0].range.marks"} for Elastic JSON; and \code{TemplateSlot} retained for bundle schema v1 replay compatibility.
+
+\subsection{SQL Lexer, Context-Free Grammar \& LALR(1) Parser (\texttt{grammar.lark}, \texttt{parser.py})}
+The SQL surface compiles through a declarative Lark LALR(1) grammar loaded with \code{lexer="basic"}, \code{strict=True}, and \code{propagate\_positions=True} inside \code{SQLParser}:
+
+\begin{lstlisting}
+start        : "SELECT"i select_list "FROM"i table_ref join_clause? where_clause? ";"?
+select_list  : column_ref ("," column_ref)*
+table_ref    : IDENT
+join_clause  : "JOIN"i table_ref "ON"i column_ref EQ column_ref
+where_clause : "WHERE"i comparison ("AND"i comparison)*
+comparison   : column_ref (EQ | COMP_OP) literal
+column_ref   : IDENT ("." IDENT)?
+literal      : INT | STRING
+
+IDENT   : /(?!(?i:select|from|join|on|where|and)\b)[A-Za-z_][A-Za-z0-9_]*/
+INT     : /[+-]?[0-9]+/
+STRING  : /'(?:[^'\r\n]|'')*'/
+EQ      : "="
+COMP_OP : /<=|>=|<>|<|>/
+%import common.WS
+%ignore WS
+\end{lstlisting}
+
+Four lexical and parsing invariants govern this front end:
+\begin{itemize}
+  \item \textbf{Standalone Lex Stage (\code{SQLParser.tokenize()}):} Calls \code{self.\_lark.lex(text)} prior to full parse, serializing each token through \code{bundle.token\_artifact()} into \code{\{type, value, locator\}} records for Stage~1 (\code{lex}). Illegal characters raise \code{PARSE\_UNEXPECTED\_CHAR} at the exact \code{SqlSpan}.
+  \item \textbf{Reserved-Keyword Lookahead Guard:} \code{IDENT} uses a negative word-boundary lookahead so reserved clauses (\code{SELECT..AND}, case-insensitive \code{"..."i}) never parse as bare identifiers, whereas prefixed names such as \code{select\_name} or \code{order\_id} remain legal identifiers.
+  \item \textbf{Longest-Match Comparison Tokens:} \code{COMP\_OP} lists \code{<=}, \code{>=}, and \code{<>} ahead of \code{<} and \code{>} so Lark's basic regex scanner matches two-character operators greedily rather than splitting \code{>=} into \code{>} followed by \code{=}.
+  \item \textbf{Span-Preserving Transformer (\code{\_SQLTransformer}):} Decorated with \code{@v\_args(meta=True)}, each bottom-up LALR(1) reduction constructs frozen AST dataclasses stamped with \code{SqlSpan(\allowbreak char\_start, char\_end, line, col, end\_line, end\_col)}, splits dotted \code{column\_ref} children into \code{(qualifier, name)}, parses base-10 \code{INT}s, and unescapes doubled SQL quotes (\code{''} $\to$ \code{'}) on \code{STRING} literals. Syntax errors caught on \code{UnexpectedInput} normalize through \code{errors.lark\_error()} into \code{PARSE\_UNEXPECTED\_TOKEN} / \code{PARSE\_UNEXPECTED\_CHAR}.
+\end{itemize}
+
+\subsection{Visual Builder Frontend (\texttt{frontends/builder\_frontend.py})}
+Rather than maintaining a parallel parser that could drift semantically from SQL, the Visual Builder validates JSON form fields (\code{table}, 1--64 \code{columns}, optional \code{join}, and up to 64 \code{AND} \code{filters}), serializes them into canonical SQL ending with \code{;}, invokes the exact \code{SQLParser().parse(sql)} entry point, and rewrites every \code{SqlSpan} locator back to its originating \code{BuilderNode} form path (\code{"table"}, \code{"columns"}, \code{"join"}, \code{"filters[i]"}) via \code{common.remap()}. Any downstream semantic failure therefore highlights the originating UI control while inheriting identical lexical and grammatical validity.
+
+\subsection{Controlled Natural Language Lexer, Grammar \& Lowerer (\texttt{frontends/nl\_*})}
+Natural Language prompts parse deterministically through their own strict Lark LALR(1) grammar (\code{frontends/nl\_grammar.lark}) and \code{NLParser} (\code{nl\_parser.py}) rather than regex templates or external LLMs. The core productions support optional polite framing (\code{please}, \code{me}), four noun-phrase column forms, two-table joins, chained \code{AND} predicates, and \code{between .. and ..} ranges:
+
+\begin{lstlisting}
+start         : PLEASE? command ME? projection source_clause? where_clause? ending?
+projection    : ALL? field ((COMMA AND? | AND) field)*
+?field        : THE? phrase | THE? QUALIFIED | THE? phrase OF THE? phrase | THE? POSSESSED phrase
+source_clause : FROM THE? table ((AND | JOIN) THE? table on_clause?)?
+on_clause     : ON field (EQ | EQUAL TO? | EQUALS TO?) field
+where_clause  : WHERE comparison (AND comparison)*
+?comparison   : field operator literal | field IS operator literal
+              | field IS literal | field IS? BETWEEN literal AND literal
+\end{lstlisting}
+
+Notice three parser-level design choices in \code{nl\_grammar.lark} and \code{nl\_parser.py} (Table~\ref{tab:nl_lex}):
+\begin{enumerate}
+  \item \textbf{Three-Tier Token Priorities (\code{.20} > \code{.10} > \code{1}):} \code{POSSESSED.20} (\code{student's}) and \code{QUALIFIED.20} (\code{student.marks}) outrank priority-\code{.10} English keywords (\code{COMMAND}, \code{WHERE}, \code{IS}, \code{BETWEEN}, \code{AT LEAST}, \code{NO MORE THAN}, \dots), which outrank fallback \code{WORD} tokens. Keeping the owner word and apostrophe inside \code{POSSESSED.20} stops a trailing \code{'} from competing with single-quoted \code{STRING} literals under maximal munch.
+  \item \textbf{Synonym Operator Normalizer:} Multi-word comparators reduce directly to canonical relational tokens during \code{\_Build} transformation: e.g., \code{GREATER THAN | MORE THAN | ABOVE | OVER} $\to$ \code{>}; \code{AT LEAST | NO LESS THAN} $\to$ \code{>=}; \code{AT MOST | NO MORE THAN} $\to$ \code{<=}; and \code{NOT EQUAL TO? | NOT} $\to$ \code{<>}.
+  \item \textbf{Targeted Syntax Diagnostics (\code{NLParser.\_error}):} Unexpected end-of-input tokens (\code{\$END}) recompute exact trailing line/column \code{NlSpan} coordinates, while encountering \code{OR} raises \code{NL\_\allowbreak UNSUPPORTED\_\allowbreak CONJUNCTION} explaining that \code{"greater than or equal to"} is accepted only inside one comparator rule.
+\end{enumerate}
+
+During schema lowering (\code{nl\_lowering.py}), \code{Lowerer} resolves noun phrases against \code{SchemaRegistry} using conservative singular/plural inflections (\code{\_forms}: \code{students} $\leftrightarrow$ \code{student}, \code{names} $\leftrightarrow$ \code{name}) and exact table prefixes. Ambiguous shared fields (e.g., unqualified \code{id} in a join) stop with \code{NL\_AMBIGUOUS\_FIELD}, missing \code{ON} clauses consult declared edges in \code{compose.NL\_RELATIONSHIPS} (\code{(("student", "dept\_id", "department", "id"),)}, raising \code{NL\_JOIN\_REQUIRED} if not uniquely linked), and \code{between a and b} lowers directly into paired \code{Compare} conjuncts (\code{>= a}, \code{<= b}). Note that \code{generated\_sql} is produced only for display; execution consumes the directly lowered \code{ast.Select}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Lexical, grammatical, and diagnostic summary across the four compiler frontends.}
+\label{tab:nl_lex}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.4cm} L@{}}
+\toprule
+\textbf{Frontend} & \textbf{Lexer Rules} & \textbf{Grammar / Structural Check} & \textbf{Parse / Lowering Diagnostics} \\
+\midrule
+SQL Text & \code{IDENT} neg-lookahead; maximal-munch \code{COMP\_OP} & 8-rule, 5-terminal Lark LALR(1) CFG (\code{grammar.lark}) & \code{PARSE\_UNEXPECTED\_TOKEN}, \code{PARSE\_UNEXPECTED\_CHAR} at \code{SqlSpan} \\
+Visual Builder & Delegates via SQL generation & Form JSON allowlist (1--64 cols/filters) $\to$ \code{SQLParser} & \code{BUILDER\_*}, plus SQL parse errors remapped to \code{BuilderNode} \\
+Controlled NL & Tiered priorities \code{.20} / \code{.10} / \code{WORD} & Multi-phrase Lark LALR(1) (\code{nl\_grammar.lark}) & \code{NL\_UNSUPPORTED\_CONJUNCTION}, \code{NL\_AMBIGUOUS\_FIELD}, \code{NL\_JOIN\_REQUIRED} \\
+Elastic DSL & Strict JSON parse + schema types & Allowlisted \code{version=1}, \code{bool.filter} (\code{term}/\code{range}) & \code{DSL\_VERSION}, \code{DSL\_UNSUPPORTED\_OPERATOR}, \code{DSL\_TYPE\_MISMATCH} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Elastic-Style JSON DSL (\texttt{frontends/json\_dsl\_frontend.py})}
+The JSON DSL bypasses text tokenization and parses structured query objects (\code{\{"version": 1, "table": ..., "\_source": [...], "join": ..., "query": \{"bool": \{"filter": [...]\}\}\}}) directly into \code{ast.Select} nodes stamped with \code{JsonPointer} locators. Filters are restricted to exact equality (\code{term}) and integer bounds (\code{range}: \code{gt}, \code{gte}, \code{lt}, \code{lte}); unsupported keys such as \code{bool.must} or \code{bool.should} raise \code{DSL\_UNSUPPORTED\_OPERATOR} pinned to the exact JSON path (e.g., \code{\$.query.bool.must}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of the four compiler frontends targeting \texttt{ast\_nodes.Select} and measured 15-run mean parse-plus-execute time on \texttt{fixtures}.}
+\label{tab:frontends}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}p{3.4cm} l L r@{}}
+\toprule
+\textbf{Frontend} & \textbf{Lexer / Parser} & \textbf{Locator} & \textbf{AST Lowering Path} & \textbf{Mean (\code{fixtures})} \\
+\midrule
+SQL & Lark LALR(1) & \code{SqlSpan} & Direct \code{Transformer} $\to$ \code{Select} & \SqlFxMs{} ms \\
+Visual Builder & JSON + \code{SQLParser} & \code{BuilderNode} & Generates SQL $\to$ parses $\to$ remaps & \BuilderFxMs{} ms \\
+Controlled NL & \code{nl\_grammar.lark} & \code{NlSpan} & \code{NLQuery} $\to$ \code{Lowerer} $\to$ \code{Select} & \NlFxMs{} ms \\
+Elastic DSL & \code{json.loads} allowlist & \code{JsonPointer} & Direct JSON dict $\to$ \code{Select} & \ElasticFxMs{} ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Static Binding, Relational IR \& Predicate Pushdown}
+% ============================================================================
+
+\subsection{Semantic Binding \& Cross-Runtime Type Safety (\texttt{sql\_compiler/binder.py})}
+Once an AST reaches \code{bind}, \code{SchemaRegistry} enforces uniform static rules across all four frontends. Identifiers are folded to lowercase, duplicate table references in \code{FROM} and \code{JOIN} fail with \code{BIND\_DUPLICATE\_TABLE\_REF}, and unqualified column references that match more than one table raise \code{BIND\_AMBIGUOUS\_COLUMN} listing every candidate table. Type rules separate \code{INTEGER} (permitting all six operators \code{= <> < <= > >=}) from \code{TEXT} (permitting only \code{=} and \code{<>}, and rejecting ordering predicates with \code{BIND\_UNSUPPORTED\_OP\_FOR\_TEXT}).
+
+Two subtle precision hazards dictated additional static checks. First, Python integers have arbitrary precision whereas both SQLite and Rust \code{kb\_db} persist 64-bit signed \code{i64} values; integer literals outside $[{-}2^{63}, 2^{63}-1]$ are rejected at bind time with \code{BIND\_INT\_OUT\_OF\_RANGE} before reaching execution or serialization. Second, join clauses must compare two same-typed columns belonging to distinct inputs (\code{BIND\_JOIN\_MISMATCH} otherwise); regardless of whether the user writes \code{department.id = student.dept\_id} or swaps the operands, \code{BoundJoin} canonicalizes \code{left} to the \code{FROM} relation and \code{right} to the \code{JOIN} relation.
+
+\subsection{Logical Plan Construction \& Algebraic Pushdown (\texttt{plan.py}, \texttt{pushdown.py})}
+\code{build\_plan(bound)} materializes a bottom-up operator tree over \code{Scan}, \code{Join}, \code{Filter}, and \code{Project}. Each operator receives a monotonic \code{node\_id} and caches \code{.tables}, the set of base relation names supplying its subtree. \code{apply\_pushdown(plan)} clones an immutable \code{pre} tree alongside a mutable \code{post} tree and rewrites any \code{Filter} positioned directly above an inner equijoin \code{Join}:
+\[
+\sigma_{p_1 \wedge \dots \wedge p_k}\bigl(L \bowtie_{\text{on}} R\bigr)
+\;\equiv\;
+\sigma_{K}\Bigl(\bigl(\sigma_{P_L}(L)\bigr) \bowtie_{\text{on}} \bigl(\sigma_{P_R}(R)\bigr)\Bigr)
+\]
+Each conjunct $p_i$ is classified solely by the base-table set of its bound column: $P_L = \{p_i \mid \text{tables}(p_i) \subseteq L.\text{tables}\}$, $P_R = \{p_i \mid \text{tables}(p_i) \subseteq R.\text{tables}\}$, and $K$ collects any multi-table terms that remain above the join. Surviving operators keep their original \code{node\_id} while newly created child \code{Filter} nodes receive sequential fresh IDs, letting \code{pushdown.py} emit structured \code{plan\_diff} records cleanly without fragile text comparison:
+
+\newcommand{\PlanVerbFont}{\fontsize{6.2}{7.5}\selectfont}
+\begin{SaveVerbatim}{preplan}
+Plan (before pushdown):
+Project(name, dept_name)
+└── Filter(student.marks > 80)
+    └── Join(student.dept_id = department.id)
+        ├── Scan(student)
+        └── Scan(department)
+\end{SaveVerbatim}
+\begin{SaveVerbatim}{postplan}
+Plan (after pushdown):
+Project(name, dept_name)
+└── Join(student.dept_id = department.id)
+    ├── Filter(student.marks > 80)
+    │   └── Scan(student)
+    └── Scan(department)
+\end{SaveVerbatim}
+\begin{SaveVerbatim}{diffplan}
+Pushdown diff (data record emitted in QueryRun v1):
+  term#1 moved left: student.marks > 80 (node 4 -> node 6)
+\end{SaveVerbatim}
+
+\noindent\fcolorbox{rulecol}{tint}{%
+\begin{minipage}[t]{0.475\linewidth}
+\UseVerbatim[fontsize=\PlanVerbFont]{preplan}
+\end{minipage}}\hfill
+\fcolorbox{rulecol}{tint}{%
+\begin{minipage}[t]{0.475\linewidth}
+\UseVerbatim[fontsize=\PlanVerbFont]{postplan}
+\end{minipage}}\\[4pt]
+\noindent\fcolorbox{rulecol}{tint}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\UseVerbatim[fontsize=\scriptsize]{diffplan}
+\end{minipage}}
+
+\fig{pushdown_work.pdf}{Measured candidate join pair reduction on \code{default-v1} (4 students $\times$ 3 departments) and \code{classroom-60} (60 students $\times$ 6 departments) for single-table and two-sided predicates, alongside the operator-by-operator tuple funnel.}{fig:pushdown_work}
+
+As Figure~\ref{fig:pushdown_work} records, filtering \code{student.marks > 80} prior to joining drops candidate pair comparisons from \DemoPrePairs{} to \DemoPostPairs{} (-50.0\%) on \code{default-v1} and from \ClassPrePairs{} to \ClassPostPairs{} (-61.7\%) on \code{classroom-60}. Adding a second right-hand conjunct (\code{AND department.dept\_name <> 'ECE'}) pushes both terms to opposite inputs and lowers pairs further to \DemoBothPostPairs{} (-66.7\%) on \code{default-v1} and \ClassBothPostPairs{} (-68.1\%) on \code{classroom-60}, producing identical output rows.
+
+% ============================================================================
+\section{Execution, Dual Verification \& Structured Diagnostics}
+% ============================================================================
+
+\subsection{Instrumented Python Interpreter (\texttt{sql\_compiler/exec.py})}
+The interpreter evaluates both \code{pre} and \code{post} plans independently so the workbench can display side-by-side operator counters. Every \code{Scan} pulls rows via \code{adapter.scan(table)}, checks column layout and value types against \code{registry.validate\_relation()}, and constructs tuples keyed by \code{(table, column)} rather than bare column names so attributes like \code{("student", "id")} and \code{("department", "id")} never collide in join output. Inside \code{Join}, the nested-loop evaluator increments \code{join\_pairs\_tried} immediately before comparing \code{lval == rval}, accurately capturing duplicate-preserving Cartesian work. At the end of \code{execute}, \code{pipeline.py} verifies \code{Counter(pre\_exec.rows) == Counter(post\_exec.rows)} so any bug in pushdown rewriting fails immediately as a multiset mismatch.
+
+\subsection{SQLite Cross-Check Oracle \& Error Envelopes}
+To confirm fidelity against an external SQL implementation rather than merely comparing our optimizer against itself, \code{compose.py::make\_verify\_runner} builds a fresh in-memory SQLite instance populated from the canonical fixture relation, translates the bound query through \code{\_sql\_for\_sqlite(bound)}, executes it in SQLite, and compares \code{Counter(sqlite\_rows)} against both \code{pre} and \code{post}. Any discrepancy raises \code{VERIFY\_MISMATCH} along with up to 10 witness rows per side inside \code{sqlite\_cross\_check\allowbreak.counter\_diff}.
+
+Errors raised anywhere in the pipeline are intercepted into a uniform \code{ErrorEnvelope(\allowbreak stage, code, message, locator, origin)} rather than propagating Python stack traces, preserving all partial artifacts emitted by earlier stages. On the command line, \code{caret\_line()} aligns diagnostics to source offsets:
+\begin{lstlisting}
+$ uv run python cli.py "SELECT grade FROM student;"
+SELECT grade FROM student;
+       ^
+Semantic error at 1:8. Unknown column 'grade' in table 'student'.
+\end{lstlisting}
+
+% ============================================================================
+\section{Rust Paged Storage Engine (\texttt{kb\_db}) \& NDJSON Bridge}
+% ============================================================================
+
+\subsection{On-Disk Binary Format v1 (\texttt{docs/format\_v1.md}, \texttt{page.rs}, \texttt{codec.rs})}
+The storage layer in \code{key-vault/} (\code{kb\_db}, written in Rust 2024) implements a persistent, append-only paged file format while leaving relational execution in Python. Files are divided into fixed \textbf{4,096-byte big-endian pages}, each beginning with a 14-byte header: \code{page\_no (4B) | page\_type (2B) | data\_end (2B) | record\_count (2B) | next\_page\_no (4B)}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  fld/.style={draw=inknavy!55, fill=white, font=\ttfamily\scriptsize, minimum height=8.5mm, align=center},
+  hdr/.style={draw=inknavy, fill=softblue, font=\ttfamily\scriptsize\bfseries, minimum height=8.5mm, align=center, text=inknavy},
+  meta/.style={draw=inkslate!80, fill=tint, font=\ttfamily\scriptsize, minimum height=8.5mm, align=center}
+]
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries\color{inknavy}] at (-0.1, 1.85) {Page 0 — StartPage (4,096 bytes)};
+  \node[hdr, minimum width=1.8cm] (h1) at (0.9, 1.2) {page\_no\\(4B: 0)};
+  \node[hdr, minimum width=1.8cm, right=0pt of h1] (h2) {page\_type\\(2B: 0)};
+  \node[hdr, minimum width=1.8cm, right=0pt of h2] (h3) {data\_end\\(2B: 14)};
+  \node[hdr, minimum width=1.9cm, right=0pt of h3] (h4) {rec\_cnt\\(2B: 0)};
+  \node[hdr, minimum width=2.0cm, right=0pt of h4] (h5) {next\_page\\(4B: MAX)};
+  \node[meta, minimum width=2.2cm, right=0pt of h5] (m1) {next\_tbl\_id\\(4B @ 14)};
+  \node[meta, minimum width=2.2cm, right=0pt of m1] (m2) {cat\_page\_no\\(4B @ 18)};
+  \node[meta, minimum width=1.8cm, right=0pt of m2, fill=white, draw=inknavy] (m3) {"KBDB"\\(4B @ 22)};
+  \node[meta, minimum width=1.6cm, right=0pt of m3, fill=white, draw=inknavy] (m4) {ver = 1\\(4B @ 26)};
+
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries\color{inknavy}] at (-0.1, 0.15) {Pages 1..N — CatalogPage (type 2) \& DataPage (type 1) Linked Chain};
+  \node[hdr, minimum width=2.5cm] (d0) at (1.25, -0.5) {14B Page Header\\{\tiny next\_page\_no chain}};
+  \node[fld, minimum width=2.1cm, right=0pt of d0] (d1) {len (2B BE)\\{\tiny skip-safe}};
+  \node[fld, minimum width=3.2cm, right=0pt of d1] (d2) {Catalog v1 Record\\{\tiny id, start, cols, name}};
+  \node[fld, minimum width=4.6cm, right=0pt of d2] (d3) {Data Row (positional, $\le$4080 B)\\{\tiny i64: 8B BE · TEXT: len(2B)+UTF-8}};
+  \node[fld, minimum width=4.7cm, right=0pt of d3, fill=tint, text=muted] (d4) {Free Space $\dots$ up to 4096 B};
+\end{tikzpicture}
+\caption{Physical page format (\code{docs/format\_v1.md}). Legacy v0 files missing the \code{"KBDB"} magic header and \code{format\_version=1} at bytes 22--29 are rejected explicitly rather than auto-migrated.}
+\label{fig:disk_format}
+\end{figure}
+
+When opening a database file, \code{Database::new()} verifies header magic bytes, walks the linked \code{CatalogPage} chain with explicit cycle detection, checks every page's \code{data\_end} against summed record byte lengths, and traverses all active table chains to detect truncation or corruption upfront. Because rows do not split across page boundaries, payloads exceeding $4096 - 14 - 2 = 4080$ bytes fail cleanly with \code{RECORD\_TOO\_LARGE} rather than triggering unbounded page allocations.
+
+\subsection{LRU Buffer Pool \& Framed NDJSON Protocol (\texttt{buffer\_pool.rs}, \texttt{client.py})}
+In memory, \code{BufferPool} manages a 5-page cache (\code{BUFFER\_POOL\_CAPACITY = 5}) guarded by RAII pin handles (\code{PageGuard}). Eviction walks from the LRU tail skipping pinned entries; if all 5 frames are simultaneously pinned, any previously skipped entries are restored to their exact prior LRU queue positions before returning an error so cache invariants remain intact.
+
+Python communicates with \code{kb\_db} \code{--bridge} \code{--db <abs\_path>} over newline-delimited JSON on stdin/stdout (\code{storage/\allowbreak kb\_bridge/\allowbreak client.py}). On startup, \code{kb\_db} emits \code{\{"type":"hello",} \code{"protocol":1,} \code{"min\_protocol":1,} \code{"engine":"kb\_db",} \code{"format\_version":1\}}, and Python verifies an exact version match before replying \code{"ready"}. \code{KbAdapter} uses \code{selectors.DefaultSelector} to enforce a 5 s per-request timeout, drains \code{stderr} asynchronously via a background daemon thread so pipes never deadlock, enforces an 8 MiB line cap and 64 MiB scan cap, validates echoed request IDs, and streams batches of up to 256 rows. Any transport fault kills the subprocess and raises \code{BridgeError}; selecting \code{kb\_db} when the binary is absent surfaces \code{BRIDGE\_UNAVAILABLE} at the \code{"storage"} stage without falling back to Python fixtures.
+
+% ============================================================================
+\section{Workbench, Live Benchmarks \& Verification}
+% ============================================================================
+
+\subsection{Browser Safety \& Multi-Store Synchronization}
+The FastAPI service (\code{api/server.py}) serves a prebuilt React + TypeScript interface (\code{console/}). Because standard JSON numbers in JavaScript \code{JSON.parse} silently lose low bits for integers outside $[-(2^{53}-1), 2^{53}-1]$, \code{compose.py::console\_run(..., browser\_safe=True)} inspects outgoing bundles prior to serialization and returns \code{CONSOLE\_INTEGER\_PRECISION} pointing users to \code{cli.py} when 64-bit precision would be lost in the browser. Switching between \code{default-v1} (4 students) and \code{classroom-60} (60 students), or inserting rows interactively, validates types against \code{SchemaRegistry} first and fans out writes to fixtures, SQLite, and \code{kb\_db}; dataset switches increment a session \code{\_generation} counter and restart \code{kb\_db} against a fresh \code{engine-<gen>.db} file so the append-only invariant holds without in-place mutation. Editing query text flags displayed results stale until re-executed, and imported JSON files pass schema validation (\code{bundle.ts::isBundle}) with an explicit replay badge.
+
+\subsection{Cross-Product Equivalence, Latency Breakdown \& Scaling}
+Every cell of the 4 frontends $\times$ 3 storage backends matrix was timed live across 15 iterations with \code{KB\_DB\_BIN} enabled on the canonical join query. Two runtime behaviors emerge from the timing measurements (Figure~\ref{fig:latency}):
+\begin{enumerate}
+  \item \textbf{Parser instance caching}: The SQL frontend reuses one cached \code{Lark} grammar inside \code{\_Pipeline} (\SqlFxMs{} ms on \code{fixtures}), whereas \code{builder\_frontend.py} instantiates a fresh \code{SQLParser()} per request (\BuilderFxMs{} ms) and \code{nl\_parser.py} rebuilds its NL lexer per request (\NlFxMs{} ms). Elastic JSON skips parsing completely and lowers in \ElasticFxMs{} ms.
+  \item \textbf{Process IPC vs.\ Python evaluation}: On \code{classroom-60}, executing both pre and post plans takes \ClassFxExecMs{} ms in-memory on \code{fixtures} compared to \ClassKbExecMs{} ms on \code{kb\_db}, reflecting one \code{open\_catalog} handshake check and four \code{scan\_table} NDJSON round-trips across stdio pipes.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \fcolorbox{rulecol}{white}{\includegraphics[width=0.96\linewidth]{figures/console_pushdown.png}}
+  \caption*{\scriptsize\sffamily\color{muted}(a) SQL workbench inspecting stage 5 (Pushdown), showing \code{12 $\to$ 6} candidate reduction, verified rows, and active Rust bridge indicator.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \fcolorbox{rulecol}{white}{\includegraphics[width=0.96\linewidth]{figures/console_nl.png}}
+  \caption*{\scriptsize\sffamily\color{muted}(b) Natural Language frontend compiling a multi-column join into both surface \code{NLQuery} and lowered \code{Select} ASTs.}
+\end{minipage}
+\caption{Desktop browser captures (1440$\times$1000) of the running Query Workbench backed by FastAPI and \code{kb\_db}.}
+\label{fig:workbench_ui}
+\end{figure}
+
+\fig{frontend_matrix.pdf}{Empirical 12/12 matrix verification across all frontend $\times$ backend pairs: identical \code{12 $\to$ 6} pair reductions, identical output tuples (\code{Asha/CSE}, \code{Meera/ECE}), and 100\% SQLite oracle agreement.}{fig:matrix}
+
+\fig{pipeline_latency.pdf}{Measured mean stage timings across 15 iterations. Left: per-stage breakdown on \code{classroom-60} isolating the four \code{scan\_table} NDJSON calls (\ClassKbExecMs{} ms vs.\ \ClassFxExecMs{} ms). Right: end-to-end latency on \code{default-v1}.}{fig:latency}
+
+\fig{scaling_and_pages.pdf}{Workload scaling from 4 to \ScaleMaxRows{} student rows ($\sim$80 B/row, forcing multi-page chains past \code{kb\_db}'s 5-page LRU pool). Pushdown cuts candidate pair work by 57.5\%--60\% (\ScalePrePairs{} $\to$ \ScalePostPairs{} at $N{=}\ScaleMaxRows{}$) with matching results across engines.}{fig:scaling}
+
+\FloatBarrier
+\subsection{Automated Verification Summary \& Scope Boundaries}
+After final edits, every test suite across Python, Rust, and Playwright browser automation passed with zero skipped assertions (Table~\ref{tab:tests}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{End-of-session automated test results with \code{KB\_DB\_BIN} and Brave Playwright active.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.9cm} l L@{}}
+\toprule
+\textbf{Suite Command} & \textbf{Scope} & \textbf{Result} & \textbf{Checks Covered} \\
+\midrule
+\code{KB\_DB\_BIN=... uv run pytest} & Compiler, API, Matrix & \textbf{326 passed} (8.75 s) & Package dependencies, \code{i64} binding rules, NL lowering, cold-start launcher, 12/12 matrix, bridge fault injection \\
+\code{cargo test} (\code{key-vault/}) & Rust Storage & \textbf{13 passed} (0.03 s) & Multi-page writes ($>$5 pages), catalog chaining, LRU pin safety, v0 rejection, cycle checks, protocol errors \\
+\code{make test-console} & Browser E2E & \textbf{32 passed} (31.6 s) & All 4 query surfaces, 3 backends, stale-run guards, dataset edits, error spans across 320--1440 px viewports \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To keep execution inspectable and formally checkable within v1, two intentional boundaries apply. At the query layer, inputs cover single-\code{SELECT} queries with at most one inner equijoin, conjunctive \code{AND} predicates, and non-null \code{INTEGER} (\code{i64}) and \code{TEXT} types (omitting \code{OR}, aggregates, subqueries, \code{NULL}s, and self-joins); Controlled NL infers joins only when an unambiguous catalog link exists. At the storage layer, \code{kb\_db} is strictly single-writer append-only (without \code{UPDATE}, \code{DELETE}, or WAL), so interactive console additions live per session while persistent disk state is inspected via the native binary (\code{kb\_db --db /abs/path.db dump-catalog}).
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+Unifying four query frontends over a single source-located AST allows lexical error reporting, static type safety, algebraic predicate pushdown, and cross-check verification to live once rather than four times across separate codepaths. Routing execution strictly through Python's relational interpreter while confining storage engines to raw positional \code{scan} calls guarantees that storage choice never perturbs join pair accounting or query equivalence, while framed NDJSON protocol validation and \code{KBDB} v1 disk checks prevent silent corruption across Python--Rust boundaries. Empirically, predicate pushdown cuts join comparisons by 50\%--68\% across all tested datasets while holding exact multiset parity with SQLite across all 371 automated checks.
+
+\end{document}

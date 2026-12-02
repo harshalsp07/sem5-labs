@@ -1,0 +1,49 @@
+{
+  "project": "RouterGuard",
+  "course": "Natural Language Processing 2026",
+  "members": [
+    {
+      "name": "Harshal Patel",
+      "registration": "B24CS016"
+    },
+    {
+      "name": "Ishwar Meena",
+      "registration": "B24CS017"
+    },
+    {
+      "name": "Gourav Gour",
+      "registration": "B24CS014"
+    },
+    {
+      "name": "Kanad Bajpai",
+      "registration": "B24CS018"
+    },
+    {
+      "name": "Kumar Utkarsh",
+      "registration": "B24CS021"
+    }
+  ],
+  "experiment_revision": "69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669",
+  "local_source_head": "69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669",
+  "source_note": "Results documentation and report tools updated; prior README notes preserved; core experiment code unchanged.",
+  "input_export_sha256": "4a3135f16a9723cf583fba28ec1ffb0e86075515be2fa4513c20cc7df8cafff1",
+  "full_run_id": "20261115-132639_unknown_kaggle_full",
+  "evidence_audit": [
+    "input ZIP CRC",
+    "full manifest and revision",
+    "full protocol sample counts and seeds",
+    "16 ablation cells",
+    "complete evaluation and post-pruning refit",
+    "500 MMLU questions / 130 correct",
+    "10 throughput runs",
+    "32 valid similarity matrices",
+    "SUCCESS log marker, no traceback, no summary notes"
+  ],
+  "excluded": [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "pytest cache",
+    "external model weights"
+  ]
+}

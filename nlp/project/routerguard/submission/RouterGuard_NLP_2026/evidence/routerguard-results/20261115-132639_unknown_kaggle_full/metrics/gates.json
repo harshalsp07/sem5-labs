@@ -1,0 +1,46 @@
+{
+  "gains": {
+    "unbalanced@0.25": -10.023914394757863,
+    "unbalanced@0.50": -20.567557665674634,
+    "balanced@0.25": -8.59707038274258,
+    "balanced@0.50": -24.02540910477483
+  },
+  "headline_cell": "balanced@0.50",
+  "gates": {
+    "gini_skip_balance": {
+      "threshold": 0.2,
+      "measured": 0.2709794783592224,
+      "kind": "decision",
+      "meaning": "baseline Gini below this means load balancing has nothing to fix",
+      "status": "proceed_with_balancing",
+      "detail": "gini_skip_balance=0.2710 >= 0.2 -> proceed_with_balancing"
+    },
+    "max_kl_nats": {
+      "threshold": 0.05,
+      "measured": 0.04463899916359674,
+      "kind": "constraint",
+      "meaning": "router-distribution shift on eval must stay under this (nats)",
+      "status": "pass",
+      "direction": "<=",
+      "detail": "max_kl_nats=0.0446 <= 0.05 -> pass"
+    },
+    "min_gain_over_frequency_pts": {
+      "threshold": 1.0,
+      "measured": -24.02540910477483,
+      "kind": "constraint",
+      "meaning": "redundancy pruning must beat frequency pruning by this many ppl points",
+      "status": "fail",
+      "direction": ">=",
+      "detail": "min_gain_over_frequency_pts=-24.0254 >= 1.0 -> fail"
+    },
+    "min_balance_transfer_ratio": {
+      "threshold": 0.5,
+      "measured": 0.9073694953314057,
+      "kind": "constraint",
+      "meaning": "fraction of the calibration-time balance gain that must survive on eval",
+      "status": "pass",
+      "direction": ">=",
+      "detail": "min_balance_transfer_ratio=0.9074 >= 0.5 -> pass"
+    }
+  }
+}

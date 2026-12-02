@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">13 / Result 2 / frequency wins</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Mask-simulation perplexity; lower is better. Baseline unpruned PPL = 15.2721.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Evidence: selected sign/prop ablation_2x2.json files. All figures below are mask simulation.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">13</text>
+<rect x="64" y="210" width="620" height="73" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="251.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Router / ranking</text>
+<rect x="684" y="210" width="346" height="73" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="251.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">25% removed</text>
+<rect x="1030" y="210" width="346" height="73" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="251.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">50% removed</text>
+<rect x="64" y="283" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="324.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Original / frequency</text>
+<rect x="684" y="283" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="324.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">13.0027</text>
+<rect x="1030" y="283" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="324.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">40.5650</text>
+<rect x="64" y="356" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="397.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Original / redundancy</text>
+<rect x="684" y="356" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="397.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">23.0266</text>
+<rect x="1030" y="356" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="397.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">61.1325</text>
+<rect x="64" y="429" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="470.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Sign / frequency</text>
+<rect x="684" y="429" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="470.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">15.5888</text>
+<rect x="1030" y="429" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="470.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">46.1404</text>
+<rect x="64" y="502" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="543.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Sign / redundancy</text>
+<rect x="684" y="502" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="543.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">24.1859</text>
+<rect x="1030" y="502" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="543.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">70.1658</text>
+<rect x="64" y="575" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="616.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Proportional / frequency</text>
+<rect x="684" y="575" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="616.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">15.0339</text>
+<rect x="1030" y="575" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="616.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">40.9508</text>
+<rect x="64" y="648" width="620" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="689.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Proportional / redundancy</text>
+<rect x="684" y="648" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="699" y="689.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">22.9974</text>
+<rect x="1030" y="648" width="346" height="73" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1045" y="689.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">60.2902</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#7a2e2e">Registered redundancy advantage: FAIL. Do not hide the frequency baseline.</text>
+</svg>

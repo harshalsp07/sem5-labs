@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+results/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.xdv
+report/figures_full/_cache/

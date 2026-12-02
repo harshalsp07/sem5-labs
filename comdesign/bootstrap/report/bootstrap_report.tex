@@ -1,0 +1,385 @@
+% ============================================================================
+%  MiniC+ Bootstrap Compiler & Self-Hosted Intel 8085 Runtime — Report
+%  Build: latexmk -xelatex -interaction=nonstopmode bootstrap_report.tex
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=24pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{texgyrepagella-regular.otf}{%
+  \setmainfont{texgyrepagella-regular.otf}[%
+    BoldFont=texgyrepagella-bold.otf,%
+    ItalicFont=texgyrepagella-italic.otf,%
+    BoldItalicFont=texgyrepagella-bolditalic.otf]%
+}{\setmainfont{DejaVu Serif}}
+\IfFontExistsTF{Fira Sans}{\setsansfont{Fira Sans}[Scale=0.92]}{\setsansfont{DejaVu Sans}[Scale=0.92]}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.82]}{\setmonofont{Noto Sans Mono}[Scale=0.82]}
+
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz,float}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{caption,fancyhdr,titlesec,enumitem,microtype,listings,fancyvrb,xurl,placeins}
+\usepackage[unicode,colorlinks=true,linkcolor=inknavy,urlcolor=inkslate,citecolor=inknavy]{hyperref}
+
+% ---- Restrained Print-Academic Palette --------------------------------------
+\definecolor{ink}{HTML}{1A1E24}
+\definecolor{inknavy}{HTML}{1B334B}
+\definecolor{inkslate}{HTML}{3F586E}
+\definecolor{muted}{HTML}{5C6670}
+\definecolor{rulecol}{HTML}{CFD6DE}
+\definecolor{tint}{HTML}{F4F6F8}
+\definecolor{softblue}{HTML}{EBF1F6}
+\definecolor{rust}{HTML}{8E3B2E}
+
+\hypersetup{
+  pdftitle={MiniC+ Bootstrap Compiler and Intel 8085 Runtime},
+  pdfauthor={Harshal Patel; Kanad Bajpai; Kumar Utkarsh},
+  pdfsubject={Compiler Design (IIT Bhilai) — Bootstrap Architecture Report}
+}
+
+% ---- Running Headers & Footers ----------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{inknavy}MiniC+ Bootstrap Compiler \& Intel 8085 Runtime}
+\fancyhead[R]{\small\sffamily\color{muted}CS Compiler Design · IIT Bhilai}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Harshal Patel (B24CS016), Kanad Bajpai (B24CS018), Kumar Utkarsh (B24CS021)}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulecol}\hbox to\headwidth{\leaders\hrule height \headrulewidth\hfill}}}
+
+% ---- Section Typography & Rhythm --------------------------------------------
+\titleformat{\section}{\large\bfseries\sffamily\color{inknavy}}{\thesection.}{0.6em}{}[\vspace{1pt}{\color{rulecol}\titlerule[0.5pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{inkslate}}{\thesubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3.5pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.20}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+
+\captionsetup{font=small,labelfont={bf,sf,color=inknavy},labelsep=period,skip=5pt,
+              justification=raggedright,singlelinecheck=false}
+\arrayrulecolor{rulecol}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{ink},
+  backgroundcolor=\color{tint},
+  frame=single,
+  rulecolor=\color{rulecol},
+  framerule=0.5pt,
+  breaklines=true,
+  columns=fixed,
+  basewidth=0.51em,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=5pt,
+  belowskip=5pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  framexleftmargin=5pt,
+  framexrightmargin=5pt
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\fig}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\linewidth]{figures/#1}
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+}
+
+\input{generated_bootstrap_values.tex}
+
+% ============================================================================
+\begin{document}
+\color{ink}
+\thispagestyle{plain}
+
+{\small\sffamily\color{inkslate}\textbf{INDIAN INSTITUTE OF TECHNOLOGY BHILAI}\hfill Department of Computer Science \& Engineering}
+\vspace{1.5mm}
+{\color{inknavy}\noindent\rule{\linewidth}{1.1pt}}
+\vspace{2.5mm}
+
+\begin{center}
+  {\LARGE\bfseries\sffamily\color{inknavy} MiniC+ Bootstrap Compiler and Intel 8085 Runtime}\\[2mm]
+  {\large\color{inkslate} Language Extension, Scoped Type Checking, Constant Folding,\\ and Dual C99 / Self-Hosted 8085 Fixed-Point Compilation}\\[3.5mm]
+  {\normalsize
+    Harshal Patel (\code{B24CS016}) \quad$\cdot$\quad
+    Kanad Bajpai (\code{B24CS018}) \quad$\cdot$\quad
+    Kumar Utkarsh (\code{B24CS021})
+  }\\[1mm]
+  {\small\color{muted} Technical Report \quad$\cdot$\quad Compiler Design \quad$\cdot$\quad November 2026}
+\end{center}
+
+\vspace{1.5mm}
+{\color{rulecol}\noindent\rule{\linewidth}{0.5pt}}
+
+\begin{quote}
+\small
+\textbf{\sffamily Abstract.} Our earlier coursework phases constructed a standalone scanner (\code{Lexer/}) and syntax validators (\code{parser/}) whose output stopped at token tables or shift/reduce parse traces without evaluating a program. In this work (\code{bootstrap/}), we extend the MiniC language with IEEE-754 \code{double} floating-point values, \code{bool} logic, formatted \code{print(...)} output, lexical \code{\{...\}} block scopes, \code{if/else} conditionals, and \code{while} loops across two coordinated toolchains while preserving strict token-code compatibility (\code{00H}--\code{0DH}). On the host toolchain, Flex and Bison LALR(1) (\code{\%expect 0}) lower source programs into a typed AST processed by a scoped semantic analyzer, a constant folder that cuts Three-Address Code instructions by up to 37.5\%, an integrated TAC virtual machine, a standalone C99 backend, and a backward-compatible 8085 byte emitter. Alongside it, \code{bootstrap.asm} (\BootAsmBytes{} assembled bytes) implements the compiler directly in Intel 8085 assembly: reading editable plain-text \code{DB '...', 0AH} source code from \code{2000H}, resolving jumps in a single pass with stack-based backpatching, and linking an embedded \BootPreambleBytes-byte signed Q8.8 fixed-point runtime library at \code{2800H} to produce executable machine output at \code{3A00H}. Differential checks pass all 12 C99/TAC VM tests and all 5 Sim8085 assembly runs.
+\end{quote}
+
+{\color{rulecol}\noindent\rule{\linewidth}{0.5pt}}
+\vspace{1mm}
+
+\tableofcontents
+\vspace{3mm}
+{\color{rulecol}\noindent\rule{\linewidth}{0.4pt}}
+
+% ============================================================================
+\section{Bootstrapping Trajectory \& Dual Toolchain Design}
+% ============================================================================
+
+Building a compiler incrementally forces early design decisions to remain compatible across phases. In Phase 1 (\code{Lexer/}), source text at memory address \code{2000H} yielded raw 2-byte \code{(type, value)} token pairs at \code{2800H} under token IDs \code{00H}--\code{09H} (\code{EOF}, \code{int}, \code{IDENT}, \code{NUM}, arithmetic operators, \code{=}, and \code{;}). Phase 2 (\code{parser/}) introduced a recursive-descent parser (\code{parser.asm}), an LR(0) table-driven engine (\code{table\_parser.asm}), and a Bison reference grammar adding relational operators and parentheses (\code{0AH}--\code{0DH}), yet still terminated after checking syntax. The MiniC+ bootstrap closes that loop by turning valid syntax into executable code on two distinct targets: a host C99 compiler toolchain and a bare-metal 8-bit microprocessor simulator.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.84, transform shape,
+  box/.style={draw=inknavy!55, fill=white, rounded corners=2pt, font=\sffamily\scriptsize, align=center, minimum height=8.5mm, inner xsep=5.5pt},
+  core/.style={draw=inknavy, fill=softblue, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, align=center, minimum height=9mm, inner xsep=6pt, text=inknavy},
+  dark/.style={draw=inknavy, fill=inknavy, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, align=center, minimum height=9mm, inner xsep=6pt, text=white},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=inknavy!80, semithick}
+]
+  % Stage 0 -> Stage 1
+  \node[box] (host) at (-5.55, 1.35) {\textbf{Host Build Chain}\\{\tiny\code{flex + bison + gcc -std=c99}}};
+  \node[dark] (minicc) at (-0.15, 1.35) {\texttt{minicc} Bootstrap Compiler\\{\tiny AST $\to$ Sema/Fold $\to$ TAC IR}};
+  \node[box] (testmc) at (-5.55, 0.05) {\textbf{MiniC+ Source (\code{.mc})}\\{\tiny\code{int}, \code{double}, \code{bool}, \code{print}, \code{while}}};
+
+  \draw[arr] (host) -- node[above, yshift=1pt, font=\tiny\sffamily\color{muted}] {builds} (minicc);
+  \draw[arr] (testmc) -| (minicc.south west);
+
+  % Targets from minicc
+  \node[core] (vm) at (5.35, 2.05) {Integrated TAC VM (\code{ir\_vm.c})\\{\tiny 1M-step guard · exact stdout}};
+  \node[box] (c99) at (5.35, 0.85) {Emitted C99 $\to$ \code{gcc} Native\\{\tiny \code{--emit-c} + differential parity}};
+  \node[box] (hex85) at (5.35, -0.35) {8085 Subset Emitter (\code{codegen.c})\\{\tiny \code{--dump-8085} @ \code{2800H+}}};
+
+  \draw[arr] (minicc.east) |- (vm.west);
+  \draw[arr] (minicc.east) -- (c99.west);
+  \draw[arr] (minicc.east) |- (hex85.west);
+
+  % Self-hosted 8085 branch
+  \node[box, draw=rust!70] (asm_src) at (-5.55, -1.75) {\textbf{Editable Source at \code{2000H}}\\{\tiny\code{DB 'double r = 2.5;', 0AH}}};
+  \node[dark, fill=rust, draw=rust] (asm_comp) at (-0.15, -1.75) {\texttt{bootstrap.asm} (\code{PC = 4000H})\\{\tiny Lexer + Parser + Single-Pass Backpatch}};
+  \node[core, draw=rust, fill=tint] (q88) at (5.35, -1.75) {Executable at \code{2800H+}\\{\tiny 467 B Q8.8 lib + code $\to$ \code{3A00H}}};
+
+  \draw[arr] (asm_src) -- (asm_comp);
+  \draw[arr] (asm_comp) -- node[above, yshift=1pt, font=\tiny\sffamily\color{rust}] {emits bytes} (q88);
+\end{tikzpicture}
+\caption{Bootstrapping T-diagram covering the host Flex/Bison/C99 pipeline (top, verified via differential execution between the TAC VM and GCC) and the self-hosted Intel 8085 assembler compiler (bottom, verified via \code{verify\_8085.py} and Sim8085).}
+\label{fig:t_diagram}
+\end{figure}
+
+Figure~\ref{fig:t_diagram} summarizes the two paths. In the host toolchain (\BootCLoc{} lines of C99, Flex, and Bison), every valid MiniC+ source compiles down to Three-Address Code (TAC) and executes on two independent runners: our custom TAC VM (\code{ir\_vm.c}) and native x86-64 code produced by feeding generated C99 (\code{codegen.c}) back to \code{gcc}. Agreement between their \code{stdout} streams validates semantic coercion, short-circuit jumps, and runtime arithmetic together. In the assembly path, \code{bootstrap.asm} (\BootAsmLoc{} lines) runs on the 8085 CPU itself at \code{4000H}, reading editable plain-text \code{DB '...'} MiniC+ programs from \code{2000H} and generating self-contained 8085 machine code starting at \code{2800H}.
+
+\fig{bootstrap_evolution.pdf}{Left: code growth across the three coursework stages in C/Flex/Bison and 8085 assembly. Right: instruction count reductions achieved by AST constant folding compared against \code{--no-opt}.}{fig:evolution}
+
+% ============================================================================
+\section{Extended Grammar \& Token Compatibility}
+% ============================================================================
+
+To ensure existing MiniC artifacts remain inspectable under the expanded scanner, \code{ast.h} preserves every baseline token identifier from Phases 1 and 2 (\code{00H}--\code{0DH}) and assigns sequential codes \code{0EH}--\code{22H} to MiniC+ constructs (Table~\ref{tab:tokens}). Keeping keyword assignments identical means tools inspecting the 2-byte token log at \code{3C00H} or \code{--tokens} interpret legacy programs (\code{parser/sample1.mc}--\code{sample3.mc}) without remapping.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Token code allocation shared between \code{ast.h} / \code{bootstrap.l} and \code{bootstrap.asm}. Codes \code{00H}--\code{0DH} match the earlier scanner and parser labs; \code{0EH}--\code{22H} introduce MiniC+ features.}
+\label{tab:tokens}
+\begin{tabularx}{\linewidth}{@{} l l L | l l L @{}}
+\toprule
+\textbf{Hex} & \textbf{Token (\code{ast.h})} & \textbf{Origin / Lexeme} & \textbf{Hex} & \textbf{Token (\code{ast.h})} & \textbf{Role / Lexeme} \\
+\midrule
+\code{00H}--\code{03H} & \code{EOF, INT, IDENT, NUM} & Phase 1 (\code{int}, \code{a}, \code{42}) & \code{11H}--\code{13H} & \code{IF, ELSE, WHILE} & Branches/loops (\code{8085+C99}) \\
+\code{04H}--\code{07H} & \code{PLUS, MINUS, STAR, SLASH} & Phase 1 (\code{+ - * /}) & \code{14H}--\code{16H} & \code{BOOL, TRUE, FALSE} & Boolean type \& literals \\
+\code{08H}--\code{09H} & \code{EQUAL, SEMI} & Phase 1 (\code{=}, \code{;}) & \code{17H}--\code{1AH} & \code{LT, LE, GE, NEQ} & \code{<} (\code{8085+C99}), \code{<= >= !=} \\
+\code{0AH}--\code{0BH} & \code{GT, EQEQ} & Phase 2 (\code{>}, \code{==}) & \code{1BH}--\code{1EH} & \code{AND, OR, NOT, MOD} & \code{\&\&}, \code{||}, \code{!}, \code{\%} \\
+\code{0CH}--\code{0DH} & \code{LPAREN, RPAREN} & Phase 2 (\code{(}, \code{)}) & \code{1FH}--\code{20H} & \code{LBRACE, RBRACE} & Scopes \code{\{} \code{\}} (\code{8085+C99}) \\
+\code{0EH}--\code{10H} & \code{DOUBLE, FLOAT, PRINT} & \code{double}, floats, \code{print} & \code{21H}--\code{22H} & \code{COMMA, STRING} & \code{print("a=", x);} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two lexer details required careful handling in \code{bootstrap.l}. First, Flex's longest-match rule matches keywords ahead of \code{IDENT} cleanly, and both \code{//} and \code{\#} comments are skipped alongside line/column tracking for precise diagnostic coordinates (\code{line:col}). Second, floating-point literals (\code{TOK\_FLOAT}) require either a fractional dot or scientific exponent (\code{([0-9]+\textbackslash.[0-9]*|\textbackslash.[0-9]+)([eE][+-]?[0-9]+)?} or \code{[0-9]+[eE][+-]?[0-9]+}), ensuring plain integer literals like \code{5} remain typed as \code{int} rather than widening unnecessarily early.
+
+In \code{bootstrap.y}, Bison runs with \code{-Wall -Werror -Wcounterexamples} and \code{\%expect 0}, forbidding unresolved LALR(1) conflicts. Expression precedence is encoded structurally across stratified non-terminals (\code{or\_expr} $\to$ \code{and\_expr} $\to$ \code{eq\_expr} $\to$ \code{rel\_expr} $\to$ \code{add\_expr} $\to$ \code{mul\_expr} $\to$ \code{unary\_expr} $\to$ \code{primary}) rather than ambiguous operator declarations. The single grammar ambiguity is the classical dangling-\code{else} inside \code{if (expr) stmt} followed by optional \code{else stmt}; applying \code{\%precedence LOWER\_THAN\_ELSE} on the un-elsed branch strictly below \code{\%precedence TOK\_ELSE} binds any \code{else} to the innermost enclosing \code{if} with zero Bison warnings. Syntax errors inside malformed statements resynchronize via \code{error TOK\_SEMI \{ yyerrok; \}} so subsequent lines continue parsing instead of aborting after one bad token.
+
+% ============================================================================
+\section{Scoped Semantics, Type Promotion \& Constant Folding}
+% ============================================================================
+
+\subsection{Block Scoping \& Mixed-Type Checking (\texttt{sema.c})}
+Adding nested \code{\{...\}} blocks creates the possibility of shadowing: an inner loop variable \code{int local\_sq} declared inside an \code{else} branch must coexist safely with similarly named variables in sibling scopes. \code{sema.c} tracks an explicit \code{ScopeSlot} stack with nesting depth (\code{push\_scope}, \code{pop\_scope}). Lookup functions intentionally distinguish declaration from reference: \code{lookup\_current\_scope} checks only the active block depth so inner declarations may shadow outer ones while redeclaring a variable at the \emph{same} depth fails as a duplicate declaration; \code{lookup\_any\_scope} walks outward during variable reads/writes so assignments see enclosing declarations and missing identifiers are flagged cleanly.
+
+Each accepted declaration receives a globally unique sequential \code{sym\_id}, emitted as \code{<name>\#<id>} in TAC IR and \code{v<id>\_<name>} in C99 so shadowed blocks never alias at runtime. Type checking validates operator legality (\code{\%} requires integer operands on both sides, rejecting \code{double \% int} with a semantic error in \code{test\_errors.mc}) and inserts explicit \code{N\_CAST} AST nodes (\code{wrap\_cast}) whenever an integer mixes with a double in arithmetic or relational operations (\code{int} $\to$ \code{double} widening). Narrowing assignments (\code{double} assigned to \code{int}) trigger a compiler warning while emitting explicit \code{TAC\_D2I} truncation so semantics remain deterministic across VM and GCC runs.
+
+\subsection{AST Constant Folding \& IR Lowering (\texttt{ir\_vm.c}, \texttt{codegen.c})}
+Constant folding inside \code{analyze\_expr} evaluates arithmetic, comparison, unary, and cast expressions recursively at compile time whenever both operands reduce to compile-time constants (\code{is\_const\_num}), toggleable via \code{--no-opt}. One bug caught during development illustrates why folding must be coupled closely to coercion: a constant subtree like \code{(24 - 5) * 3 + 0.5} initially failed to fold the outer addition because the left child \code{(24 - 5) * 3} had been wrapped in an \code{N\_CAST} node (\code{int} $\to$ \code{double}) before returning to the outer \code{+} folder. Routing operand widening through \code{coerce\_for\_target} collapses \code{(double)(57)} to \code{N\_DBL\_LIT(57.0)}, letting \code{replace\_with\_const\_dbl} fold the enclosing addition directly to \code{57.5}:
+
+\begin{minipage}[t]{0.48\linewidth}
+\begin{lstlisting}[caption={Unoptimized TAC (\code{--no-opt}) for \code{folded}: 9 ops.}]
+26 | t21 = 24
+27 | t22 = 5
+28 | t23 = t21 - t22
+29 | t24 = 3
+30 | t25 = t23 * t24
+31 | t26 = int_to_double t25
+32 | t27 = 0.5
+33 | t28 = t26 + t27
+34 | folded#5 = t28
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\begin{lstlisting}[caption={Constant-folded TAC (default): 2 ops.}]
+19 | t14 = 57.5
+20 | folded#5 = t14
+\end{lstlisting}
+\end{minipage}
+
+Across \code{tests/test\_double\_math.mc}, constant folding eliminates 9 subexpressions and reduces total TAC instructions from \DblNoOptTac{} to \DblOptTac{} (-22.1\%), while on \code{parser/sample2.mc} pure constant chains shrink from \SmpTwoNoOpt{} to \SmpTwoOpt{} ops (-37.5\%). Logical operators \code{\&\&} and \code{||} lower using explicit branch-and-jump TAC labels to guarantee short-circuit evaluation (skipping right-operand evaluation when the left decides the result). Inside \code{ir\_vm.c}, execution enforces \code{MAX\_VM\_STEPS = 1000000} and runtime divide-by-zero checks across 8,192 variable/temp slots. For backward hardware compatibility, \code{codegen.c} also includes \code{--dump-8085}, emitting standalone 82-byte integer machine code at \code{2800H..2851H} on pure Phase 2 programs like \code{sample1.mc} alongside the full C99 emitter.
+
+% ============================================================================
+\section{Self-Hosted Intel 8085 Compiler \& Q8.8 Engine (\texttt{bootstrap.asm})}
+% ============================================================================
+
+Running an extended compiler \emph{inside} the 8-bit Intel 8085 introduces three architectural bottlenecks that C abstractions hide: the CPU possesses no multiply, divide, or floating-point instructions; provides only an 8-bit accumulator plus \code{BC}/\code{DE}/\code{HL} 16-bit register pairs; and lacks PC-relative conditional branches (\code{JZ}/\code{JMP} require fixed 16-bit absolute addresses). Compiling \code{double} arithmetic, \code{print(...)}, \code{if/else}, and \code{while} directly in \code{bootstrap.asm} (\BootAsmBytes{} bytes assembled at \code{4000H}) required solving all three within the 64 KB address space.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  mem/.style={draw=inknavy!70, fill=white, font=\ttfamily\scriptsize, minimum height=9.5mm, align=center},
+  hi/.style={draw=rust, fill=tint, font=\ttfamily\scriptsize\bfseries, minimum height=9.5mm, align=center, text=rust},
+  hdr/.style={draw=inknavy, fill=softblue, font=\ttfamily\scriptsize\bfseries, minimum height=9.5mm, align=center, text=inknavy}
+]
+  \node[hi, minimum width=2.7cm] (m0) at (0, 0) {2000H--27FFH\\{\tiny Editable ASCII Source}};
+  \node[hdr, minimum width=2.8cm, right=0pt of m0] (m1) {2800H--29D2H\\{\tiny 467B Q8.8 Runtime}};
+  \node[hdr, minimum width=2.8cm, right=0pt of m1, fill=white] (m2) {29D3H--2FFFH\\{\tiny Compiled User Code}};
+  \node[mem, minimum width=2.7cm, right=0pt of m2] (m3) {3000H--37FFH\\{\tiny Typed Symbols (12B)}};
+  \node[mem, minimum width=2.7cm, right=0pt of m3] (m4) {3800H--39FFH\\{\tiny Variables (2B Q8.8)}};
+
+  \node[hi, minimum width=3.4cm, anchor=north west, yshift=-3mm] (m5) at (m0.south west) {3A00H--3BFFH\\{\tiny ASCII \code{print()} Console}};
+  \node[mem, minimum width=3.1cm, right=0pt of m5] (m6) {3C00H--3FFFH\\{\tiny 2B Token Log \code{[Ty,Val]}}};
+  \node[hdr, minimum width=3.7cm, right=0pt of m6] (m7) {4000H+ (\BootAsmBytes{} B)\\{\tiny Self-Hosted 8085 Compiler}};
+  \node[mem, minimum width=3.5cm, right=0pt of m7] (m8) {7F00H--7F3FH\\{\tiny State / \code{COMP\_OK}, \code{OUT\_LEN}}};
+\end{tikzpicture}
+\caption{Intel 8085 memory partition used by \code{bootstrap.asm} and Sim8085. Phase 1 runs from \code{PC = 4000H}; Phase 2 executes emitted machine code from \code{PC = 2800H}.}
+\label{fig:mem_map}
+\end{figure}
+
+\subsection{Editable Plain-Text Source at \code{2000H}}
+Previous assembly demos embedded source code as opaque hex bytes (\code{DB 69H, 6EH...}), making live edits during demonstration impractical. Inspecting Sim8085's PEG parser grammar (\code{stringLiteral} in \code{8085.pegjs}) shows that single-quoted strings in \code{DB} expand directly to ASCII bytes even when containing semicolons (\code{;}), braces, or decimal points, because \code{operation} matches string literals before trailing \code{;} comments. Upgrading our local assembler (\code{verify\_8085.py::expand\_db\_bytes}) to implement that exact Sim8085 rule lets \code{SRC\_DATA} at \code{ORG 2000H} be written and modified directly as readable MiniC+ source:
+
+\begin{lstlisting}[caption={Editable \code{ORG 2000H} embedded source program inside \code{bootstrap.asm}.}]
+            ORG 2000H
+SRC_DATA:
+            DB '// MiniC+ Bootstrap', 0AH
+            DB 'int n = 3;', 0AH
+            DB 'double r = 2.5;', 0AH
+            DB 'double pi = 3.125;', 0AH
+            DB 'double area = pi * r * r;', 0AH
+            DB 'print(area);', 0AH
+            DB 'int i = 1;', 0AH
+            DB 'int sum = 0;', 0AH
+            DB 'while (i < n + 1) {', 0AH
+            DB '    sum = sum + i;', 0AH
+            DB '    i = i + 1;', 0AH
+            DB '}', 0AH
+            DB 'if (sum > 5) {', 0AH
+            DB '    print(sum);', 0AH
+            DB '} else {', 0AH
+            DB '    print(0);', 0AH
+            DB '}', 0AH, 00H
+\end{lstlisting}
+
+\subsection{Signed Q8.8 Fixed-Point Representation \& Integer Lexer Scaling}
+Because the 8085 has no hardware FPU, both \code{int} and \code{double} values use a uniform 16-bit signed \textbf{Q8.8 fixed-point} format, $\text{value} = s_{16} / 256$, stored little-endian (\code{[frac, int]}) in two bytes starting at \code{3800H}. Integers occupy $[-128, +127]$ in the high byte with a zero fractional byte (\code{3} $\to$ \code{00 03}, \code{-7} $\to$ \code{00 F9} in two's complement), while \code{double} values represent binary fractions at $1/256 \approx 0.0039$ step size (\code{2.5} $\to$ \code{80 02}, \code{3.125} $\to$ \code{20 03}). Using a unified Q8.8 carrier means mixed expressions like \code{i < n + 1} or \code{pi * r * r} require zero runtime conversion helpers when ints and doubles combine.
+
+Parsing fractional digits inside the 8085 lexer without floating-point arithmetic relies on reduced rational integer approximations (\code{GN\_FLT} / \code{GF\_COMP}) that keep every intermediate product strictly inside unsigned 16-bit registers:
+\[
+L_{\text{frac}}(f, k) =
+\begin{cases}
+\lfloor (256 f + 5) / 10 \rfloor, & k = 1 \text{ digit } (f \in [0,9]) \\
+\lfloor (64 f + 12) / 25 \rfloor, & k = 2 \text{ digits } (f \in [0,99]) \\
+\lfloor (32 f + 62) / 125 \rfloor, & k = 3 \text{ digits } (f \in [0,999])
+\end{cases}
+\]
+For \code{.5} ($k=1, f=5$), $(256\times 5 + 5)/10 = 128 = \code{80H}$; for \code{.125} ($k=3, f=125$), $(32\times 125 + 62)/125 = 32 = \code{20H}$, keeping the worst intermediate $32 \times 999 + 62 = 32{,}030 < 65{,}535$ safely within \code{HL}.
+
+At the start of compilation (\code{START} at \code{4000H}), \code{EMIT\_PRE} copies a relocatable \textbf{467-byte helper library} (\code{2800H}--\code{29D2H}) before emitting user code at \code{CODE\_STRT = 29D3H}. \code{RT\_FMUL16} computes signed 32-bit shift-and-add multiplication over magnitudes and shifts down by 8 bits (\code{(a * b) >> 8}), yielding $3.125 \times 2.5 \times 2.5 = 19.53125$ (\code{1388H}, stored at \code{3806H} as \code{88 13}). \code{RT\_FDIV16} shifts the dividend left 8 bits into 24-bit \code{A:HL} and divides to form \code{(a << 8) / b}. \code{RT\_OUT\_VAL} inspects the variable's type flag: integer prints (\code{type = 01H}) write signed decimal ASCII to \code{3A00H}, while double prints (\code{type = 0EH}) scale the fractional byte by $100 / 256$ (\code{(frac * 25 + 32) >> 6}) to format two decimal digits (printing \code{19.53} and \code{6} on consecutive lines).
+
+\subsection{Single-Pass Jump Backpatching (\texttt{if/else} and \texttt{while})}
+Generating forward branches for \code{if/else} and \code{while} blocks in a single recursive-descent pass without building an AST in 8085 RAM uses the hardware CPU stack (\code{SP = FFFFH}) to hold unpatched 16-bit target operand addresses inside \code{2800H+}:
+
+\begin{enumerate}
+  \item In \code{PARSE\_WH} (\code{bootstrap.asm}), compiling \code{while (cond) \{ body \}} pushes the current \code{OUT\_PTR} (\code{loop\_head}) onto the stack, evaluates \code{cond} into \code{HL}, emits \code{MOV A,H} (\code{7CH}), \code{ORA L} (\code{B5H}), and \code{JZ 0000H} (\code{CA 00 00}), pushes the address of those zeroed \code{JZ} operand bytes (\code{patch\_exit}), compiles \code{body}, emits \code{JMP loop\_head}, and calls \code{PATCH\_HERE} to fill \code{patch\_exit} with the post-loop \code{OUT\_PTR}.
+  \item In \code{PARSE\_IF}, evaluating \code{cond} emits \code{MOV A,H; ORA L; JZ 0000H}, compiles the \code{then} block, and upon seeing \code{TOK\_ELSE} emits \code{JMP 0000H} (\code{patch\_end}), pops and patches the \code{JZ} placeholder to target the \code{else} block start, compiles \code{else}, and patches \code{patch\_end} past the closing brace.
+\end{enumerate}
+
+Every variable declaration records a 12-byte typed entry at \code{3000H} (\code{name[9]}, \code{type[1]} = \code{01H}/\code{0EH}, \code{addr[2]}), while \code{GET\_TK} appends each scanned token to \code{3C00H}. Undeclared variable writes or syntax errors set \code{ERR\_CODE} (\code{7F1BH}, e.g., \code{02H}) and clear \code{COMP\_OK} (\code{7F1AH = 00H}) before halting.
+
+% ============================================================================
+\section{Verification Results \& Hardware Tradeoffs}
+% ============================================================================
+
+Tables~\ref{tab:minicc_eval} and~\ref{tab:i8085_eval} report live measurements collected across all 9 host C99 test cases and all 5 self-hosted 8085 simulator cases. On every valid host input (\code{bootstrap\_verify.sh}), stdout from \code{ir\_vm.c} matched native GCC execution of \code{--emit-c} C99 output identically (12 passed, 0 failed), including 5-iteration Newton-Raphson \code{sqrt(2)} convergence to \code{1.414213562}, FizzBuzz modulo branching, nested scope shadowing, and multi-diagnostic failure recovery in \code{test\_errors.mc}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Live empirical results across the C99/Flex/Bison toolchain (\code{make test}). Every valid case passed differential output equivalence between the TAC VM and GCC-compiled C99.}
+\label{tab:minicc_eval}
+\begin{tabularx}{\linewidth}{@{} l r r r r L @{}}
+\toprule
+\textbf{Program} & \textbf{Tokens} & \textbf{Syms} & \textbf{TAC (--no-opt / Opt)} & \textbf{C99 LOC} & \textbf{Result} \\
+\midrule
+\code{parser/sample1.mc} & 28 & 4 & 18 / 18 & 17 & Backward compat (\code{d = -7}) \\
+\code{parser/sample2.mc} & 29 & 3 & \SmpTwoNoOpt{} / \textbf{\SmpTwoOpt{}} (-37.5\%) & 15 & Constant chain folded cleanly \\
+\code{parser/sample3.mc} & 26 & 2 & 18 / 18 & 16 & Backward compat \\
+\code{tests/sample1\_base.mc} & 47 & 4 & 38 / 38 & 33 & \code{a = 0 b = 5 c = 3 d = -7} \\
+\code{tests/test\_double\_math.mc} & 101 & 7 & \DblNoOptTac{} / \textbf{\DblOptTac{}} (-22.1\%) & 39 & \code{area = 19.63495406, folded = 57.5} \\
+\code{tests/test\_control\_flow.mc} & 144 & 6 & \CtrlTac{} / \CtrlTac{} & 53 & \code{15 -> FizzBuzz}, \code{sum\_even = 56} \\
+\code{tests/test\_newton\_sqrt.mc} & 108 & 7 & \SqrtTac{} / \SqrtTac{} & 41 & \code{sqrt(2) = 1.414213562} (5 iters) \\
+\code{tests/test\_bootstrap\_vm.mc} & 109 & 4 & \VmNoOpt{} / \textbf{\VmOpt{}} (-2.8\%) & 41 & Mini accumulator VM: \code{result = 20} \\
+\code{tests/test\_errors.mc} & 21 & --- & Exit non-zero & --- & Warns narrowing; rejects \code{\%} on double \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:i8085_profiles} and Table~\ref{tab:i8085_eval} profile \code{bootstrap.asm} under our two-pass Sim8085-syntax assembler and CPU emulator (\code{verify\_8085.py}). Compilation of the embedded demo consumes \DemoCompSteps{} 8085 instructions (\code{4000H}), producing \DemoTotBytes{} total bytes at \code{2800H} (467 B Q8.8 library + \DemoUsrBytes{} B user code) inside the 2,048 B code window (\code{2800H--2FFFH}), and executes cleanly in \DemoExecSteps{} CPU steps yielding \code{19.53} and \code{6} at \code{3A00H}. Inspecting memory confirms \code{3000H} holds \code{01H} / \code{0EH} type tags, \code{3800H} stores \code{n=00 03}, \code{r=80 02} (\code{2.5}), \code{pi=20 03} (\code{3.125}), \code{area=88 13} (\code{19.53125}), \code{i=00 04}, and \code{sum=00 06}, and \code{3C00H} records the compatible token sequence (\code{01 00}, \code{02 6E}, \code{08 00}, \code{03 03}, \code{09 00}, \code{0E 00}, ...).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/bootstrap_folding_and_8085.pdf}
+  \caption{Intel 8085 dynamic instruction counts across compile and execution runs (left) and target machine-code memory footprint relative to the 2 KB \code{2800H--2FFFH} window (right).}
+  \label{fig:i8085_profiles}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Verification metrics from \code{verify\_8085.py} running \code{bootstrap.asm} (\BootAsmBytes{} bytes at \code{4000H}). All emitted sizes include the shared 467-byte Q8.8 runtime library.}
+\label{tab:i8085_eval}
+\begin{tabularx}{\linewidth}{@{} l r r r r r L @{}}
+\toprule
+\textbf{8085 Test Case} & \textbf{Tokens} & \textbf{Syms} & \textbf{User B} & \textbf{Compile Steps} & \textbf{Exec Steps} & \textbf{Output (\code{3A00H}) / Status} \\
+\midrule
+\code{embedded\_demo} & 82 & 6 & \DemoUsrBytes{} & \DemoCompSteps{} & \DemoExecSteps{} & \code{19.53}, \code{6} (\code{area=19.53125}) \\
+\code{sample1\_with\_print} & 33 & 4 & 79 & 13,404 & 809 & \code{-7} (negative int signedness) \\
+\code{double\_div\_else} & 47 & 3 & 81 & 18,556 & 984 & \code{6.00}, \code{99} (div + \code{else}) \\
+\code{double\_loop\_eq\_neg} & 44 & 2 & 101 & 17,918 & 596 & \code{2.00}, \code{1.50}, \code{1.00}, \code{-3} \\
+\code{undeclared\_error} & 6 & 1 & 0 & 7,788 & 0 & Halts: \code{COMP\_OK=0, ERR\_CODE=2} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Targeting both environments also makes the architectural limits of the 8-bit implementation explicit relative to the host compiler. Signed Q8.8 fixed-point limits stored values on the 8085 to $[-128, +127.996]$ at $1/256$ resolution and ignores fractional digits past the third decimal place, whereas \code{minicc} supports full 64-bit IEEE-754 \code{double} and \code{long long} arithmetic. Within 2,537 bytes of hand-assembled 8085 opcodes, \code{bootstrap.asm} handles single relational comparisons (\code{<}, \code{>}, \code{==}) in \code{if/else} and \code{while} blocks, leaving short-circuit \code{\&\&}/\code{||}/\code{!} logic and string literals to the Flex/Bison/TAC compiler. Together, both paths complete the progression from Phase 1 tokenization and Phase 2 parsing through optimization, differential verification, and bare-metal execution.
+
+\end{document}

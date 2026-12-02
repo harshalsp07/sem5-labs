@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+console/dist/
+*.db
+progress_cur.md
+.DS_Store
+uv.lock
+console/test-results/
+console/playwright-report/

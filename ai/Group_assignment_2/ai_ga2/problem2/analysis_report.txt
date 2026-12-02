@@ -1,0 +1,64 @@
+================================================================================
+Problem 2: Mars Rover Sample Collection Planning - Analysis Report
+================================================================================
+
+1. Comparison of Plan Lengths (Satisficing vs Optimal)
+------------------------------------------------------
+Results:
+- Standard Scenario:
+    * Satisficing (Greedy Best-First Search): 33 steps, 47 states expanded (< 0.01s)
+    * Optimal (A* Search): 25 steps, 2,531 states expanded (0.01s)
+    * Difference: Optimal saves 8 actions.
+
+- Extended Scenario:
+    * Satisficing (Greedy Best-First Search): 42 steps, 61 states expanded (< 0.01s)
+    * Optimal (A* Search): 40 steps, 17,151 states expanded (0.13s)
+    * Difference: Optimal saves 2 actions.
+
+Explanation:
+- Satisficing (Greedy Best-First Search) only considers the heuristic value h(n)
+  (number of rocks left to collect and deposit). It eagerly chases whatever rock is
+  closest and often returns to Base after collecting just one rock. This results in
+  multiple unnecessary round trips between Base and the sites.
+- Optimal (A*) evaluates both the actual path cost g(n) and the heuristic h(n).
+  It explores more states to find the globally shortest path, efficiently batching
+  collections into both storage bays (Bay1 and Bay2) before heading back to Base.
+  This significantly reduces the total number of move and deposit steps.
+
+
+2. Dual Storage Bay Usage and Drill Pickup Timing
+-------------------------------------------------
+- Dual Storage Bay Usage:
+  The optimal plan makes full use of having two bays (Bay1 and Bay2). Rather than
+  making single-rock trips, it visits multiple adjacent sites, collects two rocks,
+  and deposits both at Base in one visit.
+  For example, in the Standard scenario:
+    * It visits SiteB, collects Rock2 in Bay1.
+    * It moves to SiteD, collects Rock4 in Bay2.
+    * It returns to Base and deposits both rocks together.
+  In the Extended scenario, it similarly loads Bay1 and Bay2 simultaneously at SiteF
+  (Rock5 and Rock7).
+
+- Drill Pickup Timing:
+  The drill is located at SiteE and is required to collect hard rocks (Rock3, Rock5,
+  and Rock7). In the optimal plan, the rover travels out to SiteE, picks up the drill
+  early in its outer loop, and keeps it for the remainder of the mission. It then collects
+  the hard rocks without needing separate dedicated trips to fetch the drill.
+
+
+3. Navigation in Extended Scenario (Dust Storm & One-Way Route)
+---------------------------------------------------------------
+- Reaching SiteB and SiteD:
+  The dust storm completely closes the two-way route Base <-> SiteB. The rover cannot
+  travel directly between Base and SiteB.
+  To reach SiteD and SiteB, the rover is forced to take the roundabout route:
+  Base -> SiteA -> SiteC -> SiteD -> SiteB.
+
+- Usage of One-Way Route (SiteC -> SiteD):
+  Yes, the one-way steep downhill route (SiteC -> SiteD) is actively used. Since Base <-> SiteB
+  is closed, the rover uses SiteC -> SiteD to enter the SiteD/SiteB area.
+  Because the slope cannot be climbed backwards (SiteD -> SiteC is forbidden), the rover
+  cannot return the same way. Instead, it exits via:
+  SiteB -> SiteD -> SiteE -> SiteC -> SiteA -> Base.
+================================================================================
+

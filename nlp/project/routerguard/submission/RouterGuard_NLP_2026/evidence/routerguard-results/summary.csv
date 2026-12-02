@@ -1,0 +1,3 @@
+run,smoke_only,baseline_ppl,pruned_ppl_balanced,refit_ppl,checkpoint_bytes_saved,elapsed_s
+20261115-132313_unknown_kaggle_smoke_NOT_PROTOCOL,True,18.82127698586129,29.41538851550911,,1615856384,202.52
+20261115-132639_unknown_kaggle_full,False,15.272093884712142,70.16752200590851,69.5741604830564,3231712768,10549.45

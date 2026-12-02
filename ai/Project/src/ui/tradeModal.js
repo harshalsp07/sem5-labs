@@ -24,17 +24,16 @@ export class TradeModal {
         <div class="modal-panel trade-panel">
           <div class="modal-header">
             <div class="modal-title">
-              <span class="modal-icon">🤝</span>
               <div>
-                <h3>Propose Property Trade</h3>
-                <p>Negotiate assets and cash with AI agents</p>
+                <h3>Propose a Trade</h3>
+                <p>Negotiate deeds and cash with the other side of the table</p>
               </div>
             </div>
-            <button class="modal-close" id="btn-close-trade">&times;</button>
+            <button class="modal-close" id="btn-close-trade" aria-label="Close trade"><svg width="16" height="16"><use href="#i-close"/></svg></button>
           </div>
 
           <div class="trade-partner-select">
-            <label>Trade Partner:</label>
+            <label for="trade-partner-select">Trade partner:</label>
             <select id="trade-partner-select" class="select-input"></select>
           </div>
 
@@ -65,7 +64,7 @@ export class TradeModal {
 
           <div class="trade-actions">
             <button class="btn btn-secondary" id="btn-cancel-trade">Cancel</button>
-            <button class="btn btn-primary" id="btn-submit-trade">Propose Trade to AI</button>
+            <button class="btn btn-primary" id="btn-submit-trade"><svg width="15" height="15"><use href="#i-exchange"/></svg> Propose to the Table</button>
           </div>
         </div>
       </div>
@@ -180,13 +179,28 @@ export class TradeModal {
   submitTrade() {
     const activeP = this.game.getActivePlayer();
     const partner = this.game.players[this.selectedPartnerId];
+    const feedback = document.getElementById('trade-feedback');
+    feedback.classList.remove('hidden');
 
     if (this.offerMoney > activeP.money) {
-      alert(`You do not have $${this.offerMoney} cash!`);
+      feedback.className = 'ai-trade-feedback danger';
+      feedback.innerHTML = `
+        <span class="stamp">SHORT FUNDS</span>
+        <p>You only hold $${activeP.money.toLocaleString()} in cash — lower the cash offer.</p>`;
       return;
     }
     if (this.requestMoney > partner.money) {
-      alert(`${partner.name} does not have $${this.requestMoney} cash!`);
+      feedback.className = 'ai-trade-feedback danger';
+      feedback.innerHTML = `
+        <span class="stamp">SHORT FUNDS</span>
+        <p>${partner.name} only holds $${partner.money.toLocaleString()} in cash — lower your cash request.</p>`;
+      return;
+    }
+    if (this.offerMoney === 0 && this.requestMoney === 0 && this.offerProps.size === 0 && this.requestProps.size === 0) {
+      feedback.className = 'ai-trade-feedback danger';
+      feedback.innerHTML = `
+        <span class="stamp">EMPTY OFFER</span>
+        <p>Add at least one deed or some cash to either side of the trade.</p>`;
       return;
     }
 
@@ -202,15 +216,12 @@ export class TradeModal {
     // AI Partner evaluation using Expectiminimax
     const evalRes = this.aiEngine.evaluateTradeOffer(this.game, partner.id, trade);
 
-    const feedback = document.getElementById('trade-feedback');
-    feedback.classList.remove('hidden');
-
     if (evalRes.accept) {
       soundManager.playBuy();
       feedback.className = 'ai-trade-feedback success';
       feedback.innerHTML = `
-        <strong>✅ ${partner.name} ACCEPTED the trade!</strong>
-        <p>${evalRes.reason}</p>
+        <span class="stamp">ACCEPTED</span>
+        <p>${partner.name} agrees: <em>${evalRes.reason}</em></p>
       `;
 
       this.game.executeTrade(trade);
@@ -223,8 +234,8 @@ export class TradeModal {
       soundManager.playBankruptcy();
       feedback.className = 'ai-trade-feedback danger';
       feedback.innerHTML = `
-        <strong>❌ ${partner.name} DECLINED the trade.</strong>
-        <p>${evalRes.reason}</p>
+        <span class="stamp">DECLINED</span>
+        <p>${partner.name} walks away: <em>${evalRes.reason}</em></p>
       `;
     }
   }

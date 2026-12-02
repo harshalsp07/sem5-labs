@@ -1,0 +1,4 @@
+{
+  "calib": "calib: 4 seqs x 256 tok (1024 tokens) from wikitext/wikitext-103-raw-v1/train @ offset 27",
+  "eval": "eval: 2 seqs x 256 tok (512 tokens) from wikitext/wikitext-103-raw-v1/test @ offset 24"
+}

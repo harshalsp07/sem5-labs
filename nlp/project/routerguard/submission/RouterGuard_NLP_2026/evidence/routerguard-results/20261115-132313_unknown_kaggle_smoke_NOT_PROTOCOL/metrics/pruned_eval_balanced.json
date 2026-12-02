@@ -1,0 +1,5 @@
+{
+  "ppl_pruned": 29.654772272199484,
+  "ppl_pruned_balanced": 29.41538851550911,
+  "note": "same pruned weights; selection biased by the pre-pruning fitted bias (re-indexed)"
+}

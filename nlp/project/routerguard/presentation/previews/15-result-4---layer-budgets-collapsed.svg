@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">15 / Result 4 / layer budgets collapsed</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Same total removals; concentrating damage can destroy useful capacity.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Evidence: lb.pruned_removal + lb.summary. Interpretation is a failure analysis, not a proven causal ablation.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">15</text>
+<text x="64" y="240.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="start" fill="#2b2521">Experts kept by layer (uniform reference = 32)</text>
+<polyline points="90,397.8 1325,397.8" fill="none" stroke="#506334" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="100" y="361.0" width="42" height="184.0" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="98" y="346.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">40</text>
+<text x="100" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">0</text>
+<rect x="177" y="540.4" width="42" height="6" rx="0" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="175" y="525.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#7a2e2e">1</text>
+<text x="177" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">1</text>
+<rect x="254" y="540.4" width="42" height="6" rx="0" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="252" y="525.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#7a2e2e">1</text>
+<text x="254" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">2</text>
+<rect x="331" y="374.8" width="42" height="170.2" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="329" y="359.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">37</text>
+<text x="331" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">3</text>
+<rect x="408" y="351.8" width="42" height="193.2" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="406" y="336.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">42</text>
+<text x="408" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">4</text>
+<rect x="485" y="328.8" width="42" height="216.2" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="483" y="313.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">47</text>
+<text x="485" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">5</text>
+<rect x="562" y="356.4" width="42" height="188.6" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="560" y="341.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">41</text>
+<text x="562" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">6</text>
+<rect x="639" y="333.4" width="42" height="211.6" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="637" y="318.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">46</text>
+<text x="639" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">7</text>
+<rect x="716" y="333.4" width="42" height="211.6" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="714" y="318.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">46</text>
+<text x="716" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">8</text>
+<rect x="793" y="347.20000000000005" width="42" height="197.79999999999998" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="791" y="332.20000000000005" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">43</text>
+<text x="793" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">9</text>
+<rect x="870" y="361.0" width="42" height="184.0" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="868" y="346.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">40</text>
+<text x="870" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">10</text>
+<rect x="947" y="416.20000000000005" width="42" height="128.79999999999998" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="945" y="401.20000000000005" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">28</text>
+<text x="947" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">11</text>
+<rect x="1024" y="374.8" width="42" height="170.2" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="1022" y="359.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">37</text>
+<text x="1024" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">12</text>
+<rect x="1101" y="374.8" width="42" height="170.2" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="1099" y="359.8" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">37</text>
+<text x="1101" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">13</text>
+<rect x="1178" y="430.0" width="42" height="114.99999999999999" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="1176" y="415.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#865b17">25</text>
+<text x="1178" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">14</text>
+<rect x="1255" y="540.4" width="42" height="6" rx="0" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="1253" y="525.4" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#7a2e2e">1</text>
+<text x="1255" y="586.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">15</text>
+<text x="64" y="653.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="start" fill="#7a2e2e">Biased physical-model PPL: 73,744.8</text>
+<text x="64" y="689.25" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="start" fill="#7a2e2e">Refit: failed on unequal expert-count tensor shapes; no refit PPL.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#7a2e2e">Next version needs per-layer capacity floors, a stable allocation signal and ragged-count support.</text>
+</svg>

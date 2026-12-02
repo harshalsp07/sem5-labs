@@ -1,0 +1,174 @@
+{
+  "results": [
+    {
+      "method": "TF-IDF + Logistic Regression",
+      "accuracy": 0.675,
+      "macro_f1": 0.6740575526746411,
+      "sec_per_example": 0.00013315558433532715
+    },
+    {
+      "method": "Qwen2.5-0.5B Zero-shot",
+      "accuracy": 0.495,
+      "macro_f1": 0.4511163494040206,
+      "sec_per_example": 0.022472823858261107
+    },
+    {
+      "method": "Qwen2.5-0.5B Random 8-shot",
+      "accuracy": 0.775,
+      "macro_f1": 0.7723247957989386,
+      "sec_per_example": 0.061958422660827635
+    },
+    {
+      "method": "Qwen2.5-0.5B Retrieval 8-shot",
+      "accuracy": 0.88,
+      "macro_f1": 0.8817801150326039,
+      "sec_per_example": 0.07706108331680298
+    }
+  ],
+  "mistakes": [
+    {
+      "idx": 7,
+      "text": "Intel drops prices on computer chips SAN FRANCISCO - Intel Corp. has cut prices on its computer chips by as much as 35 percent, though analysts on Monday said the cuts were probably unrelated to swelling inventories of the world #39;s largest chip maker.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 11,
+      "text": "Intel silent on Jayhawk replacement SAN FRANCISCO -- Intel Corp. on Tuesday provided a few more details about future plans for its enterprise server processors, but the company maintained its silence on its plans for an upcoming dual-core Xeon processor, which it has promised as the next major follow-up to the Nocona chip it launched in August.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 12,
+      "text": "Study: Wrecks Jump 3 Days After Terrorism Fatal traffic accidents increase sharply in Israel on the third day after a terrorist attack, and researchers are searching for an explanation why.",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    },
+    {
+      "idx": 20,
+      "text": "Cisco to acquire P-Cube for \\$200M SAN JOSE, Calif.Cisco Systems Inc. said it has agreed to acquire P-Cube for \\$200 million in stock and cash to enable service providers to further control and manage such advanced Internet Protocol services ",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 30,
+      "text": "F1 BOSS LOSES COURT CASE Formula One boss Bernie Ecclestones control over the sport may be on the decline after a court ruled against him in a dispute with three banks.",
+      "gold": "Sports",
+      "pred": "Business"
+    },
+    {
+      "idx": 32,
+      "text": "DOJ won't appeal Oracle ruling WASHINGTON - The U.S. Department of Justice (DOJ) will not appeal a ruling by a California judge that would allow Oracle Corp.'s proposed hostile takeover of competing software vendor PeopleSoft Inc.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 42,
+      "text": "Report: Consumers tuning in to plasma TVs First-quarter shipments of plasma televisions in the United States more than doubled from the previous year, according to research firm iSuppli. Prices fell by nearly \\$1,000 over the same period. ",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 59,
+      "text": "Tesco To Sell Downloadable Tunes Tesco aint daft, theyve done the insurance blag and now they getting stuck into the music downloading service. They will be the first supermarket to enter a market that is worth over 25million and is currently dominated by the Apple run iTunes.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 74,
+      "text": "McData offers SAN consolidation McData plans to introduce a new SAN router this week designed to connect the growing number of isolated SAN networks in corporations.&lt;p&gt;ADVERTISEMENT&lt;/p&gt;&lt;p&gt;&lt;img src=\"http://ad.doubleclick.net/ad/idg.us.ifw.general/sbcspotrssfeed;sz=1x1;ord=200301151450?\" width=\"1\" height=\"1\" border=\"0\"/&gt;&lt;a href=\"http://ad.doubleclick.net/clk;9228975;9651165;a?http://www.infoworld.com/spotlights/sbc/main.html?lpid0103035400730000idlp\"&gt;SBC Case Study: Crate   Barrel&lt;/a&gt;&lt;br/&gt;What sold them on improving their network? A system that could cut management costs from the get-go. Find out more.&lt;/p&gt;",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 80,
+      "text": " #39;Kind of a creepy thing #39;: Clues to human origins turn up in head &lt;b&gt;...&lt;/b&gt; Lice genes have been a head-scratcher for experts in human origins who now suspect that we humans picked up some parasites from our more primitive ancestors.",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    },
+    {
+      "idx": 81,
+      "text": "British industry at best in 10 years Manufacturing industry is enjoying its strongest performance for almost 10 years, according to a survey by the Engineering Employers Federation.",
+      "gold": "Business",
+      "pred": "World"
+    },
+    {
+      "idx": 84,
+      "text": "China's inflation rate slows sharply but problems remain (AFP) AFP - China's inflation rate eased sharply in October as government efforts to cool the economy began to really bite, with food prices, one of the main culprits, showing some signs of slowing, official data showed.",
+      "gold": "World",
+      "pred": "Business"
+    },
+    {
+      "idx": 85,
+      "text": "Nonnative Goats Bunking at Yellowstone (AP) AP - A new study shows mountain goats are taking hold in Yellowstone National Park, but park officials aren't sure how to handle the presence of the nonnative animals.",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    },
+    {
+      "idx": 103,
+      "text": "Bush Selects E.P.A. Head to Be Secretary of Health With the selection of Michael O. Leavitt, a former governor of Utah, the shape of the cabinet in President Bush's second term has become clear.",
+      "gold": "World",
+      "pred": "Business"
+    },
+    {
+      "idx": 111,
+      "text": "US Bells Do Video on Path Blazed by Small Telcos The three largest US local telephone corporations made a splash this summer with plans to sell video services on their voice and data lines in a few years.",
+      "gold": "Business",
+      "pred": "Sci/Tech"
+    },
+    {
+      "idx": 124,
+      "text": "Big Blue veteran heads to EMC EMC has hired a former IBM veteran to be its chief technology officer, in what appears to be the latest step in EMC #39;s evolution from a data storage hardware specialist to a more comprehensive computing company.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 139,
+      "text": "FSB FUD over FOI, you cry &lt;strong&gt;Letters&lt;/strong&gt; The postbag, and your miscellaneous musings",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    },
+    {
+      "idx": 146,
+      "text": "Judge asked to penalize Microsoft over e-mails Burst.com asked a US judge to penalize Microsoft for destroying e-mails it says the world #39;s largest software company should have preserved as evidence in antitrust suits.",
+      "gold": "Business",
+      "pred": "Sci/Tech"
+    },
+    {
+      "idx": 149,
+      "text": "Wine Shipping Case Heard by Supreme Court The US Supreme Court heard arguments Tuesday in a case that could have a major impact on California #39;s wine industry. At issue is whether states can bar people from buying wine directly from out-of-state suppliers.",
+      "gold": "Business",
+      "pred": "World"
+    },
+    {
+      "idx": 160,
+      "text": "Spain hunts for fans who racially abused England players The Spanish government responded to diplomatic pressure from Britain yesterday by starting a search for fans who racially abused England players during a  quot;friendly quot; football match with Spain.",
+      "gold": "Sports",
+      "pred": "World"
+    },
+    {
+      "idx": 162,
+      "text": "Times to go completely compact The Times newspaper has announced that it is to move on from its tradition of publishing in a broadsheet format and will appear in a compact size only, starting on Monday.",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    },
+    {
+      "idx": 176,
+      "text": "FCC says allowing cable TV subscribers to choose their channels &lt;b&gt;...&lt;/b&gt; Federal regulators rejected on Friday the idea that allowing cable TV subscribers to pay only for channels they want would lower high cable bills.",
+      "gold": "Business",
+      "pred": "Sci/Tech"
+    },
+    {
+      "idx": 178,
+      "text": "Gates and Ballmer get pay raises Bill Gates and Steve Ballmer each received total compensation of \\$901,667 in Microsoft Corp.'s 2004 fiscal year, up 4.4 percent from \\$863,447 one year ago.",
+      "gold": "Sci/Tech",
+      "pred": "Business"
+    },
+    {
+      "idx": 191,
+      "text": "No Sign Yet of Predicted Big California Earthquake (Reuters) Reuters - The clock is running out on a\\highly publicized prediction that a major earthquake will rip\\through Southern California by Sunday.",
+      "gold": "Sci/Tech",
+      "pred": "World"
+    }
+  ]
+}

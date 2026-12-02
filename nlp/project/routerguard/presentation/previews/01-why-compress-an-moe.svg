@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">01 / Why compress an MoE?</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Sparse computation does not mean sparse storage.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Model: allenai/OLMoE-1B-7B-0924. Counts are approximate unless explicitly measured.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">01</text>
+<text x="64" y="235.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Stored capacity</text>
+<text x="64" y="307.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="48" text-anchor="start" fill="#2b2521">~6.9B parameters</text>
+<rect x="64" y="366" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="380.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">All experts occupy storage, even when not</text>
+<text x="89" y="412.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">selected.</text>
+<rect x="64" y="455.0" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="469.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">8-bit loading makes the existing checkpoint</text>
+<text x="89" y="501.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">fit a T4.</text>
+<text x="770" y="235.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Work per token</text>
+<text x="770" y="307.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="48" text-anchor="start" fill="#2b2521">~1.3B active</text>
+<rect x="770" y="366" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="795" y="380.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Each layer selects 8 of its 64 experts.</text>
+<rect x="770" y="422.5" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="795" y="436.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Removing experts need not reduce the</text>
+<text x="795" y="469.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">number selected.</text>
+<rect x="64" y="605" width="615" height="110" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="371.5" y="669.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#865b17">Quantization: fewer bytes per weight</text>
+<rect x="762" y="605" width="614" height="110" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="1069.0" y="669.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#7a2e2e">Pruning: fewer expert networks</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Goal: reduce stored capacity while keeping prediction quality. That goal must be measured.</text>
+</svg>

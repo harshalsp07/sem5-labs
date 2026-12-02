@@ -1,37 +1,152 @@
-# Environments and Dependencies
-.venv/
-venv/
-env/
-ENV/
-node_modules/
+# ===========================================================================
+# Semester 5 coursework — repository ignore rules
+# ===========================================================================
 
-# Python caches and bytecode
+# ---------------------------------------------------------------------------
+# OS / editor noise
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+.history/
+.impeccable/
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.ipynb_checkpoints/
 *.egg-info/
-dist/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+coverage.xml
+htmlcov/
 build/
+dist/
 
-# C / C++ build artifacts
+# ---------------------------------------------------------------------------
+# Virtual environments and local secrets
+# ---------------------------------------------------------------------------
+.venv
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Node / frontend
+# ---------------------------------------------------------------------------
+node_modules/
+.vite/
+dist-ssr/
+coverage/
+playwright-report/
+test-results/
+
+# ---------------------------------------------------------------------------
+# Rust
+# ---------------------------------------------------------------------------
+target/
+
+# ---------------------------------------------------------------------------
+# Compiled / generated sources and binaries
+# ---------------------------------------------------------------------------
 *.o
 *.obj
 *.out
 *.elf
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.class
 *.bin
+*.img
+*.iso
+*.qcow2
+*.vmdk
+lex.yy.c
+*.tab.c
+*.tab.h
+*.yy.c
+comdesign/Lexer/lex
+comdesign/parser/parser
+comdesign/bootstrap/minicc
 
-# Temporary folders
+# ---------------------------------------------------------------------------
+# Core dumps and local logs
+# ---------------------------------------------------------------------------
+core
+core.*
+*.core
+vgcore.*
+*.log
+
+# ---------------------------------------------------------------------------
+# Large datasets, trained weights, databases and archives
+# ---------------------------------------------------------------------------
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.bz2
+*.xz
+*.pt
+*.pth
+*.onnx
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.parquet
+*.db
+*.sqlite
+*.sqlite3
+*.conllu
+nlp/lab-8/deu.txt
+
+# ---------------------------------------------------------------------------
+# Temporary / duplicated work
+# ---------------------------------------------------------------------------
 nlp/Group Assignment 1/temp/
+*.bak
+**/figures_full/_cache/
+comdesign/project/output/
 
-# Benchmark duplicate test files (preserve original foo.pdf only)
-os/LAB-1/disk-files/foo*.pdf
-!os/LAB-1/disk-files/foo.pdf
+# ---------------------------------------------------------------------------
+# LaTeX build artifacts
+# ---------------------------------------------------------------------------
+*.aux
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
 
-# OS and IDE files
-.DS_Store
-Thumbs.db
-.directory
-.vscode/
-.idea/
+# ---------------------------------------------------------------------------
+# Disk-lab generated test files (keep the single foo.pdf sample)
+# ---------------------------------------------------------------------------
+os/**/disk-files/foo*.pdf
+!os/**/disk-files/foo.pdf

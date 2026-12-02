@@ -1,47 +1,47 @@
-# Library Lab 4
+# Database Management Systems
 
-This project is a small library catalog with SQLite support by default and PostgreSQL support via the same app logic.
+Database lab work covering SQL, application development, transactions, ER modelling, storage
+internals, B+ trees, and buffer-pool management.
 
-## Part 2.1 — Transactions and atomicity
+## Labs
 
-The two writes that must happen together are:
-- decrementing the book’s copies count in the books table, and
-- inserting a new row into the loans table.
+| Folder | Topic | Main files |
+| :--- | :--- | :--- |
+| [`lab1/`](./lab1) | SQLite fundamentals and a menu-driven CLI | `app.py`, `sql_solution.sql`, `README.md` |
+| [`lab-2/`](./lab-2) | Single-table queries, joins, aggregation | `university.sql`, `lab02_solution.sql` |
+| [`lab-3/`](./lab-3) | Multi-table queries and subqueries | `store.sql`, `lab03_solution.sql` |
+| [`lab-4/`](./lab-4) | DB-API, transactions, SQL injection, PostgreSQL | `app.py`, `README.md` |
+| [`lab-5/`](./lab-5) | ER modelling and schema design | `design.md`, `schema.sql`, `er.png` |
+| [`lab-6/`](./lab-6) | Window functions, CTEs, views | `queries.sql`, report |
+| [`lab7/`](./lab7) | Advanced SQL practice | `schema.sql`, `data.sql`, `queries.sql` |
+| [`lab7a/`](./lab7a) | Heap files and slotted pages | `heapfile.py`, tests, report |
+| [`lab7b/`](./lab7b) | Record encoding and file organisations | `fileorg.py`, `record.py`, tests |
+| [`lab8/`](./lab8) | B+ trees | `bptree.py`, tests, report |
+| [`lab9/`](./lab9) | Buffer pool and replacement policies | `buffer_pool.py`, tests, report |
 
-If only one of these happens, the database becomes inconsistent: the library would show a book as borrowed or returned without a matching loan record, or a loan without the stock being updated. That breaks the rules of the catalog and can leave copies and loans out of sync.
+## Application
 
-The rollback occurs in the exception handler inside borrow_book(). When a book has zero copies, the code raises a ValueError, the except block runs, and conn.rollback() restores the database to the state it had before the transaction began.
+[`app.py`](./app.py) is the Lab 4 library-catalog CLI. It supports SQLite by default and
+PostgreSQL with `--backend postgres`.
 
-## Part 2.2 — Atomicity proof
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python app.py --selftest
+python app.py
+```
 
-Borrowing book 4 with zero copies fails and leaves the database unchanged:
-- the operation returns False,
-- no new loan row is created,
-- the copies value for book 4 remains 0.
+## Revision material
 
-This is exactly what the rollback is meant to guarantee.
+- [`exam-revision/`](./exam-revision) — a ten-part revision course: SQL foundations, advanced
+  SQL, transactions, ER design, storage internals, B+ trees, practice questions, cheat sheet,
+  internals explained from zero, and an exam-question guide.
+- [`exam-kit/`](./exam-kit) — templates, solved questions, data sets, tools, and a one-page
+  formula sheet.
+- [`lecture/`](./lecture) — DBMS internals lecture slides, diagrams, and exam-prep notes.
+- [`test/`](./test) — additional practice queries.
 
-## Part 2.3 — Bug injection and rollback demo
+## Notes
 
-Before the deliberate bug, the copies value for the affected book was 0. After the injected RuntimeError("boom") was placed between the UPDATE and INSERT, the database was still left unchanged because the transaction rolled back. In other words, the value stayed at 0 both before and after the failed attempt.
-
-## Part 3.2 — Why the SQL injection works
-
-The vulnerable query built SQL by string concatenation, so the user input was pasted directly into the SQL text. Once the input contained SQL syntax like `% ' OR '1'='1' --`, it changed the meaning of the WHERE clause and allowed extra rows to be returned.
-
-## Part 3.3 — Safe fix
-
-The application now uses the safe parameterized query through search_books() instead of string concatenation. The attack strings are treated as literal text and return no rows, while normal searches such as Database still work.
-
-Rule: Never build SQL by string concatenation; always pass user input through placeholders.
-
-## Part 4.3 — PostgreSQL migration changes
-
-The changes needed to move from SQLite to PostgreSQL were small:
-- the placeholder changed from ? to %s,
-- the connection string in connect() was updated for the local PostgreSQL setup,
-- the app still uses the same SQL logic because the parameterized approach stays consistent across both engines.
-
-## Basic project result
-
-The app supports SQLite by default and can be switched to PostgreSQL with the --backend postgres flag.
+SQLite database files (`*.db`) are generated at runtime and are not committed. Run the
+schema/SQL scripts in a lab folder to recreate its database.

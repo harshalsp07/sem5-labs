@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSL303 / MAL505 — Module III: DBMS Internals (Lectures 19–26) | IIT Bhilai</title>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX via CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* Minimal custom styling for scrollbars, KaTeX overflow, and transitions */
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+    .nav-item.active {
+      background-color: rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .dark .nav-item.active {
+      background-color: rgba(248, 250, 252, 0.1);
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-zinc-950/90 backdrop-blur border-b border-zinc-200 dark:border-zinc-800">
+    <div class="flex items-center gap-3">
+      <button id="mobile-menu-btn" aria-label="Open navigation" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">CSL303 / MAL505</div>
+        <div class="text-sm font-bold leading-tight">DBMS Internals</div>
+      </div>
+    </div>
+    <button id="theme-toggle-mobile" aria-label="Toggle theme" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+      <span class="theme-icon-sun hidden dark:inline">☀️</span>
+      <span class="theme-icon-moon inline dark:hidden">🌙</span>
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-black/50 hidden lg:hidden" onclick="closeMobileMenu()"></div>
+
+  <div class="flex min-h-screen max-w-[1600px] mx-auto">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            IIT Bhilai • Module III
+          </div>
+          <h1 class="text-base font-bold tracking-tight mt-0.5">CSL303 / MAL505</h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">DBMS Internals (L19–L26)</p>
+        </div>
+        <button id="theme-toggle-desktop" title="Toggle Dark/Light Mode" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="hidden dark:inline text-sm">☀️</span>
+          <span class="inline dark:hidden text-sm">🌙</span>
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="p-3 border-b border-zinc-200 dark:border-zinc-800">
+        <div class="relative">
+          <input id="global-search" type="text" placeholder="Search concepts (e.g. TOAST, LRU)..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-zinc-950 outline-none transition" />
+          <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+        </div>
+        <div id="search-results" class="hidden mt-2 max-h-48 overflow-y-auto space-y-1 text-xs"></div>
+      </div>
+
+      <!-- Navigation List -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1 text-[13px]">
+        <div class="px-2.5 pt-1 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400">Start Here</div>
+        <button data-view="overview" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span>🗺️</span><span>Overview &amp; Study Roadmap</span>
+        </button>
+
+        <div class="px-2.5 pt-3 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400">Lecture Notes (L19–L26)</div>
+        <button data-view="l19" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L19</span><span class="truncate">Storage Hierarchy</span>
+        </button>
+        <button data-view="l20" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L20</span><span class="truncate">Records &amp; Slotted Pages</span>
+        </button>
+        <button data-view="l21" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L21</span><span class="truncate">File Org &amp; System Catalog</span>
+        </button>
+        <button data-view="l22" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L22</span><span class="truncate">Index Basics &amp; B+trees</span>
+        </button>
+        <button data-view="l23" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L23</span><span class="truncate">B+tree Operations</span>
+        </button>
+        <button data-view="l24" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L24</span><span class="truncate">Hash Indexes &amp; Selection</span>
+        </button>
+        <button data-view="l25" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L25</span><span class="truncate">The Buffer Pool</span>
+        </button>
+        <button data-view="l26" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">L26</span><span class="truncate">Query Proc &amp; Ext. Sort</span>
+        </button>
+
+        <div class="px-2.5 pt-3 pb-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400">Practice &amp; Exam Prep</div>
+        <button data-view="labs" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span>🧪</span><span>Interactive Simulators (3)</span>
+        </button>
+        <button data-view="exam" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span>📝</span><span>Written Exam Bank (16 Qs)</span>
+        </button>
+        <button data-view="formulas" class="nav-item w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <span>📐</span><span>Master Formula Sheet</span>
+        </button>
+      </nav>
+
+      <!-- Footer -->
+      <div class="p-4 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400">
+        Instructor: Prof. Amit Kumar Dhar<br/>
+        <span class="font-mono">IIT Bhilai • End-Sem Portal</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 max-w-5xl mx-auto">
+      <div id="content-root" class="space-y-8"></div>
+
+      <!-- Bottom Prev/Next Navigation -->
+      <div id="pager-bar" class="mt-12 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4"></div>
+    </main>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. THEME MANAGEMENT (Safe localStorage)
+    // =========================================================================
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('csl303_theme'); } catch (e) {}
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('csl303_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+    initTheme();
+    document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+    // Mobile Drawer
+    function openMobileMenu() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.remove('hidden');
+    }
+    function closeMobileMenu() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+    document.getElementById('mobile-menu-btn').addEventListener('click', openMobileMenu);
+
+    // =========================================================================
+    // 2. KATEX HELPER
+    // =========================================================================
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el || document.getElementById('content-root'), {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch (err) {
+          console.error('KaTeX render error:', err);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. UI COMPONENT HELPERS
+    // =========================================================================
+    const badge = (text, color = 'indigo') => {
+      const map = {
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+        amber: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+        rose: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+        zinc: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
+      };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium border ${map[color] || map.zinc}">${text}</span>`;
+    };
+
+    const callout = (title, body, type = 'info') => {
+      const styles = {
+        info: 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-900/60 text-indigo-950 dark:text-indigo-100',
+        warn: 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/60 text-amber-950 dark:text-amber-100',
+        tip: 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/60 text-emerald-950 dark:text-emerald-100',
+        danger: 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60 text-rose-950 dark:text-rose-100',
+      };
+      const icons = { info: '💡', warn: '⚠️', tip: '✅', danger: '🚨' };
+      return `
+        <div class="rounded-xl border p-4 ${styles[type] || styles.info}">
+          <div class="font-semibold text-sm flex items-center gap-2 mb-1.5"><span>${icons[type]}</span><span>${title}</span></div>
+          <div class="text-sm leading-relaxed opacity-95">${body}</div>
+        </div>
+      `;
+    };
+
+    const card = (title, content, subtitle = '') => `
+      <section class="rounded-2xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-lg font-bold tracking-tight">${title}</h3>
+          ${subtitle ? `<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">${subtitle}</p>` : ''}
+        </div>
+        <div class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3">${content}</div>
+      </section>
+    `;
+
+    const codeBlock = (code, lang = '') => `
+      <div class="rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-950 text-zinc-100">
+        ${lang ? `<div class="px-3.5 py-1.5 text-[11px] font-mono text-zinc-400 border-b border-zinc-800 bg-zinc-900/80">${lang}</div>` : ''}
+        <pre class="p-4 text-xs sm:text-[13px] font-mono overflow-x-auto leading-relaxed"><code>${code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+      </div>
+    `;
+
+    // =========================================================================
+    // 4. VIEW CONTENT DEFINITIONS (ALL 12 SECTIONS)
+    // =========================================================================
+    const VIEW_ORDER = [
+      'overview', 'l19', 'l20', 'l21', 'l22', 'l23', 'l24', 'l25', 'l26', 'labs', 'exam', 'formulas'
+    ];
+
+    const VIEW_LABELS = {
+      overview: 'Overview & Roadmap',
+      l19: 'L19: Storage Hierarchy',
+      l20: 'L20: Records & Slotted Pages',
+      l21: 'L21: File Org & Catalog',
+      l22: 'L22: Index Basics & B+trees',
+      l23: 'L23: B+tree Operations',
+      l24: 'L24: Hash & Index Selection',
+      l25: 'L25: The Buffer Pool',
+      l26: 'L26: Query Proc & Ext. Sort',
+      labs: 'Interactive Simulators',
+      exam: 'Written Exam Bank (16 Qs)',
+      formulas: 'Master Formula Sheet',
+    };
+
+    const VIEWS = {};
+
+    // -------------------------------------------------------------------------
+    // OVERVIEW & ROADMAP
+    // -------------------------------------------------------------------------
+    VIEWS.overview = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          ${badge('CSL303 / MAL505', 'indigo')}
+          ${badge('Module III: DBMS Internals', 'zinc')}
+          ${badge('Lectures 19–26', 'emerald')}
+        </div>
+        <h2 class="text-3xl font-extrabold tracking-tight">DBMS Internals Study &amp; Written Exam Portal</h2>
+        <p class="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base max-w-3xl">
+          Complete, structured notes covering every concept, binary layout, algorithm, complexity bound, and worked trace from Prof. Amit Kumar Dhar's Module III lectures at IIT Bhilai — paired with interactive simulators and 16 written end-sem exam questions with model solutions.
+        </p>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400">8</div>
+          <div class="text-xs text-zinc-500 mt-1">Lectures Covered (L19–L26)</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">3</div>
+          <div class="text-xs text-zinc-500 mt-1">Interactive Lab Simulators</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400">16</div>
+          <div class="text-xs text-zinc-500 mt-1">Written Exam Qs + Solutions</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div class="text-2xl font-extrabold font-mono text-rose-600 dark:text-rose-400">0</div>
+          <div class="text-xs text-zinc-500 mt-1">MCQs (100% Written Prep)</div>
+        </div>
+      </div>
+
+      <!-- DBMS Storage-to-Execution Stack Diagram -->
+      ${card('The Module III Storage-to-Execution Stack', `
+        <p>Every lecture and lab in Module III builds one layer of the relational DBMS architecture from physical hardware up to query execution:</p>
+        <div class="space-y-2 my-3 font-mono text-xs sm:text-sm">
+          <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><span class="font-bold text-indigo-700 dark:text-indigo-300">Layer 5: Query Execution Engine</span> — Volcano Iterator Model, External Merge Sort</div>
+            <span class="text-xs px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-indigo-200 dark:border-indigo-800">L26</span>
+          </div>
+          <div class="text-center text-zinc-400 text-xs">▼ pulls tuples via next()</div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><span class="font-bold text-emerald-700 dark:text-emerald-300">Layer 4: Access Methods &amp; Indexes</span> — B+trees, Static/Extendible/Linear Hashing, Index Selection</div>
+            <span class="text-xs px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-800">L22–L24 • Lab 8</span>
+          </div>
+          <div class="text-center text-zinc-400 text-xs">▼ requests page_id</div>
+          <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><span class="font-bold text-amber-700 dark:text-amber-300">Layer 3: Buffer Pool Manager</span> — RAM Frames, Page Table, Pin Counts, Dirty Bits, LRU/Clock</div>
+            <span class="text-xs px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-amber-200 dark:border-amber-800">L25 • Lab 9</span>
+          </div>
+          <div class="text-center text-zinc-400 text-xs">▼ reads/writes 4KB–16KB blocks</div>
+          <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><span class="font-bold text-sky-700 dark:text-sky-300">Layer 2: Files, Pages &amp; Catalog</span> — Heap/Sorted/Hashed Files, Slotted Pages, RIDs, System Catalog</div>
+            <span class="text-xs px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-sky-200 dark:border-sky-800">L20–L21 • Lab 7</span>
+          </div>
+          <div class="text-center text-zinc-400 text-xs">▼ seek(page_id * PAGE_SIZE) &amp; fsync()</div>
+          <div class="p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-300 dark:border-zinc-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><span class="font-bold">Layer 1: Storage Hardware</span> — Memory Hierarchy, HDD vs NVMe SSD, Sequential vs Random I/O</div>
+            <span class="text-xs px-2 py-0.5 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700">L19</span>
+          </div>
+        </div>
+      `)}
+
+      <!-- Lab Mapping -->
+      ${card('Module III Python Build Labs Mapping', `
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
+            <div class="font-mono text-xs text-sky-600 dark:text-sky-400 font-semibold">LAB 7 [BUILD]</div>
+            <div class="font-bold mt-1">Heap File &amp; Slotted Pages</div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Fixed 4096B pages, Little-Endian <code>struct("&lt;HH")</code>, slot directory, tombstones (<code>0xFFFF</code>), lazy compaction, single-file offset arithmetic.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
+            <div class="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-semibold">LAB 8 [BUILD]</div>
+            <div class="font-bold mt-1">In-Memory B+tree</div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"><code>search(k)</code>, <code>insert(k,v)</code> with copy-up leaf splits &amp; push-up internal splits, root growth, horizontal <code>range(lo,hi)</code> scan, 5 invariants.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
+            <div class="font-mono text-xs text-amber-600 dark:text-amber-400 font-semibold">LAB 9 [BUILD]</div>
+            <div class="font-bold mt-1">Buffer Pool Manager</div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">10 memory frames, <code>LRUReplacer</code>, <code>fetch_page</code>, <code>unpin_page</code>, <code>pin_count</code> protection, dirty page flushing to Lab 7 HeapFile.</p>
+          </div>
+        </div>
+      `)}
+
+      <!-- Quick Jump Grid -->
+      <div class="grid sm:grid-cols-2 gap-3">
+        <button onclick="navigate('exam')" class="p-5 rounded-2xl text-left border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 hover:border-indigo-400 transition group">
+          <div class="text-sm font-bold text-indigo-700 dark:text-indigo-300 flex items-center justify-between">
+            <span>📝 Jump to Written End-Sem Exam Bank</span>
+            <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">16 full written/numerical exam questions with step-by-step model solutions, traces, and mark breakdowns.</p>
+        </button>
+        <button onclick="navigate('labs')" class="p-5 rounded-2xl text-left border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30 hover:border-emerald-400 transition group">
+          <div class="text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+            <span>🧪 Open Interactive Simulators</span>
+            <span class="group-hover:translate-x-1 transition">→</span>
+          </div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">External Merge Sort Calculator, LRU/Clock Buffer Pool Tracer, and 4096B Slotted Page Compaction Sandbox.</p>
+        </button>
+      </div>
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 19: THE STORAGE HIERARCHY
+    // -------------------------------------------------------------------------
+    VIEWS.l19 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 19', 'indigo')} ${badge('Hardware & Disk I/O', 'zinc')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">The Storage Hierarchy</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Central Fact: A database is usually larger than RAM and must survive power loss (Durability in ACID). Every DBMS internal design exists to hide the massive latency gap between RAM and durable storage.</p>
+      </div>
+
+      ${card('The Memory Hierarchy & Volatile/Durable Boundary', `
+        <div class="space-y-1.5 max-w-2xl mx-auto my-2 font-mono text-xs">
+          <div class="mx-auto w-[48%] p-2 rounded-lg text-center bg-zinc-200 dark:bg-zinc-800 font-semibold">CPU Registers (&lt; 1 ns, Bytes)</div>
+          <div class="mx-auto w-[60%] p-2 rounded-lg text-center bg-zinc-200 dark:bg-zinc-800">L1 / L2 / L3 Cache (~1–20 ns, MBs)</div>
+          <div class="mx-auto w-[72%] p-2.5 rounded-lg text-center bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 font-semibold text-sky-900 dark:text-sky-200">Main Memory / RAM (~100 ns, GBs, Byte-Addressable)</div>
+          <div class="flex items-center gap-2 py-1 text-rose-600 dark:text-rose-400 font-bold text-[11px] justify-center">
+            <span class="h-px flex-1 border-t-2 border-dashed border-rose-500"></span>
+            <span>VOLATILE (Lost on Power Off) ↕ NON-VOLATILE / DURABLE</span>
+            <span class="h-px flex-1 border-t-2 border-dashed border-rose-500"></span>
+          </div>
+          <div class="mx-auto w-[82%] p-2.5 rounded-lg text-center bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900">NVMe SSD (~100 $\\mu\\text{s}$, TBs, 1–7 GB/s)</div>
+          <div class="mx-auto w-[91%] p-2.5 rounded-lg text-center bg-rose-100/80 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800">Hard Disk Drive / HDD (~10 ms, TBs, 100–200 MB/s seq)</div>
+          <div class="mx-auto w-full p-2 rounded-lg text-center bg-rose-200/70 dark:bg-rose-950/80 border border-rose-300 dark:border-rose-800">Tape / Cloud Object Storage (Seconds+, PBs)</div>
+        </div>
+
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-4">Storage Level</th>
+                <th class="py-2 pr-4">Real Latency</th>
+                <th class="py-2 pr-4">Human-Scaled ($\times 10^9$)</th>
+                <th class="py-2">Volatile?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-2 pr-4 font-medium">L1 Cache</td><td class="py-2 pr-4 font-mono">$1\\text{ ns}$</td><td class="py-2 pr-4">1 second</td><td class="py-2">Yes</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Main Memory (RAM)</td><td class="py-2 pr-4 font-mono">$100\\text{ ns}$</td><td class="py-2 pr-4">~2 minutes (tea break)</td><td class="py-2">Yes</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">NVMe SSD Read</td><td class="py-2 pr-4 font-mono">$100\\,\\mu\\text{s}$</td><td class="py-2 pr-4">~1 day ($10^3\\times$ slower than RAM)</td><td class="py-2">No (Durable)</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">HDD Random Seek</td><td class="py-2 pr-4 font-mono">$10\\text{ ms}$</td><td class="py-2 pr-4">~4 months ($10^5\\times$ slower than RAM)</td><td class="py-2">No (Durable)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `)}
+
+      ${card('HDD vs. SSD & Why the Page is the Atom of I/O', `
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
+            <div class="font-bold text-sm">Hard Disk Drive (HDD) Anatomy</div>
+            <p class="text-xs">Spinning magnetic platters (e.g., 7200 RPM) + moving actuator arm with R/W head. Random access cost =</p>
+            <ol class="list-decimal list-inside text-xs space-y-1">
+              <li><strong>Seek Time:</strong> Move arm to target track ($\\sim 3\\text{--}8\\text{ ms}$).</li>
+              <li><strong>Rotational Latency:</strong> Wait for sector under head ($\\sim 2\\text{--}4\\text{ ms}$).</li>
+              <li><strong>Transfer Time:</strong> Read sector bytes ($< 0.05\\text{ ms}$).</li>
+            </ol>
+            <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">Seek + Rotation is $>99.5\\%$ of total time! Fetching 8 KB costs practically the same as 10 bytes.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
+            <div class="font-bold text-sm">Solid State Drive (SSD) Reality</div>
+            <ul class="list-disc list-inside text-xs space-y-1">
+              <li>Zero moving parts $\\implies$ zero seek &amp; rotational delay ($\\sim 100\\,\\mu\\text{s}$).</li>
+              <li><strong>Still Block-Oriented:</strong> Reads/writes occur in <strong>pages</strong> (4–16 KB), never single bytes.</li>
+              <li><strong>Block Erasures:</strong> Flash erases only in whole <strong>blocks</strong> (128–512 pages) $\\implies$ requires wear-leveling and causes <em>write amplification</em>.</li>
+              <li>RAM is still $\\sim 1000\\times$ faster than NVMe SSDs, so the page-I/O model remains unchanged.</li>
+            </ul>
+          </div>
+        </div>
+        ${callout('Golden Rule: The Page is the Atom of Database I/O', `
+          Reading 1 byte costs the same physical I/O as reading a full block. Packing many records into a fixed-size <strong>Page</strong> amortizes fixed I/O overhead and aligns with OS/hardware blocks. Defaults: <strong>PostgreSQL = 8 KB</strong>, <strong>SQLite = 4 KB</strong>, <strong>MySQL InnoDB = 16 KB</strong>.
+        `, 'info')}
+      `)}
+
+      ${card('Sequential vs. Random I/O & Worked Cost Calculation', `
+        <p>Because disk I/O dwarfs CPU cycles, DBMS complexity is measured by <strong>counting page I/Os</strong> ($B(R)$ = number of pages in relation $R$).</p>
+        <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs sm:text-sm">
+          <div class="font-semibold">Back-of-Envelope Benchmark (Lecture 19 Slide 32):</div>
+          <p>Table: $1{,}000{,}000$ rows $\\times 200\\text{ B/row} = 200\\text{ MB}$. With $8\\text{ KB}$ pages: $\\approx 40\\text{ rows/page} \\implies 25{,}000\\text{ pages}$.</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Sequential Scan (HDD @ 150 MB/s):</strong> $\\frac{200\\text{ MB}}{150\\text{ MB/s}} \\approx \\mathbf{1.3\\text{ seconds}}$.</li>
+            <li><strong>Random Reads (HDD @ 10 ms/seek):</strong> $25{,}000 \\times 10\\text{ ms} = \\mathbf{250\\text{ seconds}}$ ($\\approx 200\\times$ slower!).</li>
+          </ul>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800"><strong>Temporal Locality:</strong> Recently accessed pages are likely to be accessed again $\\to$ keep in Buffer Pool.</div>
+          <div class="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800"><strong>Spatial Locality:</strong> Nearby tuples on disk are accessed soon $\\to$ fetching a full page brings neighbors along.</div>
+        </div>
+      `)}
+
+      ${card('DBMS vs. OS Page Cache / mmap & fsync Durability', `
+        <p>Why doesn't a production DBMS just use OS virtual memory / <code>mmap()</code>?</p>
+        <ol class="list-decimal list-inside space-y-1.5">
+          <li><strong>Custom Replacement Policy:</strong> OS uses general LRU, which suffers from <em>sequential scan pollution</em> (flushing hot index pages during a one-time scan).</li>
+          <li><strong>Strict Write Ordering (WAL):</strong> Crash recovery requires Write-Ahead Log records to hit disk <em>before</em> dirty data pages. The OS flushes dirty pages in arbitrary order, risking corruption.</li>
+          <li><strong>Asynchronous Prefetching:</strong> The DBMS knows query plans and can predict exact future pages.</li>
+          <li><strong>Explicit Durability (<code>fsync</code>):</strong> Standard <code>write()</code> only copies to OS kernel buffers (lost on power cut!). True durability requires <code>fsync(fd)</code> ($\\sim 1\\text{--}10\\text{ ms}$). DBMSs use <strong>Group Commit</strong> to batch multiple transactions into one <code>fsync</code>.</li>
+        </ol>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 20: RECORDS & SLOTTED PAGES
+    // -------------------------------------------------------------------------
+    VIEWS.l20 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 20', 'indigo')} ${badge('Lab 7 Foundation', 'emerald')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Records &amp; Slotted Pages</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">How tuples are serialized into bytes (fixed vs. variable length, NULL bitmaps) and packed inside a 4 KB / 8 KB page with stable external Record Identifiers (RIDs).</p>
+      </div>
+
+      ${card('Record Encoding: Fixed-Length vs. Variable-Length & NULLs', `
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Fixed-Length Records</div>
+            <p class="text-xs">Every field has a constant size (e.g., <code>INT</code> = 4B, <code>CHAR(20)</code> = 20B). Field access = <code>base + constant_offset</code> in $O(1)$. Downside: wastes space for short strings; cannot store true <code>VARCHAR</code>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Variable-Length Records &amp; NULL Bitmap</div>
+            <p class="text-xs">Stores a <strong>NULL Bitmap</strong> (1 bit/col: <code>1</code> = NULL $\\implies$ 0 bytes stored in data area; <code>0</code> = present; cleanly supports 3-valued SQL logic) and a <strong>Column Offset Array</strong> so the engine jumps directly to the $k$-th <code>VARCHAR</code> in $O(1)$ without scanning earlier strings.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-1 font-mono text-[11px] text-center my-2">
+          <div class="p-2.5 rounded-l-lg bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700"><div class="font-bold">Record Header</div><div class="text-[10px] opacity-75">#fields, flags</div></div>
+          <div class="p-2.5 bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800"><div class="font-bold">NULL Bitmap</div><div class="text-[10px] opacity-75">1 bit / col</div></div>
+          <div class="p-2.5 bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800"><div class="font-bold">Offset Array</div><div class="text-[10px] opacity-75">[Off1, Off2...]</div></div>
+          <div class="p-2.5 bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800"><div class="font-bold">Fixed Fields</div><div class="text-[10px] opacity-75">INT, FLOAT</div></div>
+          <div class="p-2.5 rounded-r-lg bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800"><div class="font-bold">Var Data Area</div><div class="text-[10px] opacity-75">"Alice", "CS"</div></div>
+        </div>
+      `)}
+
+      ${card('The Slotted-Page Structure & Stable RIDs', `
+        <p><strong>Why Naive Packing Fails:</strong> Packing records back-to-back leaves fragmented holes on delete. Shifting records left changes their byte offsets, immediately breaking every external index pointing to them!</p>
+        <p><strong>Slotted-Page Solution (Indirection):</strong></p>
+        <div class="rounded-xl border-2 border-zinc-300 dark:border-zinc-700 overflow-hidden font-mono text-xs my-2">
+          <div class="p-2.5 bg-zinc-200 dark:bg-zinc-800 font-bold text-center border-b border-zinc-300 dark:border-zinc-700">
+            Page Header (num_slots, free_space_ptr)
+          </div>
+          <div class="p-2.5 bg-sky-50 dark:bg-sky-950/40 text-center border-b border-dashed border-sky-300 dark:border-sky-800">
+            Slot Directory (grows DOWN ↓): Slot 0 (off, len) | Slot 1 (off, len) | Slot 2 (off, len) ...
+          </div>
+          <div class="p-6 bg-amber-50/70 dark:bg-amber-950/20 text-center text-amber-800 dark:text-amber-300 font-semibold">
+            CONTIGUOUS FREE SPACE GAP
+          </div>
+          <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-center border-t border-dashed border-emerald-300 dark:border-emerald-800">
+            Record 2 (grows UP ↑) | Record 1 | Record 0 (anchored at Page End)
+          </div>
+        </div>
+        <ul class="list-disc list-inside space-y-1">
+          <li><strong>Record Identifier (RID):</strong> Global address $\\text{RID} = (\\text{page\\_id},\\,\\text{slot\\_number})$ (called <code>ctid</code> in PostgreSQL).</li>
+          <li><strong>Compaction Safety:</strong> Sliding live records together only updates the <code>offset</code> field inside the slot entry — <strong>slot numbers never change</strong>, so external B+tree / Hash indexes never break!</li>
+        </ul>
+      `)}
+
+      ${card('Page Operations: Insert, Delete, Update & Lazy Compaction', `
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Insert ($O(1)$ amortized):</strong> Check if contiguous free space $\\ge \\text{record\\_len} + \\text{slot\\_size}$. If not, run <strong>lazy compaction</strong>. If still insufficient, allocate a new page. Write bytes below <code>free_space_ptr</code>, reuse a tombstone slot or append a new slot, return RID.</li>
+          <li><strong>Delete ($O(1)$):</strong> Mark slot entry as a <strong>Tombstone</strong> (e.g., <code>offset = 0xFFFF</code> or <code>-1</code>). <strong>CRITICAL RULE:</strong> Never renumber or shift slot entries (would corrupt all external RIDs!). Bytes become dead space until lazy compaction.</li>
+          <li><strong>Update (3 Cases):</strong>
+            <ol class="list-decimal list-inside ml-5 mt-1 space-y-1 text-xs sm:text-sm">
+              <li><em>Same or smaller size:</em> Overwrite in place; update slot length.</li>
+              <li><em>Larger, fits on page (possibly after compaction):</em> Move record within page; update slot offset. RID unchanged.</li>
+              <li><em>Doesn't fit on page:</em> Move tuple to another page and leave a <strong>Forwarding Pointer (Tombstone RID)</strong> at the original slot pointing to <code>(new_page, new_slot)</code>. Avoids updating 5–10 secondary indexes at the cost of 1 extra I/O hop.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-xs font-mono space-y-1">
+          <div class="font-sans font-bold text-sm mb-1">Worked Trace (4096B Page):</div>
+          <div>Initial: free_end = 4096, num_slots = 0</div>
+          <div>1. Insert A (3B) $\\to$ slot[0] = (4093, 3), free_end = 4093</div>
+          <div>2. Insert B (5B) $\\to$ slot[1] = (4088, 5), free_end = 4088</div>
+          <div>3. Insert C (2B) $\\to$ slot[2] = (4086, 2), free_end = 4086</div>
+          <div>4. Delete B (slot 1) $\\to$ slot[1] = (0xFFFF, 0) [5B dead space at 4088..4092]</div>
+          <div>5. Compact() $\\to$ C slides 4086 $\\to$ 4091! slot[0]=(4093,3), slot[2]=(4091,2), free_end=4091. RIDs unchanged!</div>
+        </div>
+      `)}
+
+      ${card('Free Space Across Pages, TOAST, Alignment & Endianness', `
+        <ul class="list-disc list-inside space-y-1.5">
+          <li><strong>Free-Space Across Pages:</strong> (1) <strong>Free Space Map (FSM)</strong> — separate tree/array tracking free bytes per page ($O(1)$/$O(\\log N)$); (2) Linked list of full/available pages; (3) Simple append-only.</li>
+          <li><strong>Large Values (Overflow / TOAST):</strong> Attributes exceeding page size (e.g., 100 KB TEXT/PDF) are moved to dedicated overflow pages with a small inline pointer in the main record. PostgreSQL calls this <strong>TOAST</strong> (The Oversized-Attribute Storage Technique), keeping main pages dense for high cache hit ratios.</li>
+          <li><strong>Field Alignment &amp; Padding:</strong> CPUs read aligned fields fastest. Optimize schema column order from <strong>largest alignment to smallest</strong> ($\\text{INT8} \\to \\text{INT4} \\to \\text{INT2} \\to \\text{VARCHAR}$) to minimize wasted padding bytes.</li>
+          <li><strong>Endianness:</strong> Little-Endian (<code>&lt;</code>, LSB first: x86/ARM64, <strong>Lab 7 standard: <code>"&lt;HH"</code></strong>) vs. Big-Endian (<code>&gt;</code>, MSB first, network order). Mixing them yields garbage!</li>
+        </ul>
+        ${codeBlock(`import struct
+PAGE_SIZE = 4096
+HEADER = struct.Struct("<HH")  # num_slots, free_ptr (Little-Endian)
+SLOT   = struct.Struct("<HH")  # offset, length
+
+def read_record(page: bytes, slot_no: int) -> bytes | None:
+    num_slots, _ = HEADER.unpack_from(page, 0)
+    if slot_no >= num_slots:
+        return None
+    slot_offset = HEADER.size + slot_no * SLOT.size
+    off, ln = SLOT.unpack_from(page, slot_offset)
+    if off == 0xFFFF:
+        return None  # Tombstone (deleted slot)
+    return page[off : off + ln]`, 'Python — Lab 7 Slotted Page Reader')}
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 21: FILE ORGANIZATION & THE CATALOG
+    // -------------------------------------------------------------------------
+    VIEWS.l21 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 21', 'indigo')} ${badge('Files & Metadata', 'zinc')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">File Organization &amp; the System Catalog</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">How multiple pages form a table file (Heap, Sorted, Hashed), how pages are linked, and how the DBMS describes itself through the System Catalog.</p>
+      </div>
+
+      ${card('Three File Organizations & Cost Comparison', `
+        <p>Concrete cost comparison for $N = 10^6$ rows stored across $B = 25{,}000$ pages:</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-3">Operation</th>
+                <th class="py-2 pr-3">Heap File (Unordered)</th>
+                <th class="py-2 pr-3">Sequential / Sorted File</th>
+                <th class="py-2">Hashed File</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-2 pr-3 font-medium">Point Lookup (<code>id = ?</code>)</td><td class="py-2 pr-3 font-mono">$\\sim B/2 = 12{,}500$ ($O(N)$)</td><td class="py-2 pr-3 font-mono">$\\log_2 B \\approx 15$ ($O(\\log N)$)</td><td class="py-2 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$\\sim 1$ ($O(1)$)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Range Scan (<code>BETWEEN</code>)</td><td class="py-2 pr-3 font-mono">$B$ (full scan)</td><td class="py-2 pr-3 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Descend + sequential walk</td><td class="py-2 text-rose-600 dark:text-rose-400">Terrible (scattered)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Insert</td><td class="py-2 pr-3 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$1$ (append / FSM)</td><td class="py-2 pr-3 text-rose-600 dark:text-rose-400">Painful (shift / overflow)</td><td class="py-2 font-mono">$1$ (+ overflow chain)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Ordered Output</td><td class="py-2 pr-3">No</td><td class="py-2 pr-3">Yes (free)</td><td class="py-2">No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-zinc-500"><strong>Real-world design:</strong> Heap table + separate index files (B+trees / Hash) providing fast access paths on top.</p>
+      `)}
+
+      ${card('Clustering, Page Linking & Disk Offset Arithmetic', `
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Clustering:</strong> Physically storing related records near each other in key order so range queries use sequential I/O. A table can be clustered on <strong>at most ONE key</strong> because a file has only one physical sort order. (SQLite <code>rowid</code> tables are clustered; PostgreSQL <code>CLUSTER</code> is a one-time reorg).</li>
+          <li><strong>Linking Pages — Page Directory vs. Linked List:</strong>
+            <ul class="list-disc list-inside ml-5 mt-1 text-xs sm:text-sm space-y-1">
+              <li><em>Linked List:</em> Header page points to Free List and Full List. Simple, but finding page $k$ or free space requires sequential traversal.</li>
+              <li><em>Page Directory (Preferred):</em> Special directory page stores <code>(page_id, free_bytes)</code>. Enables <strong>$O(1)$ random page access</strong> and compact free-space lookup without reading data pages from disk!</li>
+            </ul>
+          </li>
+          <li><strong>Single-File Offset Mapping:</strong> $\\text{byte\\_offset} = \\text{page\\_id} \\times \\text{PAGE\\_SIZE}$ (pure arithmetic; e.g., Page 37 with 8 KB pages is at $37 \\times 8192 = 303{,}104$ bytes).</li>
+          <li><strong>Segments &amp; Extents:</strong> Files grow in <em>extents</em> (contiguous batches of pages) grouped into <em>segments</em> to avoid excessive syscalls and preserve sequential layout.</li>
+          <li><strong>One File vs. Many Files:</strong> SQLite stores the entire DB in one file (magic header <code>"SQLite format 3\\0"</code>); PostgreSQL uses separate files per table/index.</li>
+          <li><strong>Row vs. Column Storage:</strong> Row stores keep all fields of a tuple together (ideal for OLTP); Column stores keep each column contiguous (ideal for OLAP analytics like <code>AVG(salary)</code> over $10^7$ rows).</li>
+        </ul>
+      `)}
+
+      ${card('The System Catalog (Data Dictionary) & Bootstrapping', `
+        <p>Stores metadata about relations, attributes, indexes, constraints (PK/FK/CHECK/UNIQUE), privileges, and <strong>statistics</strong> (row counts, distinct values, histograms updated via <code>ANALYZE</code> for cost-based query optimization).</p>
+        <div class="grid sm:grid-cols-2 gap-3 my-2">
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-1">
+            <div class="font-bold text-sm">SQLite Catalog</div>
+            <p>Single table: <code>sqlite_master</code> (<code>sqlite_schema</code>)</p>
+            <p class="font-mono text-[11px] text-zinc-500">cols: type, name, tbl_name, rootpage, sql</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-1">
+            <div class="font-bold text-sm">PostgreSQL Catalog</div>
+            <p><code>pg_catalog</code>: <code>pg_class</code>, <code>pg_attribute</code>, <code>pg_index</code>, <code>pg_constraint</code>, <code>pg_statistic</code></p>
+            <p class="text-zinc-500">Wrapped by SQL-standard <code>information_schema</code> &amp; <code>\\d table</code>.</p>
+          </div>
+        </div>
+        ${callout('Self-Description & Bootstrapping (Chicken-and-Egg Solved)', `
+          The catalog is stored as regular database tables! To avoid an infinite loop when opening a database, the root catalog table (e.g., <code>sqlite_master</code>) lives at a <strong>fixed, hardcoded well-known location (Page 1)</strong>. The engine reads Page 1 directly without prior metadata.
+        `, 'tip')}
+      `)}
+
+      ${card('End-to-End 6-Layer Query Execution Path', `
+        <p class="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 p-2.5 rounded-lg">SELECT name FROM student WHERE id = '22001';</p>
+        <ol class="list-decimal list-inside space-y-1.5 text-sm">
+          <li><strong>Parser:</strong> Recognizes table <code>student</code>, columns <code>id</code>, <code>name</code>.</li>
+          <li><strong>Catalog:</strong> Looks up <code>student</code> $\\to$ root page, column types, existing indexes.</li>
+          <li><strong>Planner:</strong> Decides between Heap Scan vs. Index Lookup.</li>
+          <li><strong>Access Method:</strong> Executes scan or index seek $\\to$ computes RID(s) &amp; $\\text{offset} = k \\times \\text{PAGE\\_SIZE}$.</li>
+          <li><strong>Buffer Pool:</strong> Fetches required page(s) from disk into RAM frames.</li>
+          <li><strong>Slotted Page:</strong> Looks up slot entry, slices record bytes, projects <code>name</code>.</li>
+        </ol>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 22: INDEX BASICS & B+TREES
+    // -------------------------------------------------------------------------
+    VIEWS.l22 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 22', 'indigo')} ${badge('B+tree Architecture', 'emerald')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Index Basics &amp; B+trees</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">An index is an auxiliary data structure mapping <code>Search-Key Value → RID</code> to avoid $O(N)$ full heap scans, at the cost of extra disk space and write maintenance overhead.</p>
+      </div>
+
+      ${card('Index Classifications: Dense vs. Sparse & Clustered vs. Secondary', `
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Dense vs. Sparse Index</div>
+            <ul class="list-disc list-inside text-xs space-y-1">
+              <li><strong>Dense:</strong> One index entry for <em>every</em> record. Works on both sorted and unordered heap files.</li>
+              <li><strong>Sparse:</strong> One entry per page (anchor key). Much smaller, but <strong>strictly requires the data file to be physically sorted</strong> on the search key (cannot be built on an unordered heap!).</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Clustered vs. Secondary Index</div>
+            <ul class="list-disc list-inside text-xs space-y-1">
+              <li><strong>Clustered (Primary):</strong> Table file is physically sorted by index key. At most <strong>ONE per table</strong>. Range scans use fast sequential I/O.</li>
+              <li><strong>Secondary (Non-Clustered):</strong> Leaf entries store heap RIDs. Many allowed per table. Range scans risk scattered random page reads.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="text-xs"><strong>Search Key vs. Primary Key:</strong> A search key does <em>not</em> have to be unique or the primary key. Declaring <code>PRIMARY KEY</code> or <code>UNIQUE</code> automatically builds an index.</p>
+      `)}
+
+      ${card('Why Not Sorted Files or Binary Search Trees (BSTs)?', `
+        <ul class="list-disc list-inside space-y-1.5">
+          <li><strong>Plain Sorted File:</strong> $O(\\log_2 N)$ search, but inserting requires sliding records across pages ($O(N)$ writes) or fragmented overflow buckets.</li>
+          <li><strong>Balanced BST (AVL / Red-Black):</strong> Fanout $= 2$. For $N = 10^7$ rows, height $\\approx \\log_2(10^7) \\approx 24$ levels $\\implies 24$ random disk seeks ($24 \\times 10\\text{ ms} = 240\\text{ ms}$ per lookup!).</li>
+          <li><strong>B+tree Insight:</strong> Size each node to fit an entire disk page (4–8 KB), achieving <strong>high fanout ($n \\approx 200\\text{--}500$)</strong> so height stays $\\le 3\\text{--}4$ levels for billions of rows!</li>
+        </ul>
+      `)}
+
+      ${card('B+tree Anatomy, Occupancy Invariants & Capacity Math', `
+        <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800">
+            <div class="font-bold mb-1">Internal (Router) Nodes</div>
+            <p>Hold only guidepost keys and child page pointers: $(P_0, K_1, P_1, \\dots, K_{m-1}, P_{m-1})$. Subtree $P_0 < K_1$; $P_i \\in [K_i, K_{i+1})$. <strong>No user data or RIDs!</strong></p>
+          </div>
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800">
+            <div class="font-bold mb-1">Leaf (Data) Nodes</div>
+            <p>Hold sorted <code>(Key, RID)</code> pairs (or full tuples in Index-Organized Tables like SQLite rowid / MySQL InnoDB). Linked horizontally via <code>next</code>/<code>prev</code> pointers for fast sequential range scans.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-2 text-xs sm:text-sm">
+          <div class="font-bold">Order $n$ Occupancy Invariants (Half-Full Rule):</div>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Max per node:</strong> $n$ child pointers, $n - 1$ keys.</li>
+            <li><strong>Non-root internal min:</strong> $\\lceil n/2 \\rceil$ child pointers, $\\lceil n/2 \\rceil - 1$ keys.</li>
+            <li><strong>Non-root leaf min:</strong> $\\lceil (n-1)/2 \\rceil$ key-value entries.</li>
+            <li><strong>Root (if non-empty):</strong> $\\ge 1$ key and $\\ge 2$ children (unless root is itself a leaf).</li>
+            <li><strong>Height Bound:</strong> $h \\le \\lceil \\log_{\\lceil n/2 \\rceil}(N) \\rceil$.</li>
+          </ul>
+          <div class="pt-1 border-t border-indigo-200 dark:border-indigo-800">
+            <strong>8 KB Page Fanout Math:</strong> 8B key + 8B ptr = 16B/entry $\\implies F \\approx 8192 / 16 \\approx 500$.<br/>
+            Level 2: $500^2 = 250{,}000$ • Level 3: $500^3 = 125{,}000{,}000$ (125M) • Level 4: $500^4 = 62.5\\text{B}$ rows!<br/>
+            Because root + Level 1 fit in $&lt;1\\text{ MB}$ RAM (pinned in Buffer Pool), a 3-level lookup often takes <strong>only 1 physical disk I/O</strong>!
+          </div>
+        </div>
+      `)}
+
+      ${card('B+tree vs. Classical B-tree, Write Tax & Special Indexes', `
+        <ul class="list-disc list-inside space-y-1.5">
+          <li><strong>Why B+tree beats Classical B-tree:</strong> Classical B-trees store RIDs/data in internal nodes, wasting space $\\implies$ lower fanout $\\implies$ deeper tree, and range scans require complex in-order tree traversals. B+trees keep internal nodes pure routers $\\implies$ higher fanout, shallower tree, and $O(1)$ horizontal leaf walks.</li>
+          <li><strong>The Write Tax:</strong> Indexes consume 20–80% extra disk space and every <code>INSERT</code>/<code>DELETE</code>/indexed <code>UPDATE</code> must modify every index on the table.</li>
+          <li><strong>Secondary Index Random I/O Trap:</strong> For low-selectivity queries (e.g., <code>WHERE is_graduated = TRUE</code> matching 500,000 rows), dereferencing 500,000 scattered RIDs causes 500,000 random disk seeks. The optimizer rejects the index and runs a full <code>Seq Scan</code>.</li>
+          <li><strong>Expression &amp; Partial Indexes:</strong>
+            <code>CREATE INDEX idx_lower_email ON student(lower(email));</code> (function-based) and
+            <code>CREATE INDEX idx_active ON orders(order_date) WHERE status = 'PROCESSING';</code> (partial — tiny index!).
+          </li>
+        </ul>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 23: B+TREE OPERATIONS
+    // -------------------------------------------------------------------------
+    VIEWS.l23 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 23', 'indigo')} ${badge('Lab 8 Algorithms', 'emerald')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">B+tree Operations</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Dynamic algorithms that keep a B+tree perfectly balanced under continuous insertions and deletions without rotations, plus Bulk Loading and Concurrency.</p>
+      </div>
+
+      ${card('Insert: Copy-Up (Leaf Split) vs. Push-Up (Internal Split)', `
+        <p>Using Lab 8 order $n=4$ (max $n-1=3$ keys; 4 keys triggers overflow):</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-1.5">
+            <div class="font-bold text-emerald-800 dark:text-emerald-300">Leaf Split $\\implies$ COPY UP</div>
+            <p class="text-xs">Overflow <code>[10 | 15 | 20 | 25]</code> splits into Left <code>[10 | 15]</code> and Right <code>[20 | 25]</code> (linked). The smallest key of the right leaf (<code>20</code>) is <strong>copied up</strong> into the parent.</p>
+            <p class="text-xs font-medium">Why? Leaves hold actual data/RIDs — removing 20 would lose that record!</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-1.5">
+            <div class="font-bold text-indigo-800 dark:text-indigo-300">Internal Split $\\implies$ PUSH UP (Move)</div>
+            <p class="text-xs">Overflow <code>[20 | 30 | 40 | 60]</code> (5 ptrs) splits into Left <code>[20 | 30]</code> (3 ptrs) and Right <code>[60]</code> (2 ptrs). Middle key (<code>40</code>) is <strong>pushed up (removed)</strong> to the parent.</p>
+            <p class="text-xs font-medium">Why? Internal nodes only route; retaining 40 wastes space and creates redundant routing.</p>
+          </div>
+        </div>
+        ${callout('Root Growth Invariant', `
+          B+trees grow <strong>upward at the root</strong>, never at the leaves! When the root splits, a brand-new 1-key root is created above it, pushing all existing leaves down by exactly 1 level simultaneously $\\implies$ perfect balance guaranteed.
+        `, 'info')}
+      `)}
+
+      ${card('Delete: Redistribution (Borrow) vs. Merging & Root Shrinking', `
+        <p>After removing $(K, V)$ from a leaf, if occupancy drops below minimum ($< \\lceil (n-1)/2 \\rceil$ for leaf, $< \\lceil n/2 \\rceil - 1$ for internal):</p>
+        <ol class="list-decimal list-inside space-y-2">
+          <li><strong>Case A — Redistribution (Borrow from Sibling) [PREFERRED]:</strong> If an immediate sibling has $> \\text{min}$ keys, borrow one key and update the parent separator. <em>Preferred because it is strictly local, never deletes a page, and never cascades upward!</em></li>
+          <li><strong>Case B — Merge with Sibling:</strong> If siblings are at minimum occupancy, merge the two nodes, relink leaf <code>next</code> pointers, and delete the separator key from the parent. (Warning: may cause parent underflow and cascade upward!).</li>
+          <li><strong>Root Shrinking:</strong> If merges propagate to the root leaving it with 0 keys (1 sole child), discard the root and promote the sole child as the new root (height decreases by 1). The tree "breathes" at the root!</li>
+        </ol>
+      `)}
+
+      ${card('Bulk Loading, Fill Factor & Sequential Insert Pathology', `
+        <ul class="list-disc list-inside space-y-1.5">
+          <li><strong>Sequential Insert Pathology:</strong> Inserting $1, 2, \\dots, 10^6$ one-by-one always targets the rightmost leaf. When it splits, the left half is permanently sealed and never receives another key $\\implies$ every leaf sits at <strong>$\\approx 50\\%$ occupancy</strong>, wasting half the disk space!</li>
+          <li><strong>Bulk Loading (<code>CREATE INDEX</code> / <code>REINDEX</code>):</strong> (1) External merge sort all records by key ($O(N \\log N)$); (2) Fill leaf pages sequentially left-to-right up to a target <strong>Fill Factor</strong>; (3) Copy up separators to build internal levels bottom-up.</li>
+          <li><strong>Fill Factor Trade-off:</strong> <strong>100%</strong> = minimal space, but the very first insert triggers an immediate split. <strong>70–80%</strong> (PostgreSQL default: <strong>90%</strong>) leaves headroom for future inserts without splits.</li>
+        </ul>
+      `)}
+
+      ${card('Concurrency, Duplicate Keys, Complexity & 5 Lab 8 Invariants', `
+        <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="space-y-2">
+            <div><strong>Latch Crabbing (Concurrency):</strong> Acquire latch on parent $\\to$ acquire latch on child $\\to$ if child is <em>safe</em> (won't split on insert / won't underflow on delete), release parent latch immediately! Prevents root bottlenecks.</div>
+            <div><strong>Duplicate Keys:</strong> (1) Overflow RID lists <code>(K, [RID1, RID2...])</code>, or (2) <strong>Composite Key Uniquification</strong> <code>(SearchKey, RID)</code> (PostgreSQL &amp; SQLite standard).</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800">
+            <div class="font-bold mb-1">5 Lab 8 B+tree Invariants</div>
+            <ol class="list-decimal list-inside text-xs space-y-1">
+              <li><strong>Balanced Depth:</strong> All leaves at identical depth.</li>
+              <li><strong>Occupancy:</strong> $\\lceil n/2\\rceil - 1 \\le \\text{keys} \\le n - 1$ (non-root).</li>
+              <li><strong>Key Ordering:</strong> Strictly sorted within nodes; $P_i \\in [K_i, K_{i+1})$.</li>
+              <li><strong>Leaf Chaining:</strong> Linked list traverses all entries globally sorted.</li>
+              <li><strong>Pointer Consistency:</strong> Internal node with $k$ keys has $k+1$ children.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-3">Event</th><th class="py-2">Required Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-1.5 pr-3 font-mono">Leaf overflows ($\\ge n$ entries)</td><td class="py-1.5">Split in half; <strong>copy up</strong> lowest key of right leaf</td></tr>
+              <tr><td class="py-1.5 pr-3 font-mono">Internal overflows ($\\ge n$ keys)</td><td class="py-1.5">Split in half; <strong>push up (move)</strong> middle key</td></tr>
+              <tr><td class="py-1.5 pr-3 font-mono">Root overflows</td><td class="py-1.5">Split root; create new 1-key root (height $+1$)</td></tr>
+              <tr><td class="py-1.5 pr-3 font-mono">Leaf/Internal underflows</td><td class="py-1.5">Borrow/rotate from sibling if spare; else merge &amp; drop parent separator</td></tr>
+              <tr><td class="py-1.5 pr-3 font-mono">Root has 0 keys (1 child)</td><td class="py-1.5">Delete root; sole child becomes new root (height $-1$)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 24: HASH INDEXES & INDEX SELECTION
+    // -------------------------------------------------------------------------
+    VIEWS.l24 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 24', 'indigo')} ${badge('Hashing & Query Tuning', 'amber')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Hash Indexes &amp; Index Selection</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Disk-based hashing (Static, Extendible, Linear), why B+trees win in practice, composite/covering indexes, selectivity, and the engineering workflow for choosing indexes.</p>
+      </div>
+
+      ${card('Disk Hashing: Static vs. Extendible vs. Linear', `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800">
+            <div class="font-bold">1. Static Hashing</div>
+            <p class="text-xs mt-1">Fixed array of $B$ bucket pages; $h: \\text{Key} \\to \\{0, \\dots, B-1\\}$. Theoretical $O(1)$ I/O lookup. Collisions ($h(K_1) = h(K_2)$) fill buckets and spawn <strong>Overflow Page Chains</strong>, degrading lookups to $O(\\text{chain length})$. Too small $B$ $\\implies$ long chains; too large $B$ $\\implies$ wasted disk space. Full rehash ($2B$) locks DB for hours.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900">
+            <div class="font-bold text-indigo-800 dark:text-indigo-300">2. Extendible Hashing (Dynamic with Directory)</div>
+            <p class="text-xs mt-1">Uses a Directory of $2^d$ pointers (<strong>Global Depth $d$</strong>; first $d$ bits of $h(K)$ index directory). Each bucket stores its own <strong>Local Depth $p \\le d$</strong> (keys share first $p$ bits).</p>
+            <ul class="list-disc list-inside text-xs mt-1.5 space-y-1">
+              <li><strong>Case 1 ($p < d$):</strong> Allocate 1 new bucket, set $p \\leftarrow p+1$ for both, redistribute keys on $(p+1)$-th bit, update directory pointers. <strong>Directory does NOT double!</strong></li>
+              <li><strong>Case 2 ($p = d$):</strong> Double directory ($d \\leftarrow d+1$, slots duplicate $x \\to x0, x1$), then split bucket as in Case 1.</li>
+              <li><strong>Key Win:</strong> Only the single overflowing bucket is reorganized; all others stay untouched!</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800">
+            <div class="font-bold">3. Linear Hashing (Dynamic, No Directory)</div>
+            <p class="text-xs mt-1">Grows 1 bucket at a time in round-robin order using a <strong>Split Pointer ($S$)</strong> and two hash functions: $h_i(K) = K \\bmod (2^i N)$ and $h_{i+1}(K) = K \\bmod (2^{i+1} N)$. When an overflow occurs anywhere, bucket $S$ is split (even if $S$ didn't overflow!). Pros: no directory overhead. Cons: temporary short overflow chains until $S$ catches up.</p>
+          </div>
+        </div>
+      `)}
+
+      ${card('Hash Index vs. B+tree Showdown', `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-3">Query Pattern</th><th class="py-2 pr-3">Hash Index</th><th class="py-2">B+tree Index</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-2 pr-3 font-medium">Equality (<code>WHERE id = 42</code>)</td><td class="py-2 pr-3 text-emerald-600 dark:text-emerald-400 font-semibold">Superior: 1 I/O</td><td class="py-2">Good: 2–3 I/Os (1 if cached)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Range (<code>BETWEEN 20 AND 30</code>)</td><td class="py-2 pr-3 text-rose-600 dark:text-rose-400">Useless (Full scan)</td><td class="py-2 text-emerald-600 dark:text-emerald-400 font-semibold">Superior (Linked leaves)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Ordering (<code>ORDER BY salary</code>)</td><td class="py-2 pr-3 text-rose-600 dark:text-rose-400">Useless (Full sort)</td><td class="py-2 text-emerald-600 dark:text-emerald-400 font-semibold">Free (Pre-sorted leaves)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Prefix (<code>LIKE 'Sm%'</code>)</td><td class="py-2 pr-3 text-rose-600 dark:text-rose-400">Useless</td><td class="py-2 text-emerald-600 dark:text-emerald-400 font-semibold">Supported (Range descent)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Extremum (<code>MIN</code> / <code>MAX</code>)</td><td class="py-2 pr-3 text-rose-600 dark:text-rose-400">Full scan</td><td class="py-2 text-emerald-600 dark:text-emerald-400 font-semibold">1 I/O (Leftmost / Rightmost)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `)}
+
+      ${card('Composite Indexes (Leftmost Prefix) & Covering Indexes', `
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Leftmost Prefix Rule:</strong> A composite index on <code>(A, B, C)</code> is sorted lexicographically. It accelerates <code>WHERE A=5</code>, <code>WHERE A=5 AND B=10</code>, <code>WHERE A=5 AND B=10 AND C=20</code>, and <code>WHERE A=5 AND B&gt;10</code>. It <strong>CANNOT</strong> be used efficiently for <code>WHERE B=10</code> or <code>WHERE B=10 AND C=20</code> (missing <code>A</code>!).</li>
+          <li><strong>Column Ordering Rule of Thumb:</strong> Place <strong>equality (<code>=</code>) columns first</strong>, followed by <strong>range (<code>&gt;, &lt;, BETWEEN</code>) or sort (<code>ORDER BY</code>) columns last</strong>!</li>
+          <li><strong>Covering Index &amp; Index-Only Scan:</strong> An index containing <em>every</em> column referenced by the query (<code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>). The DBMS reads all attributes directly from B+tree leaf pages sequentially and <strong>never touches the heap file</strong> (zero random heap I/Os!).</li>
+        </ul>
+        <div class="p-3.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-xs space-y-1">
+          <div class="font-bold">Worked Case Study:</div>
+          <div class="font-mono">SELECT grade FROM takes WHERE ID = ? AND semester = ? ORDER BY year;</div>
+          <div>1. Equality cols: <code>(ID, semester)</code> $\\to$ 2. Sort col: <code>(ID, semester, year)</code> $\\to$ 3. Covering projection: <code>(ID, semester, year, grade)</code>.</div>
+          <div class="font-semibold text-emerald-700 dark:text-emerald-300">Outcome: Index-Only Scan — zero heap dereferences and zero runtime sorting!</div>
+        </div>
+      `)}
+
+      ${card('Selectivity, EXPLAIN ANALYZE, Over-Indexing & Specialized Indexes', `
+        <p>$$\\text{Selectivity} = \\frac{\\text{Number of matching rows}}{\\text{Total rows in table } N}$$</p>
+        <p class="text-xs"><strong>High Selectivity ($\\le 1\\%$):</strong> Matches few rows $\\implies$ great for secondary index. <strong>Low Selectivity ($30\\%\\text{--}50\\%$):</strong> Avalanche of random heap I/Os $\\implies$ optimizer picks <code>Seq Scan</code>.</p>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-xs my-2">
+          <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">DO Index</div>
+            <ul class="list-disc list-inside space-y-0.5">
+              <li>Primary Keys &amp; Unique constraints</li>
+              <li>Foreign Keys (joins &amp; avoids parent delete locks)</li>
+              <li>High-selectivity <code>WHERE</code> predicates ($&lt;5\\%$)</li>
+              <li>Frequent <code>ORDER BY</code> / <code>GROUP BY</code> columns</li>
+              <li>Covering hot read endpoints</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900">
+            <div class="font-bold text-rose-700 dark:text-rose-300 mb-1">DO NOT Index</div>
+            <ul class="list-disc list-inside space-y-0.5">
+              <li>Small tables ($&lt;1000$ rows — seq scan is instant)</li>
+              <li>Low-selectivity flags (booleans, 2–3 statuses)</li>
+              <li>Write-heavy / append-only logging tables</li>
+              <li>Redundant prefixes (<code>(A)</code> if <code>(A,B)</code> exists)</li>
+              <li>Unused indexes (<code>pg_stat_user_indexes.idx_scan = 0</code>)</li>
+            </ul>
+          </div>
+        </div>
+
+        <ul class="list-disc list-inside text-xs sm:text-sm space-y-1">
+          <li><strong>3 Costs of Over-Indexing:</strong> (1) Write degradation (8 indexes = 8 B+tree updates/insert), (2) Buffer pool pollution, (3) Query optimizer slowdown.</li>
+          <li><strong><code>EXPLAIN ANALYZE</code> Nodes:</strong> <code>Seq Scan</code>, <code>Index Scan</code>, <code>Index Only Scan</code>, and <code>Bitmap Index Scan</code> (collects RIDs into memory bitmap, sorts by page ID, fetches heap pages sequentially!).</li>
+          <li><strong>Specialized Indexes:</strong> <strong>Bitmap</strong> (OLAP low-cardinality, SIMD bitwise AND/OR), <strong>GIN</strong> (Generalized Inverted Index: full-text, arrays, JSONB), <strong>GiST</strong> (Generalized Search Tree: geospatial/PostGIS R-trees).</li>
+          <li><strong>Bulk CSV Hygiene:</strong> Drop secondary indexes before bulk load, import at raw sequential speed, then rebuild with <code>CREATE INDEX</code> (up to 10× faster).</li>
+        </ul>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 25: THE BUFFER POOL
+    // -------------------------------------------------------------------------
+    VIEWS.l25 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 25', 'indigo')} ${badge('Lab 9 Foundation', 'emerald')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">The Buffer Pool</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Managing an array of $B$ volatile RAM frames over $N$ persistent disk pages ($N \\gg B$) to maximize cache hits while preserving concurrency and crash-recovery guarantees.</p>
+      </div>
+
+      ${card('Architecture: Frames vs. Pages & Page Table vs. Page Directory', `
+        <div class="grid sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Hotel Analogy: Frame vs. Page</div>
+            <p><strong>Frame:</strong> A volatile 4096B slot in RAM (<code>frame_id</code> $0\\dots B-1$) — the hotel room.<br/>
+            <strong>Page:</strong> A persistent 4096B block on disk (<code>page_id</code>) — the guest checking in and out.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1.5">
+            <div class="font-bold">Page Table vs. Page Directory</div>
+            <p><strong>Page Table (RAM):</strong> Volatile hash map <code>page_id → frame_id</code>.<br/>
+            <strong>Page Directory (Disk):</strong> Durable structure mapping <code>page_id → file block offset</code> + free space.</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs sm:text-sm space-y-1">
+          <div class="font-bold">Frame Metadata &amp; Pin Count Safety:</div>
+          <p>Every frame tracks <code>(page_id, pin_count, is_dirty)</code>.</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><code>pin_count &gt; 0</code>: Active threads are reading/writing this page. <strong>CANNOT BE EVICTED!</strong> Evicting a pinned frame overwrites memory under active queries $\\implies$ data corruption / segfault.</li>
+            <li><strong>Pin Leak Warning:</strong> Forgetting to call <code>unpin_page()</code> freezes the buffer pool once all frames stay pinned!</li>
+            <li><code>is_dirty == True</code>: Modified in RAM; must be flushed to disk before the frame is reused.</li>
+          </ul>
+        </div>
+      `)}
+
+      ${card('fetch_page() & Core Operations', `
+        <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm">
+          <li>Lookup <code>page_id</code> in <code>page_table</code>.</li>
+          <li><strong>Cache Hit:</strong> Increment <code>pin_count</code> and return <code>frame_id</code>.</li>
+          <li><strong>Cache Miss:</strong>
+            <ol class="list-disc list-inside ml-5 mt-1 space-y-0.5">
+              <li>Pick an unpinned victim frame (<code>pin_count == 0</code>) via replacer. (If none exist, abort/wait).</li>
+              <li>If victim <code>is_dirty == True</code>, flush its bytes to disk first.</li>
+              <li>Remove old <code>page_id</code> from <code>page_table</code>.</li>
+              <li>Read requested <code>page_id</code> from disk into frame.</li>
+              <li>Insert <code>page_id → frame_id</code> into <code>page_table</code>; set <code>pin_count = 1</code>, <code>is_dirty = False</code>.</li>
+            </ol>
+          </li>
+        </ol>
+        <p class="text-xs text-zinc-500 mt-2"><strong>Decoupling Dirty Writes:</strong> A <em>Background Writer / Page Cleaner</em> flushes dirty pages asynchronously and the <em>Checkpointer</em> bounds crash recovery time, so eviction almost always finds a clean unpinned frame immediately.</p>
+      `)}
+
+      ${card('Replacement Policies: LRU, Clock & Sequential Flooding', `
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Belady's MIN (Optimal):</strong> Evicts page not needed for longest in future (theoretical benchmark only).</li>
+          <li><strong>LRU (Least Recently Used):</strong> Doubly linked list of unpinned frames. Drawbacks: heavy multi-thread lock contention + vulnerable to <strong>Sequential Flooding</strong>.</li>
+          <li><strong>Clock (Second-Chance):</strong> Circular ring of frames with 1-bit <code>usage_bit</code> ($u$) and a sweeping Clock Hand:
+            <ul class="list-disc list-inside ml-5 mt-1 text-xs space-y-0.5">
+              <li><code>pin_count &gt; 0</code> $\\to$ skip, advance hand.</li>
+              <li><code>pin_count == 0</code> &amp; $u == 1$ $\\to$ grant second chance: set $u = 0$, advance hand.</li>
+              <li><code>pin_count == 0</code> &amp; $u == 0$ $\\to$ <strong>Victim found!</strong> Advance hand &amp; evict.</li>
+              <li><em>Worst-Case Inspections:</em> If all $B$ unpinned frames have $u=1$, hand sweeps all $B$ frames flipping $1\\to 0$ and evicts Frame 0 on inspection <strong>$B + 1$</strong> ($O(B)$ worst-case, $O(1)$ amortized).</li>
+            </ul>
+          </li>
+        </ul>
+
+        ${callout('Sequential Flooding (Cache Pollution) & 3 Defenses', `
+          A 10,000-page table scan through a 100-frame pure LRU pool wipes out the entire hot working set (index roots, catalog)!<br/>
+          <strong>Defenses:</strong>
+          (1) <strong>LRU-K ($K=2$):</strong> Tracks last 2 access times; single-access scan pages have backward distance $\\infty$ and are evicted immediately.
+          (2) <strong>2Q (Two Queues):</strong> New pages enter FIFO queue $A_1$; only re-referenced pages get promoted to main LRU $A_m$.
+          (3) <strong>PostgreSQL Private Ring Buffer:</strong> Large sequential scans reuse a private <strong>32-frame (~256 KB)</strong> circular ring buffer, never polluting <code>shared_buffers</code>!
+        `, 'warn')}
+
+        <p class="text-xs text-zinc-500"><strong>CIDR 2022 Paper (Leis et al., TU Munich):</strong> <em>"Are You Sure You Want to Use MMAP in Your DBMS?"</em> — Rejects <code>mmap</code> for enterprise OLTP due to WAL write-order hazards (<code>msync</code>), unpredictable OS eviction, and multi-core <strong>TLB shootdowns</strong>.</p>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // LECTURE 26: QUERY PROCESSING & EXTERNAL SORTING
+    // -------------------------------------------------------------------------
+    VIEWS.l26 = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Lecture 26', 'indigo')} ${badge('Execution & Out-of-Core Sort', 'amber')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Query Processing &amp; External Sorting</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">The Volcano Iterator execution pipeline, processing models (Volcano vs. Vectorized), and Multi-Way External Merge Sort for datasets far larger than RAM.</p>
+      </div>
+
+      ${card('The Volcano Iterator Model (Pull-Based Pipeline)', `
+        <p>Proposed by Goetz Graefe (1990); core of PostgreSQL, SQLite, MySQL, Oracle. Every relational operator implements a uniform 3-method interface: <code>open()</code>, <code>next() → Tuple*</code>, <code>close()</code>.</p>
+        <div class="grid sm:grid-cols-2 gap-4 my-2">
+          <div class="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 text-xs space-y-1">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300">Streaming (Pipelined) Operators</div>
+            <p>Emit tuples incrementally in $O(1)$ buffer space; great for <code>LIMIT 1</code>.<br/><strong>Examples:</strong> <code>SeqScan</code>, Filter ($\\sigma$), Projection ($\\pi$), streaming Nested Loop Join.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 text-xs space-y-1">
+            <div class="font-bold text-rose-700 dark:text-rose-300">Blocking Operators (Pipeline Breakers)</div>
+            <p>Must consume entire input ($O(N)$) before emitting first tuple.<br/><strong>Examples:</strong> Sort (<code>ORDER BY</code>), Aggregation (<code>GROUP BY</code>), Hash Join (Build phase).</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-2">Model</th><th class="py-2 pr-2">Granularity</th><th class="py-2 pr-2">Call Overhead</th><th class="py-2 pr-2">SIMD</th><th class="py-2">Systems</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-1.5 pr-2 font-semibold">Volcano (Iterator)</td><td class="py-1.5 pr-2">1 tuple / <code>next()</code></td><td class="py-1.5 pr-2">High (virtual call/tuple)</td><td class="py-1.5 pr-2">No (scalar)</td><td class="py-1.5">PostgreSQL, SQLite, MySQL</td></tr>
+              <tr><td class="py-1.5 pr-2 font-semibold">Materialization</td><td class="py-1.5 pr-2">Entire relation</td><td class="py-1.5 pr-2">Minimal</td><td class="py-1.5 pr-2">Moderate</td><td class="py-1.5">Early DBMS / Stored Procs</td></tr>
+              <tr><td class="py-1.5 pr-2 font-semibold">Vectorized / Batch</td><td class="py-1.5 pr-2">~1024 tuples (batch)</td><td class="py-1.5 pr-2">Low (amortized)</td><td class="py-1.5 pr-2 text-emerald-600 dark:text-emerald-400 font-semibold">High (CPU SIMD)</td><td class="py-1.5">DuckDB, ClickHouse, Snowflake</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `)}
+
+      ${card('Multi-Way External Merge Sort & Exact I/O Cost Formulas', `
+        <p>Used for <code>ORDER BY</code>, <code>DISTINCT</code>, <code>GROUP BY</code>, Sort-Merge Join, and B+tree Bulk Loading. Standard QuickSort thrashes virtual memory via random access when $N \\gg B$.</p>
+        <div class="p-4 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-2 text-xs sm:text-sm">
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Pass 0 (Initial Run Generation):</strong> Read $B$ pages into RAM, sort internally (QuickSort), write out 1 sorted run of length $B$. Produces $R = \\lceil N / B \\rceil$ runs in $2N$ I/Os.</li>
+            <li><strong>Merge Passes ($B-1$ Way Merge):</strong> Allocate $B-1$ input frames + 1 output frame + an in-memory <strong>Min-Heap</strong> of size $B-1$. Each pass collapses $B-1$ runs into 1.</li>
+          </ul>
+          <div class="pt-2 border-t border-indigo-200 dark:border-indigo-800 space-y-1">
+            $$\\text{Total Passes} = 1 + \\left\\lceil \\log_{B-1} \\left\\lceil \\frac{N}{B} \\right\\rceil \\right\\rceil$$
+            $$\\text{Total Disk I/O Cost} = 2N \\cdot \\left( 1 + \\left\\lceil \\log_{B-1} \\left\\lceil \\frac{N}{B} \\right\\rceil \\right\\rceil \\right)$$
+            $$\\text{Two-Pass Sorting Limit: } N \\le B(B - 1) \\approx B^2$$
+          </div>
+          <p class="text-xs"><em>Power of $B^2$:</em> With $B = 10{,}000$ frames (80 MB RAM @ 8 KB/page), a DBMS sorts $10{,}000 \\times 9{,}999 \\times 8\\text{ KB} \\approx \\mathbf{800\\text{ GB}}$ in just <strong>2 passes</strong>! (Two-way baseline uses $B=3$: $1 + \\lceil \\log_2 N \\rceil$ passes).</p>
+        </div>
+      `)}
+
+      ${card('Replacement Selection (Snowplow) & PostgreSQL work_mem', `
+        <ul class="list-disc list-inside space-y-2">
+          <li><strong>Replacement Selection (Snowplow Effect):</strong> Uses $B-2$ frames as an active min-heap + secondary heap for next run. Pop min $t$ to output; read next tuple $k$: if $k \\ge t$, insert into active heap (current run); if $k < t$, insert into secondary heap (next run).
+            <ul class="list-disc list-inside ml-5 mt-1 text-xs space-y-0.5">
+              <li>Random data $\\implies$ average run length $\\approx \\mathbf{2B}$ pages!</li>
+              <li>Already sorted data $\\implies$ 1 single run of length $N$ (1 pass!).</li>
+              <li>Reverse-sorted data $\\implies$ every new $k < t$, degrades to length $B$.</li>
+            </ul>
+          </li>
+          <li><strong>PostgreSQL <code>work_mem</code> (default 4 MB per sort operation):</strong>
+            (1) <strong>QuickSort</strong> (fits in <code>work_mem</code>),
+            (2) <strong>Top-N HeapSort</strong> (<code>ORDER BY ... LIMIT k</code> — bounded heap of size $k$),
+            (3) <strong>External Merge Sort</strong> (spills temporary runs to <code>base/pgsql_tmp/</code>).
+            <em>Risk:</em> Setting <code>work_mem</code> too high on a multi-tenant server causes OOM crashes because it is allocated <em>per sort/hash node per concurrent connection</em>!
+          </li>
+        </ul>
+      `)}
+    `;
+
+    // -------------------------------------------------------------------------
+    // INTERACTIVE LABS & SIMULATORS
+    // -------------------------------------------------------------------------
+    VIEWS.labs = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Interactive Labs', 'emerald')} ${badge('3 Live Simulators', 'indigo')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Interactive Labs &amp; Simulators</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Verify your exam calculations, trace buffer replacement algorithms step-by-step, and experiment with 4096-byte slotted-page compaction.</p>
+      </div>
+
+      <!-- Simulator Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+        <button onclick="switchSim('sort')" id="sim-tab-sort" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">1. External Merge Sort Calc</button>
+        <button onclick="switchSim('buffer')" id="sim-tab-buffer" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition">2. Buffer Pool (LRU &amp; Clock)</button>
+        <button onclick="switchSim('slotted')" id="sim-tab-slotted" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition">3. Slotted Page Sandbox</button>
+      </div>
+
+      <!-- SIM 1: EXTERNAL MERGE SORT -->
+      <div id="sim-panel-sort" class="space-y-4">
+        ${card('External Merge Sort I/O Calculator (Lecture 26)', `
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Table Pages ($N$)</label>
+              <input id="sort-N" type="number" min="1" value="200000" oninput="runSortCalc()" class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Buffer Frames ($B \\ge 3$)</label>
+              <input id="sort-B" type="number" min="3" value="251" oninput="runSortCalc()" class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Page Size (KB)</label>
+              <select id="sort-P" onchange="runSortCalc()" class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-indigo-500 outline-none">
+                <option value="4">4 KB (SQLite)</option>
+                <option value="8" selected>8 KB (PostgreSQL)</option>
+                <option value="16">16 KB (InnoDB)</option>
+              </select>
+            </div>
+          </div>
+          <div id="sort-output" class="mt-4 space-y-4"></div>
+        `)}
+      </div>
+
+      <!-- SIM 2: BUFFER POOL -->
+      <div id="sim-panel-buffer" class="hidden space-y-4">
+        ${card('Buffer Pool Simulator: LRU vs. Clock (Lecture 25)', `
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Frame Count ($B$)</label>
+              <input id="buf-B" type="number" min="1" max="12" value="3" oninput="runBufferSim()" class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Policy</label>
+              <select id="buf-policy" onchange="runBufferSim()" class="w-full px-3 py-2 rounded-lg text-sm font-medium bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 outline-none">
+                <option value="LRU">LRU (Least Recently Used)</option>
+                <option value="CLOCK">Clock (Second-Chance)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Page Access Sequence</label>
+              <input id="buf-seq" type="text" value="1, 2, 3, 2, 4, 1, 5, 2" oninput="runBufferSim()" class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 outline-none" />
+            </div>
+          </div>
+          <div id="buf-output" class="mt-4 space-y-3"></div>
+        `)}
+      </div>
+
+      <!-- SIM 3: SLOTTED PAGE SANDBOX -->
+      <div id="sim-panel-slotted" class="hidden space-y-4">
+        ${card('4096-Byte Slotted Page Sandbox (Lecture 20 / Lab 7)', `
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Record Label</label>
+              <input id="sp-name" type="text" value="Rec D" maxlength="12" class="w-32 px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-500 mb-1">Size (Bytes)</label>
+              <input id="sp-size" type="number" min="8" max="2000" value="320" class="w-28 px-3 py-2 rounded-lg font-mono text-sm bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 outline-none" />
+            </div>
+            <button onclick="spInsert()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">+ Insert Record</button>
+            <button onclick="spCompact()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">⚡ Compact Page</button>
+            <button onclick="spReset()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition">Reset</button>
+          </div>
+          <div id="sp-msg" class="text-xs font-mono hidden p-2.5 rounded-lg"></div>
+          <div id="sp-output" class="space-y-4 mt-3"></div>
+        `)}
+      </div>
+    `;
+
+    // -------------------------------------------------------------------------
+    // WRITTEN END-SEM EXAM BANK (16 NON-MCQ QUESTIONS + FULL MODEL SOLUTIONS)
+    // -------------------------------------------------------------------------
+    const EXAM_QUESTIONS = [
+      {
+        id: 'Q1', marks: 6, group: 'L19-L20', lec: 'L19',
+        title: 'Page Capacity, Sequential vs. Random Scan Time & Block I/O Physics',
+        prompt: `A database table contains $1{,}000{,}000$ fixed-length rows of $200\\text{ bytes}$ each. The DBMS uses $8\\text{ KB}$ ($8192\\text{ bytes}$) pages with $192\\text{ bytes}$ reserved per page for header metadata.<br/>
+        (a) Compute the usable bytes per page, records per page, and total pages required.<br/>
+        (b) Compare the total time to read all pages via a <strong>sequential scan</strong> at $200\\text{ MB/s}$ versus <strong>random reads</strong> at $10\\text{ ms/page}$.<br/>
+        (c) Explain physically why reading a single 10-byte tuple from an HDD costs virtually the same time as reading an entire 8 KB page.`,
+        solution: `
+          <p><strong>(a) Storage Calculation:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Usable space per page $= 8192 - 192 = \\mathbf{8000\\text{ bytes}}$.</li>
+            <li>Records per page $= \\lfloor 8000 / 200 \\rfloor = \\mathbf{40\\text{ rows/page}}$.</li>
+            <li>Total pages $= \\lceil 1{,}000{,}000 / 40 \\rceil = \\mathbf{25{,}000\\text{ pages}}$.</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Sequential vs. Random Scan Latency:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Total data size $= 25{,}000 \\times 8192\\text{ B} = 204{,}800{,}000\\text{ B} = 204.8\\text{ MB}$ (or $200\\text{ MB}$ using $8\\text{ KB} = 8000\\text{ B}$).</li>
+            <li><strong>Sequential Scan:</strong> $\\frac{204.8\\text{ MB}}{200\\text{ MB/s}} \\approx \\mathbf{1.024\\text{ seconds}}$ (approx. $1.0\\text{ s}$).</li>
+            <li><strong>Random Reads:</strong> $25{,}000 \\times 10\\text{ ms} = 250{,}000\\text{ ms} = \\mathbf{250\\text{ seconds}}$.</li>
+            <li>Random I/O is $\\approx \\mathbf{244\\times\\text{ slower}}$ than sequential I/O!</li>
+          </ul>
+          <p class="mt-2"><strong>(c) Why 10 bytes $\\approx$ 8 KB on HDD:</strong> Mechanical positioning dominates I/O latency: Seek time ($3\\text{--}8\\text{ ms}$) + Rotational latency ($2\\text{--}4\\text{ ms}$) $\\approx 8\\text{--}10\\text{ ms}$, whereas transferring 8 KB off the platter takes $< 0.05\\text{ ms}$. Because fixed mechanical overhead accounts for $>99.5\\%$ of total time, reading the rest of the 8 KB block is practically free.</p>
+        `
+      },
+      {
+        id: 'Q2', marks: 6, group: 'L19-L20', lec: 'L19 / L25',
+        title: 'DBMS Buffer Pool Manager vs. OS mmap() & Page Cache',
+        prompt: `Modern operating systems already provide virtual memory, file caching, and <code>mmap()</code>. Explain <strong>three concrete architectural reasons</strong> why enterprise transactional DBMSs (PostgreSQL, MySQL InnoDB, Oracle) implement their own explicit Buffer Pool Manager instead of relying on <code>mmap()</code>.`,
+        solution: `
+          <ol class="list-decimal list-inside space-y-2">
+            <li><strong>Strict Write Ordering for Crash Recovery (WAL):</strong> Under Write-Ahead Logging, log records <em>must</em> be flushed via <code>fsync()</code> to durable storage before their corresponding dirty data pages are written. With <code>mmap()</code>, the OS kernel flushes dirty pages arbitrarily whenever memory pressure occurs, violating WAL invariants and causing unrecoverable database corruption after a power failure.</li>
+            <li><strong>Domain-Specific Replacement &amp; Scan Resistance:</strong> The OS kernel uses generic LRU/Clock without knowing query plans. A single sequential table scan under OS LRU causes <em>sequential flooding</em>, evicting hot B+tree root/internal pages. A DBMS buffer pool uses domain knowledge (e.g., PostgreSQL's 32-frame private ring buffer, LRU-2/2Q) to protect hot pages.</li>
+            <li><strong>Thread Stalls &amp; Multi-Core TLB Shootdowns (CIDR 2022):</strong> An OS page fault synchronously freezes the worker thread inside a kernel trap, hurting concurrency. Additionally, remapping large <code>mmap</code> spaces across many cores triggers expensive CPU TLB shootdowns. Explicit buffer pools use cooperative async I/O and controlled memory frames.</li>
+          </ol>
+        `
+      },
+      {
+        id: 'Q3', marks: 8, group: 'L19-L20', lec: 'L20',
+        title: 'Variable-Length Record Binary Layout, NULL Bitmap & Alignment',
+        prompt: `Consider the schema <code>student(id INT4, name VARCHAR, dept VARCHAR, gpa FLOAT8)</code>.<br/>
+        (a) Draw and label the exact binary record layout for the tuple <code>(42, NULL, "CS", 9.1)</code>, explicitly showing the NULL bitmap.<br/>
+        (b) Explain how the engine locates <code>dept</code> in $O(1)$ time without scanning <code>name</code>.<br/>
+        (c) Explain how column ordering reduces alignment padding and why a fixed Endianness (e.g., Little-Endian <code>&lt;HH</code>) must be enforced.`,
+        solution: `
+          <p><strong>(a) Binary Layout for <code>(42, NULL, "CS", 9.1)</code>:</strong></p>
+          <div class="font-mono text-xs p-3 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 overflow-x-auto">
+            [ Header: 4 cols ] | [ NULL Bitmap: 0 1 0 0 ] | [ Offset Array: (off_name=NULL, off_dept=end_of_"CS") ] | [ Fixed: gpa=9.1 (8B), id=42 (4B) ] | [ Var Data: "CS" (2B) ]
+          </div>
+          <ul class="list-disc list-inside space-y-1 mt-2">
+            <li><strong>NULL Bitmap (1 bit/col):</strong> Bit 0 (<code>id</code>) = <code>0</code>, Bit 1 (<code>name</code>) = <code>1</code> (NULL $\\implies$ <strong>0 bytes</strong> stored in Var Data Area!), Bit 2 (<code>dept</code>) = <code>0</code>, Bit 3 (<code>gpa</code>) = <code>0</code>.</li>
+            <li>Note: Fixed fields are packed before the Var Data Area (and reordered <code>FLOAT8</code> then <code>INT4</code> to avoid 4 bytes of alignment padding).</li>
+          </ul>
+          <p class="mt-2"><strong>(b) $O(1)$ Access to <code>dept</code>:</strong> The engine checks bit 2 of the NULL bitmap (0 = present), reads <code>offset[1]</code> from the fixed-size Offset Array in the header, and jumps directly to <code>record_base + offset</code> in $O(1)$ time without scanning preceding variable fields.</p>
+          <p class="mt-2"><strong>(c) Alignment &amp; Endianness:</strong> CPUs read 8-byte values fastest at addresses divisible by 8. Ordering columns from largest alignment to smallest ($\\text{INT8/FLOAT8} \\to \\text{INT4} \\to \\text{INT2} \\to \\text{VARCHAR}$) eliminates internal padding holes. Enforcing a single Endianness (Little-Endian <code>&lt;</code> in Lab 7) guarantees multi-byte integers are decoded identically across machines; reading Big-Endian bytes as Little-Endian yields corrupted values.</p>
+        `
+      },
+      {
+        id: 'Q4', marks: 8, group: 'L19-L20', lec: 'L20',
+        title: 'Slotted Page Trace, Lazy Compaction & Forwarding Pointers',
+        prompt: `A 4096-byte slotted page starts empty (<code>HEADER = 4B</code>, <code>SLOT = 4B</code>, <code>free_end = 4096</code>).<br/>
+        (a) Trace the exact Slot Directory <code>(offset, length)</code> and <code>free_end</code> after: Insert A (100B), Insert B (150B), Insert C (80B), Delete B.<br/>
+        (b) Now perform <code>compact()</code>. Show the updated Slot Directory and <code>free_end</code>, and prove why external B+tree indexes pointing to Record C do not break.<br/>
+        (c) What happens if Record A is updated and grows so large it no longer fits on this page? Why is a Forwarding Pointer used instead of updating all secondary indexes?`,
+        solution: `
+          <p><strong>(a) Step-by-Step Slotted Page Trace:</strong></p>
+          <ul class="list-disc list-inside font-mono text-xs space-y-1">
+            <li>Insert A (100B): slot[0] = (3996, 100), free_end = 3996</li>
+            <li>Insert B (150B): slot[1] = (3846, 150), free_end = 3846</li>
+            <li>Insert C (80B):  slot[2] = (3766, 80),  free_end = 3766</li>
+            <li>Delete B:        slot[1] = (0xFFFF, 0)  [Tombstone; bytes 3846..3995 are 150B dead space; free_end stays 3766]</li>
+          </ul>
+          <p class="mt-2"><strong>(b) After <code>compact()</code>:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Live records A (100B) and C (80B) are packed contiguously from the page end: A stays at <code>3996..4095</code>, C slides up to <code>3916..3995</code>.</li>
+            <li>Updated slots: <code>slot[0] = (3996, 100)</code>, <code>slot[1] = (0xFFFF, 0)</code>, <code>slot[2] = (3916, 80)</code>, <code>free_end = 3916</code> (reclaimed 150B!).</li>
+            <li><strong>RID Stability Proof:</strong> External indexes store $\\text{RID} = (\\text{page\\_id},\\,2)$, <em>not</em> the physical byte offset. Compaction only mutates the offset inside <code>slot[2]</code> ($3766 \\to 3916$) while slot number <code>2</code> never changes. Index lookups still resolve in $O(1)$.</li>
+          </ul>
+          <p class="mt-2"><strong>(c) Overflowing Update &amp; Forwarding Pointer:</strong> The expanded tuple is moved to another page (e.g., Page 42, Slot 0), and Slot 0 on the original page stores a <strong>Forwarding Pointer (Tombstone RID)</strong> pointing to <code>(42, 0)</code>. A table may have 5–10 secondary indexes referencing the old RID; updating all of them requires multiple random B+tree disk I/Os. A forwarding pointer avoids all index writes at the cost of a single extra I/O hop.</p>
+        `
+      },
+      {
+        id: 'Q5', marks: 6, group: 'L21-L22', lec: 'L21',
+        title: 'File Organizations, Single-Key Clustering & Catalog Bootstrapping',
+        prompt: `(a) For a table of $N = 10^6$ rows across $B = 25{,}000$ pages, compare the exact page I/O cost of Heap, Sorted, and Hashed file organizations for: (i) point equality lookup, (ii) range scan, and (iii) single-row insert.<br/>
+        (b) Why can a table be physically clustered on at most ONE search key?<br/>
+        (c) If the System Catalog is itself stored as regular database tables, how does the DBMS solve the "chicken-and-egg" bootstrapping problem on startup?`,
+        solution: `
+          <p><strong>(a) Quantitative Cost Comparison ($B = 25{,}000$ pages):</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Heap File:</strong> Point lookup $\\approx B/2 = 12{,}500$ I/Os (avg), Range scan $= B = 25{,}000$ I/Os, Insert $= 1$ I/O (append/FSM).</li>
+            <li><strong>Sorted File:</strong> Point lookup $= \\lceil \\log_2(25{,}000) \\rceil = 15$ I/Os, Range scan $= 15 + \\text{contiguous matching pages}$, Insert $=$ expensive (shift records / overflow chains).</li>
+            <li><strong>Hashed File:</strong> Point lookup $\\approx 1$ I/O ($O(1)$), Range scan $= B = 25{,}000$ I/Os (keys scattered across buckets), Insert $= 1$ I/O (+ overflow if full).</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Single Clustered Key:</strong> Clustering dictates the actual physical order of records stored on disk pages. A file's bytes can only be physically ordered in one sequence at a time; hence at most one clustered index can exist per table.</p>
+          <p class="mt-2"><strong>(c) Catalog Bootstrapping:</strong> The root catalog table (e.g., <code>sqlite_master</code> in SQLite or catalog root in Postgres) is stored at a <strong>fixed, hardcoded, well-known location — typically Page 1</strong>. When opening a database file, the engine reads Page 1 directly without needing any prior metadata, and from there discovers all other tables, schemas, and root pages.</p>
+        `
+      },
+      {
+        id: 'Q6', marks: 6, group: 'L21-L22', lec: 'L21',
+        title: 'End-to-End Query Resolution & Page Directory vs. Linked List',
+        prompt: `(a) Trace the complete 6-layer execution path of <code>SELECT name FROM student WHERE id = '22001';</code> inside a relational DBMS.<br/>
+        (b) Why is a <strong>Page Directory</strong> organization preferred over a <strong>Linked List of Pages</strong> for heap files in commercial DBMSs?`,
+        solution: `
+          <p><strong>(a) 6-Layer Query Execution Path:</strong></p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li><strong>Parser:</strong> Parses SQL syntax and identifies relation <code>student</code> and attributes <code>id</code>, <code>name</code>.</li>
+            <li><strong>System Catalog:</strong> Consults <code>pg_class</code>/<code>sqlite_master</code> to get <code>student</code>'s root page, column types/offsets, statistics, and indexes.</li>
+            <li><strong>Query Planner/Optimizer:</strong> Chooses physical access plan (e.g., B+tree Index Seek on <code>id</code> vs. Heap Seq Scan).</li>
+            <li><strong>Access Method:</strong> Executes index lookup or heap scan to resolve target RID(s) and compute file offsets ($k \\times \\text{PAGE\\_SIZE}$).</li>
+            <li><strong>Buffer Pool Manager:</strong> Fetches the needed disk page(s) into RAM frames (or returns cached frame on hit).</li>
+            <li><strong>Slotted Page Layer:</strong> Looks up slot entry <code>(offset, len)</code>, slices record bytes, decodes fields, and projects <code>name</code>.</li>
+          </ol>
+          <p class="mt-2"><strong>(b) Page Directory vs. Linked List:</strong> (1) <strong>$O(1)$ Random Access:</strong> A directory locates any page $k$ directly without traversing a pointer chain. (2) <strong>Compact Free-Space Search:</strong> Each directory entry stores approximate free bytes, so finding a page with enough room for an insert scans only small directory pages instead of reading actual data pages from disk.</p>
+        `
+      },
+      {
+        id: 'Q7', marks: 8, group: 'L21-L22', lec: 'L22',
+        title: 'B+tree Fanout, Height Capacity & Clustered vs. Secondary Range Scan',
+        prompt: `(a) An internal B+tree node resides on an $8\\text{ KB}$ ($8192\\text{ B}$) disk page. Each search key is $8\\text{ bytes}$ and each child page pointer is $8\\text{ bytes}$. Calculate the maximum fanout $n$ and the maximum number of records indexed by a 3-level and 4-level tree (using both exact $n$ and approximate $F = 500$).<br/>
+        (b) Contrast the disk I/O cost of executing <code>SELECT * FROM account WHERE balance BETWEEN 1000 AND 5000;</code> (matching $20{,}000$ rows) using a <strong>Clustered</strong> vs. a <strong>Secondary</strong> B+tree index on <code>balance</code>.`,
+        solution: `
+          <p><strong>(a) Maximum Fanout &amp; Capacity:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>An internal node with fanout $n$ holds $n$ pointers and $n - 1$ keys:
+            $$8(n - 1) + 8n \\le 8192 \\implies 16n - 8 \\le 8192 \\implies 16n \\le 8200 \\implies n = \\mathbf{512}$$</li>
+            <li><strong>Exact ($n = 512$):</strong> 3-level capacity $= 512^3 = \\mathbf{134{,}217{,}728}$ (~134M records); 4-level capacity $= 512^4 = \\mathbf{68.7\\text{ billion}}$ records.</li>
+            <li><strong>Approximate ($F = 500$, allowing page header):</strong> 3-level $= 500^3 = \\mathbf{125{,}000{,}000}$ (125M); 4-level $= 500^4 = \\mathbf{62.5\\text{ billion}}$ records.</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Clustered vs. Secondary Index Range Scan ($20{,}000$ rows):</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Clustered Index:</strong> Descends once ($h \\approx 3$ I/Os) to key 1000, then scans physically contiguous leaf/data pages sequentially. If 40 rows fit per page, it reads only $20{,}000/40 = 500$ sequential pages (takes a few milliseconds at 150 MB/s).</li>
+            <li><strong>Secondary Index:</strong> Descends to 1000 and walks leaf pointers to gather $20{,}000$ RIDs. Because the heap file is unordered by <code>balance</code>, dereferencing each RID can trigger a separate random disk seek: up to $20{,}000 \\times 10\\text{ ms} = \\mathbf{200\\text{ seconds}}$ on HDD! A full sequential heap scan is far faster.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'Q8', marks: 10, group: 'L23', lec: 'L23',
+        title: 'B+tree Insertion Trace (Order n = 4): Copy-Up, Push-Up & Root Growth',
+        prompt: `Trace the insertion of keys <code>1, 2, 3, 4, 5, 6, 7, 8, 9, 10</code> one-by-one into an initially empty B+tree of order $n = 4$ (max $3$ keys per node; overflow at $4$ keys). Draw the tree structure after <strong>every split</strong>, explicitly labeling <strong>Copy-Up</strong> (leaf split), <strong>Push-Up</strong> (internal split), and <strong>Root Growth</strong>.`,
+        solution: `
+          <div class="font-mono text-xs space-y-2.5">
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>1. Insert 1, 2, 3:</strong> Single leaf <code>[1 | 2 | 3]</code> (Full).
+            </div>
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>2. Insert 4 $\\to$ Leaf Split #1 (COPY UP 3) &amp; Root Growth (Height 1 $\\to$ 2):</strong><br/>
+              Overflow <code>[1|2|3|4]</code> splits into <code>[1|2]</code> $\\leftrightarrow$ <code>[3|4]</code>. Copy up <code>3</code> to new Root:<br/>
+              <code>Root: [3]</code> $\\to$ Leaves: <code>[1|2]</code>, <code>[3|4]</code>
+            </div>
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>3. Insert 5, then 6 $\\to$ Leaf Split #2 (COPY UP 5):</strong><br/>
+              Right leaf <code>[3|4|5|6]</code> splits into <code>[3|4]</code> $\\leftrightarrow$ <code>[5|6]</code>. Copy up <code>5</code>:<br/>
+              <code>Root: [3 | 5]</code> $\\to$ Leaves: <code>[1|2]</code>, <code>[3|4]</code>, <code>[5|6]</code>
+            </div>
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>4. Insert 7, then 8 $\\to$ Leaf Split #3 (COPY UP 7):</strong><br/>
+              Right leaf <code>[5|6|7|8]</code> splits into <code>[5|6]</code> $\\leftrightarrow$ <code>[7|8]</code>. Copy up <code>7</code>:<br/>
+              <code>Root: [3 | 5 | 7]</code> (Full!) $\\to$ Leaves: <code>[1|2]</code>, <code>[3|4]</code>, <code>[5|6]</code>, <code>[7|8]</code>
+            </div>
+            <div class="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <strong>5. Insert 9, then 10 $\\to$ Leaf Split #4 (COPY UP 9) + Internal/Root Split (PUSH UP 7, Height 2 $\\to$ 3):</strong><br/>
+              • Leaf <code>[7|8|9|10]</code> splits into <code>[7|8]</code> $\\leftrightarrow$ <code>[9|10]</code>. Copy up <code>9</code>.<br/>
+              • Root overflows: <code>[3 | 5 | 7 | 9]</code> (4 keys, 5 children).<br/>
+              • <strong>Internal Split (PUSH UP 7):</strong> Key <code>7</code> is <em>removed</em> from this level and pushed up into a brand-new Root (matching L23 Slide 9 convention):<br/>
+              &nbsp;&nbsp;<code>New Root: [7]</code><br/>
+              &nbsp;&nbsp;├── Left Internal: <code>[3 | 5]</code> $\\to$ Leaves: <code>[1|2]</code>, <code>[3|4]</code>, <code>[5|6]</code><br/>
+              &nbsp;&nbsp;└── Right Internal: <code>[9]</code> $\\to$ Leaves: <code>[7|8]</code>, <code>[9|10]</code>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'Q9', marks: 8, group: 'L23', lec: 'L23',
+        title: 'B+tree Deletion Trace (Order n = 4): Merging, Borrowing & Root Shrink',
+        prompt: `Starting from the final order $n = 4$ B+tree in Q8 (min leaf keys $= \\lceil (4-1)/2 \\rceil = 2$, min internal keys $= \\lceil 4/2 \\rceil - 1 = 1$), trace the deletion of keys <code>10</code>, then <code>9</code>, then <code>8</code>. Show exact node states, parent separator updates, and explain why <strong>Redistribution (Borrowing)</strong> is preferred over <strong>Merging</strong>.`,
+        solution: `
+          <div class="font-mono text-xs space-y-2.5">
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>1. Delete 10:</strong> Leaf <code>[9|10]</code> becomes <code>[9]</code> (1 key &lt; 2 $\\implies$ Underflow!).<br/>
+              • Left sibling <code>[7|8]</code> has 2 keys (at min; cannot borrow).<br/>
+              • <strong>Leaf Merge:</strong> Combine into <code>[7|8|9]</code>; remove separator <code>9</code> from parent internal node <code>[9]</code>.<br/>
+              • Right internal node now has 0 keys (&lt; 1 $\\implies$ Internal Underflow!).<br/>
+              • Left internal sibling <code>[3|5]</code> has 2 keys (has spare!). <strong>Internal Borrow/Rotate through Root <code>[7]</code>:</strong> <code>5</code> moves up to Root, <code>7</code> moves down to right internal, child <code>[5|6]</code> shifts right.<br/>
+              • <strong>State:</strong> <code>Root: [5]</code> | Left Int: <code>[3]</code> $\\to$ <code>[1|2], [3|4]</code> | Right Int: <code>[7]</code> $\\to$ <code>[5|6], [7|8|9]</code>
+            </div>
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>2. Delete 9:</strong> Leaf <code>[7|8|9]</code> becomes <code>[7|8]</code> (2 keys $\\ge 2$). <strong>Simple Delete!</strong> No structural change.
+            </div>
+            <div class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
+              <strong>3. Delete 8:</strong> Leaf <code>[7|8]</code> becomes <code>[7]</code> (Underflow). Sibling <code>[5|6]</code> is at min (2 keys).<br/>
+              • <strong>Leaf Merge:</strong> <code>[5|6|7]</code>. Drop separator <code>7</code> from right internal <code>[7]</code> $\\to$ 0 keys (Underflow!).<br/>
+              • Left internal sibling <code>[3]</code> is at min (1 key; cannot borrow).<br/>
+              • <strong>Internal Merge + Root Shrink:</strong> Pull down Root <code>5</code> to merge internal nodes into <code>[3 | 5]</code> with children <code>[1|2]</code>, <code>[3|4]</code>, <code>[5|6|7]</code>. Old Root has 0 keys (1 child) $\\implies$ discarded! <code>[3 | 5]</code> becomes the New Root (Height 3 $\\to$ 2).
+            </div>
+          </div>
+          <p class="mt-2"><strong>Why Redistribution is Preferred over Merging:</strong> Redistribution is strictly local (touches only the node, its sibling, and 1 parent key) and <em>never</em> deletes a page or cascades upward. Merging deletes a page and removes a parent key, which can trigger a costly cascade of merges all the way to the root.</p>
+        `
+      },
+      {
+        id: 'Q10', marks: 6, group: 'L23', lec: 'L23',
+        title: 'Sequential Insert Pathology (~50% Occupancy), Bulk Loading & Fill Factor',
+        prompt: `(a) Prove why inserting keys $1, 2, 3, \\dots, 10^6$ in strictly ascending order one-by-one into an empty B+tree yields only $\\approx 50\\%$ leaf occupancy.<br/>
+        (b) Describe the <strong>Bulk Loading</strong> algorithm used by <code>CREATE INDEX</code> and explain why it accelerates future range queries.<br/>
+        (c) Explain the Fill Factor trade-off between $100\\%$ and $70\\%\\text{--}80\\%$.`,
+        solution: `
+          <p><strong>(a) 50% Occupancy Proof:</strong> Every incoming key is strictly greater than all existing keys, so every insertion lands in the <em>rightmost</em> leaf. When that leaf fills ($n-1$ keys) and splits, the left half ($\approx n/2$ keys) contains smaller keys and is <strong>permanently sealed</strong> — no future key in the ascending sequence will ever route to it. Consequently, every leaf except the last remains half-full ($\\approx 50\\%$), wasting half the disk space and doubling leaf count.</p>
+          <p class="mt-2"><strong>(b) Bulk Loading:</strong> (1) Sort all entries by search key using External Merge Sort ($O(N\\log N)$); (2) Allocate leaf pages sequentially on disk and pack them left-to-right up to the target Fill Factor; (3) Copy up separators to construct internal levels bottom-up until a single root forms. Because leaves are densely packed and physically contiguous on disk, range scans read far fewer pages via fast sequential I/O.</p>
+          <p class="mt-2"><strong>(c) Fill Factor Trade-Off:</strong> At <strong>100%</strong>, disk footprint is minimal and read cache density is maximal, but the very first insert into <em>any</em> leaf triggers an immediate page split. At <strong>70–80%</strong> (Postgres default 90%), reserved headroom absorbs future inserts without splitting.</p>
+        `
+      },
+      {
+        id: 'Q11', marks: 8, group: 'L24', lec: 'L24',
+        title: 'Extendible Hashing Trace: Case 1 (p < d) vs. Case 2 (p = d)',
+        prompt: `An Extendible Hash table starts with Global Depth $d = 1$ (Directory slots <code>0</code> and <code>1</code> pointing to two empty buckets $B_0, B_1$ with Local Depth $p = 1$) and bucket capacity $= 2$ keys. Using the <strong>most significant $d$ bits</strong> as the directory index, trace the insertion of keys with binary hashes: <code>000, 001, 100, 110, 010, 011, 101</code>. Explicitly identify where <strong>Case 2 ($p = d$)</strong> and <strong>Case 1 ($p < d$)</strong> occur.`,
+        solution: `
+          <div class="font-mono text-xs space-y-2">
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>1. Insert 000, 001, 100, 110 ($d = 1$):</strong><br/>
+              Dir <code>0</code> $\\to$ B0 ($p=1$): <code>[000, 001]</code> (Full)<br/>
+              Dir <code>1</code> $\\to$ B1 ($p=1$): <code>[100, 110]</code> (Full)
+            </div>
+            <div class="p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <strong>2. Insert 010 $\\to$ B0 overflows! Here $p = 1 = d$ (CASE 2: Double Directory):</strong><br/>
+              • Double directory: $d \\leftarrow 2$ (slots <code>00, 01, 10, 11</code>). Note <code>10</code> and <code>11</code> both point to untouched B1 ($p=1$).<br/>
+              • Split B0 on 2nd bit into B0a ($p=2$) and B0b ($p=2$):<br/>
+              &nbsp;&nbsp;<code>00</code> $\\to$ B0a ($p=2$): <code>[000, 001]</code><br/>
+              &nbsp;&nbsp;<code>01</code> $\\to$ B0b ($p=2$): <code>[010]</code><br/>
+              &nbsp;&nbsp;<code>10, 11</code> $\\to$ B1 ($p=1$): <code>[100, 110]</code>
+            </div>
+            <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900">
+              <strong>3. Insert 011:</strong> Routes to <code>01</code> $\\to$ B0b ($p=2$): <code>[010, 011]</code>. No split.
+            </div>
+            <div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+              <strong>4. Insert 101 $\\to$ B1 overflows! Here $p = 1 < d = 2$ (CASE 1: Split ONLY, No Directory Doubling!):</strong><br/>
+              • Directory stays size $2^2 = 4$ ($d = 2$).<br/>
+              • Split B1 on 2nd bit into B1a ($p=2$) and B1b ($p=2$) and update pointers:<br/>
+              &nbsp;&nbsp;<code>00</code> $\\to$ B0a ($p=2$): <code>[000, 001]</code><br/>
+              &nbsp;&nbsp;<code>01</code> $\\to$ B0b ($p=2$): <code>[010, 011]</code><br/>
+              &nbsp;&nbsp;<code>10</code> $\\to$ B1a ($p=2$): <code>[100, 101]</code><br/>
+              &nbsp;&nbsp;<code>11</code> $\\to$ B1b ($p=2$): <code>[110]</code>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'Q12', marks: 8, group: 'L24', lec: 'L24',
+        title: 'Leftmost Prefix Rule, Covering Index Design & EXPLAIN ANALYZE Nodes',
+        prompt: `(a) Given a composite B+tree index on <code>(country, state, city)</code>, state whether each query can use the index efficiently and why:<br/>
+        &nbsp;&nbsp;(i) <code>WHERE country = 'India' AND city = 'Bhilai'</code><br/>
+        &nbsp;&nbsp;(ii) <code>WHERE state = 'CG'</code><br/>
+        &nbsp;&nbsp;(iii) <code>WHERE country = 'India' AND state = 'CG' AND city LIKE 'B%'</code><br/>
+        (b) Design the optimal single index for <code>SELECT grade FROM takes WHERE ID = ? AND semester = ? ORDER BY year;</code> achieving zero heap I/O and zero runtime sorting.<br/>
+        (c) Distinguish <code>Index Only Scan</code>, <code>Bitmap Index Scan</code>, and <code>Seq Scan</code> in PostgreSQL <code>EXPLAIN ANALYZE</code>.`,
+        solution: `
+          <p><strong>(a) Leftmost Prefix Evaluation:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>(i) Partial Use:</strong> Can use <code>country = 'India'</code> (prefix of length 1), but <em>cannot</em> seek directly on <code>city</code> because <code>state</code> is skipped! Must scan all entries for India and filter <code>city</code>.</li>
+            <li><strong>(ii) NO:</strong> Leading column <code>country</code> is missing; index cannot be used for seek.</li>
+            <li><strong>(iii) YES (Optimal):</strong> Exact equality on prefix <code>(country, state)</code> followed by a range prefix scan <code>city LIKE 'B%'</code>.</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Optimal Covering Index on <code>takes</code>:</strong><br/>
+          <code>CREATE INDEX idx_takes_perf ON takes(ID, semester, year, grade);</code><br/>
+          Equality columns <code>(ID, semester)</code> come first to narrow to one student's semester; <code>year</code> comes next so matching entries are already sorted (eliminating runtime sort); <code>grade</code> is appended so all projected columns live in the leaf nodes (enabling an <strong>Index-Only Scan</strong> with zero heap fetches).</p>
+          <p class="mt-2"><strong>(c) EXPLAIN ANALYZE Nodes:</strong> <code>Seq Scan</code> reads every heap page sequentially (no index used). <code>Index Only Scan</code> satisfies the query entirely from a covering index's leaf pages with zero heap I/O. <code>Bitmap Index Scan</code> collects matching RIDs into an in-memory bitmap, sorts them by <code>page_id</code>, and fetches heap pages sequentially to convert random I/O into sequential I/O.</p>
+        `
+      },
+      {
+        id: 'Q13', marks: 6, group: 'L24', lec: 'L24',
+        title: 'Selectivity, Optimizer Index Rejection & Costs of Over-Indexing',
+        prompt: `(a) Define <strong>Selectivity</strong> mathematically and list <strong>four distinct circumstances</strong> under which the query optimizer will choose a <code>Seq Scan</code> even when a valid B+tree index exists on the filtered column.<br/>
+        (b) Explain the <strong>three production penalties</strong> of over-indexing a database table.`,
+        solution: `
+          <p><strong>(a) Selectivity &amp; Why Optimizer Chooses Seq Scan:</strong><br/>
+          $$\\text{Selectivity} = \\frac{\\text{Number of matching rows}}{\\text{Total rows } N}$$
+          Optimizer chooses <code>Seq Scan</code> when:</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li><strong>Low Selectivity (e.g., $30\\%\\text{--}50\\%$):</strong> Matching too many rows via a secondary index causes an avalanche of random heap page I/Os; sequential scan is much faster.</li>
+            <li><strong>Very Small Table ($&lt; 500\\text{--}1000$ rows):</strong> Fits in a few pages; reading the heap directly takes fewer I/Os than traversing index levels + heap.</li>
+            <li><strong>Non-Leftmost Prefix / Function Wrapping:</strong> Predicate skips leading composite column or wraps column in an unindexed function (e.g., <code>lower(email)</code> without an expression index).</li>
+            <li><strong>Stale Statistics:</strong> Outdated catalog histograms mislead the cost-based optimizer into overestimating matching rows.</li>
+          </ol>
+          <p class="mt-2"><strong>(b) 3 Penalties of Over-Indexing:</strong> (1) <strong>Write Degradation (Write Amplification):</strong> Every <code>INSERT</code>/<code>DELETE</code>/indexed <code>UPDATE</code> must update every B+tree (page splits, WAL logging, dirty flushes); (2) <strong>Buffer Pool Pollution:</strong> Unused index pages occupy RAM frames and evict hot data pages; (3) <strong>Optimizer Slowdown:</strong> Combinatorially more candidate plans to evaluate per query.</p>
+        `
+      },
+      {
+        id: 'Q14', marks: 8, group: 'L25', lec: 'L25',
+        title: 'Buffer Pool Replacement Trace: LRU vs. Clock & Worst-Case Inspections',
+        prompt: `(a) Trace the contents of an initially empty $B = 3$ frame buffer pool for the page access sequence: <code>1, 2, 3, 2, 4, 1, 5, 2</code> under both <strong>Pure LRU</strong> and <strong>Clock (Second-Chance)</strong> (assume each page is immediately unpinned after access). Report Hits, Misses, and Hit Ratio for both.<br/>
+        (b) Prove the worst-case number of frame inspections required by the Clock algorithm to find a victim across $B$ unpinned frames.`,
+        solution: `
+          <p><strong>(a) Pure LRU Trace ($B = 3$):</strong></p>
+          <div class="font-mono text-xs p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 overflow-x-auto">
+            1: Miss [1] | 2: Miss [1,2] | 3: Miss [1,2,3] | 2: HIT [1,3,2]<br/>
+            4: Miss (evict 1) [3,2,4] | 1: Miss (evict 3) [2,4,1] | 5: Miss (evict 2) [4,1,5] | 2: Miss (evict 4) [1,5,2]<br/>
+            <strong>Result:</strong> 1 Hit, 7 Misses, Hit Ratio = 1/8 = 12.5%.
+          </div>
+          <p class="mt-2"><strong>Clock (Second-Chance) Trace ($B = 3$, format <code>page:u</code>, hand advances after fill/evict):</strong></p>
+          <div class="font-mono text-xs p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 overflow-x-auto">
+            1: Miss [1:1, -, -] h=1 | 2: Miss [1:1, 2:1, -] h=2 | 3: Miss [1:1, 2:1, 3:1] h=0 | 2: HIT [1:1, 2:1, 3:1] h=0<br/>
+            4: Miss (clears 1,2,3 $\\to$ evicts F0=1) [4:1, 2:0, 3:0] h=1<br/>
+            1: Miss (F1 has u=0 $\\to$ evicts F1=2) [4:1, 1:1, 3:0] h=2<br/>
+            5: Miss (F2 has u=0 $\\to$ evicts F2=3) [4:1, 1:1, 5:1] h=0<br/>
+            2: Miss (clears 4,1,5 $\\to$ evicts F0=4) [2:1, 1:0, 5:0] h=1<br/>
+            <strong>Result:</strong> 1 Hit, 7 Misses, Hit Ratio = 1/8 = 12.5%.
+          </div>
+          <p class="mt-2"><strong>(b) Worst-Case Clock Inspections:</strong> When all $B$ unpinned frames have <code>usage_bit = 1</code>, the clock hand must make one full revolution inspecting all $B$ frames and resetting every bit from $1 \\to 0$. On step $B + 1$, it revisits the starting frame, sees <code>usage_bit = 0</code>, and evicts it. Thus, worst-case inspections $= \\mathbf{B + 1} = O(B)$.</p>
+        `
+      },
+      {
+        id: 'Q15', marks: 6, group: 'L25', lec: 'L25',
+        title: 'Sequential Flooding Defenses & Pin Count / WAL Safety',
+        prompt: `(a) Explain <strong>Sequential Flooding</strong> under pure LRU and describe how <strong>PostgreSQL's 32-frame private ring buffer</strong> and <strong>LRU-2 / 2Q</strong> prevent it.<br/>
+        (b) What catastrophic failures occur if: (i) the replacer evicts a frame with <code>pin_count = 2</code>, or (ii) a dirty page is evicted without first flushing its WAL record?`,
+        solution: `
+          <p><strong>(a) Sequential Flooding &amp; Defenses:</strong> When a query sequentially scans a 10,000-page table through a 100-frame LRU pool, each cold page is read once and evicts a hot cached page (e.g., B+tree roots, catalog pages), wiping out the working set.</p>
+          <ul class="list-disc list-inside space-y-1 mt-1">
+            <li><strong>PostgreSQL Private Ring Buffer:</strong> Large sequential scans allocate a private 32-frame (~256 KB) circular ring buffer. The scan repeatedly reuses only those 32 frames, leaving <code>shared_buffers</code> untouched.</li>
+            <li><strong>LRU-2 / 2Q:</strong> LRU-2 tracks the last 2 reference timestamps; single-access scan pages have backward distance $\\infty$ and are evicted immediately. 2Q puts new pages in a FIFO queue $A_1$ and only promotes them to the main LRU $A_m$ upon a second reference.</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Safety Failures:</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>(i) Evicting <code>pin_count = 2</code>:</strong> Two active threads hold pointers to that frame's memory. Overwriting it with another disk page causes silent data corruption or segmentation faults in both queries.</li>
+            <li><strong>(ii) Dirty Eviction Before WAL Flush:</strong> If power fails after the dirty page hits disk but before its undo/redo WAL record is durable, the DBMS cannot roll back an uncommitted transaction on restart, violating Atomicity and Durability.</li>
+          </ul>
+        `
+      },
+      {
+        id: 'Q16', marks: 10, group: 'L26', lec: 'L26',
+        title: 'External Merge Sort Costing, Two-Pass Bound, Snowplow & Volcano vs. Vectorized',
+        prompt: `(a) A table occupies $N = 200{,}000$ pages and the sort operator is allocated $B = 251$ buffer frames. Compute: (i) initial runs $R$ in Pass 0, (ii) merge passes required, (iii) total passes, and (iv) total disk page I/Os.<br/>
+        (b) Find the <strong>exact minimum buffer size $B$</strong> required to sort a relation of $N = 2{,}000{,}000$ pages in at most 2 passes.<br/>
+        (c) Why does Replacement Selection (Snowplow) generate runs of average length $2B$ on random data but degrade to $B$ on strictly reverse-sorted data?<br/>
+        (d) Compare the <strong>Volcano Iterator Model</strong> against the <strong>Vectorized/Batch Model</strong> for OLTP vs. OLAP workloads.`,
+        solution: `
+          <p><strong>(a) Multi-Way External Merge Sort ($N = 200{,}000$, $B = 251$):</strong></p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>(i) Pass 0 Initial Runs: $R = \\lceil 200{,}000 / 251 \\rceil = \\lceil 796.81 \\rceil = \\mathbf{797\\text{ runs}}$.</li>
+            <li>(ii) Merge Fan-in $= B - 1 = 250$. Merge Passes $= \\lceil \\log_{250}(797) \\rceil = \\mathbf{2}$ (since $250^1 = 250 < 797 \\le 250^2 = 62{,}500$).</li>
+            <li>(iii) Total Passes $= 1 + 2 = \\mathbf{3\\text{ passes}}$.</li>
+            <li>(iv) Total Disk I/O $= 2N \\times \\text{Passes} = 2(200{,}000) \\times 3 = \\mathbf{1{,}200{,}000\\text{ page I/Os}}$.</li>
+          </ul>
+          <p class="mt-2"><strong>(b) Minimum $B$ for 2-Pass Sort ($N = 2{,}000{,}000$):</strong><br/>
+          Condition: $B(B - 1) \\ge 2{,}000{,}000$. Since $\\sqrt{2{,}000{,}000} \\approx 1414.21$:
+          check $B = 1414 \\implies 1414 \\times 1413 = 1{,}997{,}982 < 2{,}000{,}000$ (insufficient);
+          check $B = 1415 \\implies 1415 \\times 1414 = 2{,}000{,}810 \\ge 2{,}000{,}000$.<br/>
+          Exact minimum $B = \\mathbf{1415\\text{ buffer frames}}$.</p>
+          <p class="mt-2"><strong>(c) Replacement Selection on Reverse-Sorted Data:</strong> In random data, roughly half of incoming keys satisfy $k \\ge t$ (last emitted key) and join the current run, doubling average run length to $2B$. In strictly reverse-sorted data, <em>every</em> newly read key $k$ is strictly smaller than the last emitted key $t$ ($k < t$), so <em>zero</em> incoming keys can join the active heap — all must go to the secondary heap, capping run length at the initial heap capacity $B$.</p>
+          <p class="mt-2"><strong>(d) Volcano vs. Vectorized:</strong> Volcano pulls <strong>1 tuple per <code>next()</code></strong> (tiny $O(1)$ memory, great for OLTP &amp; <code>LIMIT</code>, but high virtual function call overhead and scalar CPU execution). Vectorized engines (DuckDB, ClickHouse, Snowflake) pull <strong>batches of ~1024 tuples</strong>, amortizing function-call overhead and unlocking hardware <strong>SIMD</strong> instructions — dramatically faster for OLAP scans and aggregations.</p>
+        `
+      }
+    ];
+
+    VIEWS.exam = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          ${badge('Written End-Sem Exam Bank', 'indigo')}
+          ${badge('16 Descriptive & Numerical Qs', 'emerald')}
+          ${badge('Zero MCQs', 'rose')}
+        </div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Written End-Sem Exam Bank</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">High-probability written, derivation, trace, and design questions modeled directly on IIT Bhilai CSL303/MAL505 Module III lectures, complete with step-by-step model solutions.</p>
+      </div>
+
+      <!-- Filter & Global Toggle Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-2 border-y border-zinc-200 dark:border-zinc-800">
+        <div id="exam-filters" class="flex flex-wrap gap-1.5">
+          ${['ALL', 'L19-L20', 'L21-L22', 'L23', 'L24', 'L25', 'L26'].map((f, idx) => `
+            <button onclick="filterExam('${f}')" data-filter="${f}" class="exam-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition ${idx === 0 ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'}">${f}</button>
+          `).join('')}
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleAllSolutions(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Show All Solutions</button>
+          <button onclick="toggleAllSolutions(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Hide All</button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="exam-list" class="space-y-4">
+        ${EXAM_QUESTIONS.map((q) => `
+          <article data-group="${q.group}" class="exam-card rounded-2xl bg-white dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-indigo-600 dark:text-indigo-400">${q.id}</span>
+                ${badge(q.lec, 'zinc')}
+                ${badge(q.marks + ' Marks', 'amber')}
+              </div>
+              <button onclick="toggleSolution('${q.id}')" id="btn-sol-${q.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition">
+                Show Model Solution ▾
+              </button>
+            </div>
+            <h3 class="font-bold text-base">${q.title}</h3>
+            <div class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">${q.prompt}</div>
+            <div id="sol-${q.id}" class="exam-solution hidden mt-3 pt-4 border-t border-zinc-200 dark:border-zinc-800 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 space-y-2">
+              <div class="text-xs font-mono uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">Model Solution</div>
+              ${q.solution}
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    `;
+
+    // -------------------------------------------------------------------------
+    // MASTER FORMULA & QUICK-REF SHEET
+    // -------------------------------------------------------------------------
+    VIEWS.formulas = () => `
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-2">${badge('Cheat Sheet', 'indigo')} ${badge('Lectures 19–26', 'zinc')}</div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Master Formula &amp; Quick-Reference Sheet</h2>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400">Every equation, occupancy invariant, page size constant, and complexity bound in Module III for rapid last-minute revision.</p>
+      </div>
+
+      ${card('Core Mathematical Formulas', `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-2 pr-4">Topic</th><th class="py-2 pr-4">Formula / Bound</th><th class="py-2">Lecture</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              <tr><td class="py-2 pr-4 font-medium">Pages Needed</td><td class="py-2 pr-4">$\\text{Pages} = \\lceil N_{\\text{rows}} / \\lfloor \\text{UsablePageBytes} / \\text{RowSize} \\rfloor \\rceil$</td><td class="py-2 font-mono">L19</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Single-File Offset</td><td class="py-2 pr-4">$\\text{byte\\_offset} = \\text{page\\_id} \\times \\text{PAGE\\_SIZE}$</td><td class="py-2 font-mono">L21</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">B+tree Order $n$ Max</td><td class="py-2 pr-4">$n$ pointers, $n - 1$ keys (overflow at $n$ keys)</td><td class="py-2 font-mono">L22–23</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">B+tree Non-Root Min</td><td class="py-2 pr-4">Internal: $\\lceil n/2\\rceil$ ptrs, $\\lceil n/2\\rceil - 1$ keys • Leaf: $\\lceil (n-1)/2\\rceil$ entries</td><td class="py-2 font-mono">L22–23</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">B+tree Height Bound</td><td class="py-2 pr-4">$h \\le \\lceil \\log_{\\lceil n/2 \\rceil}(N) \\rceil$</td><td class="py-2 font-mono">L22</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Extendible Hash Dir</td><td class="py-2 pr-4">Size $= 2^d$ pointers; split doubles dir iff $p = d$</td><td class="py-2 font-mono">L24</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Linear Hash Functions</td><td class="py-2 pr-4">$h_i(K) = K \\bmod (2^i N)$, $h_{i+1}(K) = K \\bmod (2^{i+1} N)$</td><td class="py-2 font-mono">L24</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Predicate Selectivity</td><td class="py-2 pr-4">$\\text{Selectivity} = \\text{Matching Rows} / N$ (High $\\le 1\\%$, Low $30\\text{--}50\\%$)</td><td class="py-2 font-mono">L24</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Clock Worst-Case Scan</td><td class="py-2 pr-4">$B + 1$ frame inspections (all $B$ unpinned have $u=1$)</td><td class="py-2 font-mono">L25</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Ext. Sort Pass 0 Runs</td><td class="py-2 pr-4">$R = \\lceil N / B \\rceil$ (2N I/Os) • Snowplow avg run $\\approx 2B$</td><td class="py-2 font-mono">L26</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Ext. Sort Total Passes</td><td class="py-2 pr-4">$\\text{Passes} = 1 + \\lceil \\log_{B-1} \\lceil N / B \\rceil \\rceil$</td><td class="py-2 font-mono">L26</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Ext. Sort Total I/O</td><td class="py-2 pr-4">$\\text{Total I/O} = 2N \\cdot (1 + \\lceil \\log_{B-1} \\lceil N / B \\rceil \\rceil)$</td><td class="py-2 font-mono">L26</td></tr>
+              <tr><td class="py-2 pr-4 font-medium">Two-Pass Sort Bound</td><td class="py-2 pr-4">$N \\le B(B - 1) \\approx B^2$</td><td class="py-2 font-mono">L26</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `)}
+
+      ${card('Default System Constants to Remember', `
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1">
+            <div class="font-bold text-sm">PostgreSQL</div>
+            <div>Page size: <code>8 KB</code></div>
+            <div>B+tree Fill Factor: <code>90%</code></div>
+            <div>Default <code>work_mem</code>: <code>4 MB</code></div>
+            <div>Seq Scan Ring Buffer: <code>32 frames</code> (256 KB)</div>
+            <div>RID column: <code>ctid</code> • Overflow: <code>TOAST</code></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1">
+            <div class="font-bold text-sm">SQLite &amp; MySQL</div>
+            <div>SQLite Page size: <code>4 KB</code> (single file)</div>
+            <div>SQLite Catalog: <code>sqlite_master</code> (Page 1)</div>
+            <div>SQLite Magic: <code>"SQLite format 3\\0"</code></div>
+            <div>MySQL InnoDB Page: <code>16 KB</code></div>
+            <div>InnoDB PK: Clustered B+tree (IOT)</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-1">
+            <div class="font-bold text-sm">IIT Bhilai Labs</div>
+            <div>Lab 7 Page Size: <code>4096 B</code></div>
+            <div>Lab 7 Struct: Little-Endian <code>"&lt;HH"</code></div>
+            <div>Lab 7 Tombstone: <code>0xFFFF</code></div>
+            <div>Lab 8 B+tree Order: <code>n = 4</code> (trace)</div>
+            <div>Lab 9 Buffer Pool: <code>10 frames</code> (LRU)</div>
+          </div>
+        </div>
+      `)}
+    `;
+
+    // =========================================================================
+    // 5. NAVIGATION & SEARCH ENGINE
+    // =========================================================================
+    let currentView = 'overview';
+
+    function navigate(viewId) {
+      if (!VIEWS[viewId]) viewId = 'overview';
+      currentView = viewId;
+
+      const root = document.getElementById('content-root');
+      root.innerHTML = VIEWS[viewId]();
+
+      // Highlight active sidebar button
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      // Render Pager
+      const idx = VIEW_ORDER.indexOf(viewId);
+      const prev = idx > 0 ? VIEW_ORDER[idx - 1] : null;
+      const next = idx < VIEW_ORDER.length - 1 ? VIEW_ORDER[idx + 1] : null;
+      document.getElementById('pager-bar').innerHTML = `
+        <div>${prev ? `<button onclick="navigate('${prev}')" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs sm:text-sm font-medium transition">← ${VIEW_LABELS[prev]}</button>` : ''}</div>
+        <div>${next ? `<button onclick="navigate('${next}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition">${VIEW_LABELS[next]} →</button>` : ''}</div>
+      `;
+
+      // Initialize simulators if on labs view
+      if (viewId === 'labs') {
+        runSortCalc();
+        runBufferSim();
+        spRender();
+      }
+
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderMath(root);
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => navigate(btn.dataset.view));
+    });
+
+    // Global Concept Search Index
+    const SEARCH_INDEX = [
+      { term: 'Memory Hierarchy, HDD, SSD, fsync, Group Commit, Page I/O', view: 'l19' },
+      { term: 'Slotted Page, RID, ctid, Tombstone 0xFFFF, Compaction, Forwarding Pointer, TOAST, NULL Bitmap, Endianness', view: 'l20' },
+      { term: 'Heap File, Sorted File, Hashed File, Clustering, Page Directory, System Catalog, sqlite_master, pg_class, Bootstrapping, FSM', view: 'l21' },
+      { term: 'Dense vs Sparse Index, Clustered vs Secondary, B+tree Fanout, Height, Classical B-tree, Write Tax, Partial Index', view: 'l22' },
+      { term: 'Copy-Up, Push-Up, Root Split, Redistribution, Borrow, Merge, Root Shrink, Bulk Loading, Fill Factor, Latch Crabbing', view: 'l23' },
+      { term: 'Static Hashing, Extendible Hashing, Global Depth, Local Depth, Linear Hashing, Leftmost Prefix, Covering Index, Index-Only Scan, Selectivity, Bitmap, GIN, GiST, EXPLAIN ANALYZE', view: 'l24' },
+      { term: 'Buffer Pool, Frame, Page Table, Pin Count, Dirty Bit, LRU, Clock Second-Chance, Sequential Flooding, LRU-2, 2Q, Ring Buffer, mmap CIDR', view: 'l25' },
+      { term: 'Volcano Iterator, Streaming vs Blocking, Vectorized SIMD, External Merge Sort, Two-Pass Limit B^2, Replacement Selection Snowplow, work_mem', view: 'l26' },
+      { term: 'Simulators: External Sort Calculator, Buffer Pool LRU Clock, Slotted Page Sandbox', view: 'labs' },
+      { term: 'Written End-Sem Exam Questions & Model Solutions (16 Qs)', view: 'exam' },
+      { term: 'Master Formula Sheet & Default Constants', view: 'formulas' },
+    ];
+
+    const searchInput = document.getElementById('global-search');
+    const searchResults = document.getElementById('search-results');
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.add('hidden');
+        searchResults.innerHTML = '';
+        return;
+      }
+      const hits = SEARCH_INDEX.filter((item) => item.term.toLowerCase().includes(q));
+      if (!hits.length) {
+        searchResults.innerHTML = `<div class="px-2 py-1.5 text-zinc-400">No matching concepts.</div>`;
+      } else {
+        searchResults.innerHTML = hits.map((h) => `
+          <button onclick="navigate('${h.view}'); document.getElementById('global-search').value=''; document.getElementById('search-results').classList.add('hidden');"
+            class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition block">
+            <div class="font-semibold text-indigo-600 dark:text-indigo-400">${VIEW_LABELS[h.view]}</div>
+            <div class="text-[11px] text-zinc-500 truncate">${h.term}</div>
+          </button>
+        `).join('');
+      }
+      searchResults.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 6. EXAM BANK INTERACTIVITY
+    // =========================================================================
+    function toggleSolution(id) {
+      const el = document.getElementById('sol-' + id);
+      const btn = document.getElementById('btn-sol-' + id);
+      if (!el) return;
+      const isHidden = el.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Show Model Solution ▾' : 'Hide Model Solution ▴';
+      if (!isHidden) renderMath(el);
+    }
+
+    function toggleAllSolutions(show) {
+      document.querySelectorAll('.exam-solution').forEach((el) => {
+        const id = el.id.replace('sol-', '');
+        const btn = document.getElementById('btn-sol-' + id);
+        if (show) {
+          el.classList.remove('hidden');
+          if (btn) btn.textContent = 'Hide Model Solution ▴';
+          renderMath(el);
+        } else {
+          el.classList.add('hidden');
+          if (btn) btn.textContent = 'Show Model Solution ▾';
+        }
+      });
+    }
+
+    function filterExam(group) {
+      document.querySelectorAll('.exam-filter-btn').forEach((b) => {
+        const active = b.dataset.filter === group;
+        b.className = `exam-filter-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition ${
+          active ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+        }`;
+      });
+      document.querySelectorAll('.exam-card').forEach((cardEl) => {
+        cardEl.classList.toggle('hidden', group !== 'ALL' && cardEl.dataset.group !== group);
+      });
+    }
+
+    // =========================================================================
+    // 7. SIMULATOR SWITCHER & SIMULATOR 1: EXTERNAL MERGE SORT
+    // =========================================================================
+    function switchSim(name) {
+      ['sort', 'buffer', 'slotted'].forEach((s) => {
+        document.getElementById('sim-panel-' + s).classList.toggle('hidden', s !== name);
+        const tab = document.getElementById('sim-tab-' + s);
+        tab.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
+          s === name ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+        }`;
+      });
+      renderMath(document.getElementById('content-root'));
+    }
+
+    function runSortCalc() {
+      const out = document.getElementById('sort-output');
+      if (!out) return;
+      const N = Math.max(1, parseInt(document.getElementById('sort-N').value, 10) || 1);
+      const B = Math.max(3, parseInt(document.getElementById('sort-B').value, 10) || 3);
+      const P = parseInt(document.getElementById('sort-P').value, 10) || 8;
+
+      const R0 = Math.ceil(N / B);
+      const fanIn = B - 1;
+      const mergePasses = R0 <= 1 ? 0 : Math.ceil(Math.log(R0) / Math.log(fanIn));
+      const totalPasses = 1 + mergePasses;
+      const totalIO = 2 * N * totalPasses;
+      const dataGB = ((N * P) / (1024 * 1024)).toFixed(3);
+      const ramMB = ((B * P) / 1024).toFixed(2);
+      const twoPassMaxPages = B * (B - 1);
+      const twoPassMaxGB = ((twoPassMaxPages * P) / (1024 * 1024)).toFixed(2);
+
+      // Pass-by-pass breakdown
+      let runs = R0;
+      const rows = [`<tr><td class="py-1.5 pr-3 font-mono">Pass 0 (Sort)</td><td class="py-1.5 pr-3 font-mono">${R0.toLocaleString()} runs</td><td class="py-1.5 pr-3 font-mono">${B.toLocaleString()} pages/run</td><td class="py-1.5 font-mono">${(2 * N).toLocaleString()} I/Os</td></tr>`];
+      let passNum = 1;
+      let runLen = B;
+      while (runs > 1) {
+        runs = Math.ceil(runs / fanIn);
+        runLen = Math.min(N, runLen * fanIn);
+        rows.push(`<tr><td class="py-1.5 pr-3 font-mono">Pass ${passNum} (Merge)</td><td class="py-1.5 pr-3 font-mono">${runs.toLocaleString()} runs</td><td class="py-1.5 pr-3 font-mono">≤ ${runLen.toLocaleString()} pages/run</td><td class="py-1.5 font-mono">${(2 * N).toLocaleString()} I/Os</td></tr>`);
+        passNum++;
+      }
+
+      out.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="text-[11px] text-zinc-500">Initial Runs ($R$)</div>
+            <div class="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400">${R0.toLocaleString()}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="text-[11px] text-zinc-500">Merge Fan-In ($B-1$)</div>
+            <div class="text-lg font-mono font-bold">${fanIn.toLocaleString()}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="text-[11px] text-zinc-500">Total Passes</div>
+            <div class="text-lg font-mono font-bold text-emerald-600 dark:text-emerald-400">${totalPasses} <span class="text-xs font-normal text-zinc-500">(1 + ${mergePasses})</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="text-[11px] text-zinc-500">Total Page I/Os</div>
+            <div class="text-lg font-mono font-bold text-amber-600 dark:text-amber-400">${totalIO.toLocaleString()}</div>
+          </div>
+        </div>
+        <div class="text-xs text-zinc-500 flex flex-wrap gap-x-4 gap-y-1">
+          <span>Table Size: <strong>${dataGB} GB</strong></span>
+          <span>Buffer RAM: <strong>${ramMB} MB</strong></span>
+          <span>Two-Pass Max Capacity ($B(B-1)$): <strong>${twoPassMaxPages.toLocaleString()} pages (${twoPassMaxGB} GB)</strong></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead><tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500"><th class="py-1.5 pr-3">Pass</th><th class="py-1.5 pr-3">Output Runs</th><th class="py-1.5 pr-3">Run Size</th><th class="py-1.5">Pass I/O</th></tr></thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">${rows.join('')}</tbody>
+          </table>
+        </div>
+      `;
+      renderMath(out);
+    }
+
+    // =========================================================================
+    // 8. SIMULATOR 2: BUFFER POOL (LRU & CLOCK)
+    // =========================================================================
+    function runBufferSim() {
+      const out = document.getElementById('buf-output');
+      if (!out) return;
+      const B = Math.min(12, Math.max(1, parseInt(document.getElementById('buf-B').value, 10) || 3));
+      const policy = document.getElementById('buf-policy').value;
+      const raw = document.getElementById('buf-seq').value;
+      const seq = raw.split(/[,\s]+/).map((s) => s.trim()).filter((s) => s !== '');
+
+      if (!seq.length) {
+        out.innerHTML = `<div class="text-xs text-zinc-500">Enter a comma-separated sequence of page IDs.</div>`;
+        return;
+      }
+
+      let hits = 0, misses = 0;
+      const rows = [];
+
+      if (policy === 'LRU') {
+        const frames = []; // ordered oldest (index 0) -> most recent (end)
+        seq.forEach((p, step) => {
+          const idx = frames.indexOf(p);
+          let status = '', evicted = '—';
+          if (idx !== -1) {
+            hits++;
+            status = 'HIT';
+            frames.splice(idx, 1);
+            frames.push(p);
+          } else {
+            misses++;
+            status = 'MISS';
+            if (frames.length >= B) {
+              evicted = frames.shift();
+            }
+            frames.push(p);
+          }
+          rows.push(`
+            <tr>
+              <td class="py-1.5 pr-3 font-mono">${step + 1}</td>
+              <td class="py-1.5 pr-3 font-mono font-bold">P${p}</td>
+              <td class="py-1.5 pr-3">${status === 'HIT' ? badge('HIT', 'emerald') : badge('MISS', 'rose')}</td>
+              <td class="py-1.5 pr-3 font-mono">[ ${frames.map((x) => 'P' + x).join(' , ')} ] <span class="text-[10px] text-zinc-400">(LRU→MRU)</span></td>
+              <td class="py-1.5 font-mono text-rose-500">${evicted === '—' ? '—' : 'P' + evicted}</td>
+            </tr>
+          `);
+        });
+      } else {
+        // Clock (Second-Chance)
+        const frames = Array.from({ length: B }, () => ({ page: null, u: 0 }));
+        let hand = 0;
+        seq.forEach((p, step) => {
+          const hitIdx = frames.findIndex((f) => f.page === p);
+          let status = '', evicted = '—';
+          if (hitIdx !== -1) {
+            hits++;
+            status = 'HIT';
+            frames[hitIdx].u = 1;
+          } else {
+            misses++;
+            status = 'MISS';
+            // Find empty or sweep clock
+            while (true) {
+              if (frames[hand].page === null) {
+                frames[hand] = { page: p, u: 1 };
+                hand = (hand + 1) % B;
+                break;
+              } else if (frames[hand].u === 1) {
+                frames[hand].u = 0;
+                hand = (hand + 1) % B;
+              } else {
+                evicted = frames[hand].page;
+                frames[hand] = { page: p, u: 1 };
+                hand = (hand + 1) % B;
+                break;
+              }
+            }
+          }
+          const frameStr = frames.map((f, i) => {
+            const ptr = i === hand ? '👉' : '';
+            return f.page === null ? `${ptr}F${i}:—` : `${ptr}F${i}:P${f.page}(u=${f.u})`;
+          }).join(' | ');
+          rows.push(`
+            <tr>
+              <td class="py-1.5 pr-3 font-mono">${step + 1}</td>
+              <td class="py-1.5 pr-3 font-mono font-bold">P${p}</td>
+              <td class="py-1.5 pr-3">${status === 'HIT' ? badge('HIT', 'emerald') : badge('MISS', 'rose')}</td>
+              <td class="py-1.5 pr-3 font-mono text-[11px]">${frameStr}</td>
+              <td class="py-1.5 font-mono text-rose-500">${evicted === '—' ? '—' : 'P' + evicted}</td>
+            </tr>
+          `);
+        });
+      }
+
+      const ratio = ((hits / seq.length) * 100).toFixed(1);
+      out.innerHTML = `
+        <div class="flex flex-wrap gap-3 text-xs font-mono">
+          ${badge('Accesses: ' + seq.length, 'zinc')}
+          ${badge('Hits: ' + hits, 'emerald')}
+          ${badge('Misses: ' + misses, 'rose')}
+          ${badge('Hit Ratio: ' + ratio + '%', 'indigo')}
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-1.5 pr-3">#</th><th class="py-1.5 pr-3">Req</th><th class="py-1.5 pr-3">Result</th><th class="py-1.5 pr-3">Frames State ${policy === 'CLOCK' ? '(👉 = Clock Hand)' : ''}</th><th class="py-1.5">Evicted</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">${rows.join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. SIMULATOR 3: 4096-BYTE SLOTTED PAGE SANDBOX
+    // =========================================================================
+    const SP_PAGE_SIZE = 4096;
+    const SP_HEADER = 4;
+    const SP_SLOT_SIZE = 4;
+    let spState = null;
+
+    function spInitDefault() {
+      spState = {
+        freeEnd: SP_PAGE_SIZE,
+        slots: [], // { label, offset, len, deleted }
+      };
+      spInsertInternal('Rec A', 420);
+      spInsertInternal('Rec B', 640);
+      spInsertInternal('Rec C', 360);
+    }
+
+    function spInsertInternal(label, size) {
+      const dirEnd = SP_HEADER + (spState.slots.length + 1) * SP_SLOT_SIZE;
+      const contigFree = spState.freeEnd - dirEnd;
+      if (size > contigFree) return false;
+      const newOffset = spState.freeEnd - size;
+      spState.slots.push({ label, offset: newOffset, len: size, deleted: false });
+      spState.freeEnd = newOffset;
+      return true;
+    }
+
+    function spMsg(text, ok = true) {
+      const el = document.getElementById('sp-msg');
+      if (!el) return;
+      el.textContent = text;
+      el.className = `text-xs font-mono p-2.5 rounded-lg ${ok ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'}`;
+    }
+
+    function spInsert() {
+      const name = (document.getElementById('sp-name').value || 'Rec').trim();
+      const size = Math.max(8, parseInt(document.getElementById('sp-size').value, 10) || 100);
+      if (spInsertInternal(name, size)) {
+        const sid = spState.slots.length - 1;
+        spMsg(`Inserted "${name}" (${size}B) at RID=(Page 0, Slot ${sid}), offset=${spState.slots[sid].offset}.`, true);
+        // Auto-increment default label
+        document.getElementById('sp-name').value = 'Rec ' + String.fromCharCode(65 + (spState.slots.length % 26));
+      } else {
+        spMsg(`Not enough contiguous free space for ${size}B! Try clicking "Compact Page" to reclaim dead space.`, false);
+      }
+      spRender();
+    }
+
+    function spDelete(slotId) {
+      const s = spState.slots[slotId];
+      if (!s || s.deleted) return;
+      s.deleted = true;
+      spMsg(`Deleted Slot ${slotId} ("${s.label}"). Marked as 0xFFFF tombstone; ${s.len}B is now fragmented dead space. Slot numbers unchanged!`, true);
+      spRender();
+    }
+
+    function spCompact() {
+      let cursor = SP_PAGE_SIZE;
+      let reclaimed = 0;
+      spState.slots.forEach((s) => {
+        if (s.deleted) {
+          reclaimed += s.len;
+          s.len = 0;
+          s.offset = 0xFFFF;
+        }
+      });
+      // Slide all live records contiguously to page end WITHOUT changing slot indices!
+      spState.slots.forEach((s) => {
+        if (!s.deleted) {
+          cursor -= s.len;
+          s.offset = cursor;
+        }
+      });
+      spState.freeEnd = cursor;
+      spMsg(`Compaction complete! Reclaimed ${reclaimed}B of dead space. free_end = ${spState.freeEnd}. All live RIDs (slot numbers) remain intact!`, true);
+      spRender();
+    }
+
+    function spReset() {
+      spInitDefault();
+      spMsg('Reset 4096B page to initial 3 live records (A, B, C).', true);
+      spRender();
+    }
+
+    function spRender() {
+      if (!spState) spInitDefault();
+      const out = document.getElementById('sp-output');
+      if (!out) return;
+
+      const headerAndSlots = SP_HEADER + spState.slots.length * SP_SLOT_SIZE;
+      const contigFree = Math.max(0, spState.freeEnd - headerAndSlots);
+      const liveBytes = spState.slots.filter((s) => !s.deleted).reduce((a, b) => a + b.len, 0);
+      const deadBytes = Math.max(0, (SP_PAGE_SIZE - spState.freeEnd) - liveBytes);
+
+      const pctDir = Math.max(3, (headerAndSlots / SP_PAGE_SIZE) * 100);
+      const pctFree = (contigFree / SP_PAGE_SIZE) * 100;
+      const pctDead = (deadBytes / SP_PAGE_SIZE) * 100;
+      const pctLive = (liveBytes / SP_PAGE_SIZE) * 100;
+
+      out.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+          <div class="p-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">Header+Slots: <strong>${headerAndSlots}B</strong></div>
+          <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">Contig Free: <strong>${contigFree}B</strong></div>
+          <div class="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">Dead Space: <strong>${deadBytes}B</strong></div>
+          <div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">free_end: <strong>${spState.freeEnd}</strong></div>
+        </div>
+
+        <!-- Visual Page Memory Bar -->
+        <div>
+          <div class="text-[11px] font-mono text-zinc-500 mb-1 flex justify-between"><span>Offset 0 (Top)</span><span>4096B Page Layout</span><span>Offset 4096 (Bottom)</span></div>
+          <div class="h-8 w-full rounded-xl overflow-hidden flex border border-zinc-300 dark:border-zinc-700 text-[10px] font-mono font-bold text-white">
+            <div style="width:${pctDir}%" class="bg-sky-600 flex items-center justify-center truncate px-1" title="Header + Slot Directory">Dir</div>
+            <div style="width:${pctFree}%" class="bg-amber-400 text-amber-950 flex items-center justify-center truncate px-1" title="Contiguous Free Space">Free (${contigFree}B)</div>
+            ${deadBytes > 0 ? `<div style="width:${pctDead}%" class="bg-rose-500 flex items-center justify-center truncate px-1" title="Fragmented Dead Space">Dead (${deadBytes}B)</div>` : ''}
+            <div style="width:${pctLive}%" class="bg-emerald-600 flex items-center justify-center truncate px-1" title="Live Records">Live (${liveBytes}B)</div>
+          </div>
+        </div>
+
+        <!-- Slot Directory Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                <th class="py-1.5 pr-3">RID</th><th class="py-1.5 pr-3">Label</th><th class="py-1.5 pr-3">Slot Entry (offset, len)</th><th class="py-1.5 pr-3">Status</th><th class="py-1.5">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+              ${spState.slots.map((s, i) => `
+                <tr>
+                  <td class="py-1.5 pr-3 font-bold">(0, ${i})</td>
+                  <td class="py-1.5 pr-3">${s.label}</td>
+                  <td class="py-1.5 pr-3">${s.deleted ? '(0xFFFF, 0)' : `(${s.offset}, ${s.len})`}</td>
+                  <td class="py-1.5 pr-3">${s.deleted ? badge('TOMBSTONE', 'rose') : badge('LIVE', 'emerald')}</td>
+                  <td class="py-1.5">${s.deleted ? '<span class="text-zinc-400">—</span>' : `<button onclick="spDelete(${i})" class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 hover:bg-rose-200 transition">Delete</button>`}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      navigate('overview');
+      // Ensure KaTeX runs once defer scripts finish loading
+      window.addEventListener('load', () => renderMath(document.getElementById('content-root')));
+    });
+  </script>
+</body>
+</html>

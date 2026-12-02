@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSL303 / MAL505 DBMS — End-Semester Practice Paper &amp; Complete Solutions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar and print refinements */
+    @media print {
+      .no-print { display: none !important; }
+      .solution-body { display: block !important; }
+      body { background: white !important; color: black !important; }
+      .q-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #d1d5db !important; }
+    }
+    .code-scroll::-webkit-scrollbar { height: 6px; }
+    .code-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2.5 text-sm font-medium shadow-xl transition-all">
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white border-b border-indigo-800/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30">Indian Institute of Technology Bhilai</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">2026-27-M Semester</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            Database Management Systems
+          </h1>
+          <p class="text-indigo-200 text-sm sm:text-base font-medium">
+            CSL303 / MAL505 / CS254 &bull; End-Semester Practice Paper &amp; Detailed Solution Key
+          </p>
+          <p class="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
+            Complete question-by-question solutions covering Lectures 1–14 (Section A, 49 marks) and Lectures 15–28 (Section B, 91 marks) — Total Indicative Marks: 140.
+          </p>
+        </div>
+
+        <!-- Quick Stats & Actions -->
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 no-print">
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 backdrop-blur rounded-2xl p-3 border border-white/10">
+            <div>
+              <div class="text-lg font-bold text-white">20</div>
+              <div class="text-[11px] text-indigo-200">Questions</div>
+            </div>
+            <div class="border-x border-white/15 px-2">
+              <div class="text-lg font-bold text-emerald-300">140</div>
+              <div class="text-[11px] text-indigo-200">Marks</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-amber-300">L1–28</div>
+              <div class="text-[11px] text-indigo-200">Full Scope</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="themeToggle" class="flex-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
+            </button>
+            <button onclick="window.print()" class="flex-1 px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+              <span>🖨️</span> Print / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Control Bar -->
+  <nav class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Section Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="filterSection('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">All (Q1–Q20)</button>
+          <button onclick="filterSection('A')" data-filter="A" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Section A: L1–14 (49m)</button>
+          <button onclick="filterSection('B')" data-filter="B" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Section B: L15–28 (91m)</button>
+        </div>
+
+        <!-- Search & Global Collapse -->
+        <div class="flex items-center gap-2 flex-1 md:max-w-md">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" placeholder="Search topic (e.g. BCNF, Clock, B+tree, Grace)..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+          </div>
+          <button id="toggleAllBtn" onclick="toggleAllSolutions()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition">
+            Hide All Solutions
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Jump Question Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 code-scroll">
+        <span class="text-[11px] font-semibold text-slate-400 uppercase mr-1 shrink-0">Jump:</span>
+        <div id="jumpPills" class="flex items-center gap-1"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- ==================== SECTION A ==================== -->
+    <section id="section-A" data-section="A" class="space-y-6">
+      <div class="flex items-center justify-between border-b-2 border-indigo-500/30 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Section A &bull; Lectures 1–14</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Relational Model, Algebra, SQL, Transactions &amp; ER Design</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold shrink-0">49 Marks</span>
+      </div>
+
+      <!-- QUESTION 1 -->
+      <article id="q1" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q1</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Integrity Constraints &amp; Referential Actions</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">5 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
+            <p>The schema is <code class="font-mono text-xs bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 rounded">dept(<u>dname</u>)</code>, <code class="font-mono text-xs bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 rounded">student(<u>sid</u>, name NOT NULL, dname)</code> with <code class="font-mono text-xs">dname</code> a foreign key to <code class="font-mono text-xs">dept</code> declared <code class="font-mono text-xs">ON DELETE SET NULL</code>, and <code class="font-mono text-xs bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 rounded">takes(<u>sid, cid</u>, grade)</code> with <code class="font-mono text-xs">sid</code> a foreign key to <code class="font-mono text-xs">student</code> declared <code class="font-mono text-xs">ON DELETE CASCADE</code> (no <code class="font-mono text-xs">ON UPDATE</code> clause).</p>
+            <p>Current rows: <strong>dept</strong> = {CSE, EE}; <strong>student</strong> = {(1, Asha, CSE), (2, Ravi, EE), (3, Meera, CSE)}; <strong>takes</strong> = {(1, DB, A), (1, OS, B), (2, DB, C)}.</p>
+            <p>Each operation below is applied <em>separately</em> to these rows. Say whether it succeeds, which constraint decides, and exactly which rows change:</p>
+            <p class="font-medium">(i) insert student (2, Kiran, ME) &nbsp; (ii) insert takes (4, DB, A) &nbsp; (iii) delete student 1 &nbsp; (iv) delete dept EE &nbsp; (v) insert takes (3, NULL, B) &nbsp; (vi) change student 2's sid to 5.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 1</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                  <th class="p-2.5 font-bold">Operation</th>
+                  <th class="p-2.5 font-bold">Outcome</th>
+                  <th class="p-2.5 font-bold">Deciding Constraint</th>
+                  <th class="p-2.5 font-bold">Exact Rows Changed</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="p-2.5 font-mono">(i) insert student (2, Kiran, ME)</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold">Fails</span></td>
+                  <td class="p-2.5">Violates <strong>PK</strong> on <code class="font-mono">student(sid)</code> (sid=2 already exists) <strong>AND</strong> violates <strong>FK</strong> <code class="font-mono">student(dname) → dept(dname)</code> ('ME' not in dept).</td>
+                  <td class="p-2.5 text-slate-500">None</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono">(ii) insert takes (4, DB, A)</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold">Fails</span></td>
+                  <td class="p-2.5">Violates <strong>FK</strong> <code class="font-mono">takes(sid) → student(sid)</code> (no student has sid=4).</td>
+                  <td class="p-2.5 text-slate-500">None</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono">(iii) delete student 1</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-semibold">Succeeds</span></td>
+                  <td class="p-2.5"><strong>FK</strong> <code class="font-mono">takes(sid) → student(sid)</code> with <code class="font-mono">ON DELETE CASCADE</code>.</td>
+                  <td class="p-2.5">Deleted from <code class="font-mono">student</code>: <code class="font-mono">(1, Asha, CSE)</code>.<br>Cascade-deleted from <code class="font-mono">takes</code>: <code class="font-mono">(1, DB, A)</code> and <code class="font-mono">(1, OS, B)</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono">(iv) delete dept EE</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-semibold">Succeeds</span></td>
+                  <td class="p-2.5"><strong>FK</strong> <code class="font-mono">student(dname) → dept(dname)</code> with <code class="font-mono">ON DELETE SET NULL</code>.</td>
+                  <td class="p-2.5">Deleted from <code class="font-mono">dept</code>: <code class="font-mono">(EE)</code>.<br>Updated in <code class="font-mono">student</code>: <code class="font-mono">(2, Ravi, EE) → (2, Ravi, NULL)</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono">(v) insert takes (3, NULL, B)</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold">Fails</span></td>
+                  <td class="p-2.5">Violates <strong>Entity Integrity / Primary Key</strong> on <code class="font-mono">takes(sid, cid)</code> — no attribute of a PK can be NULL.</td>
+                  <td class="p-2.5 text-slate-500">None</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-mono">(vi) update student 2's sid to 5</td>
+                  <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold">Fails</span></td>
+                  <td class="p-2.5">Violates <strong>FK</strong> <code class="font-mono">takes(sid) → student(sid)</code>. With no <code class="font-mono">ON UPDATE</code> clause, the default is <code class="font-mono">NO ACTION / RESTRICT</code>, and <code class="font-mono">(2, DB, C)</code> in <code class="font-mono">takes</code> references sid=2.</td>
+                  <td class="p-2.5 text-slate-500">None</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 2 -->
+      <article id="q2" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q2</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Relational Algebra: Division, Outer Joins &amp; Set Operations</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-3">
+            <p>Instance: <strong>Student</strong> = {(s1,Asha,H1), (s2,Ravi,H2), (s3,Meera,H1), (s4,John,H3), (s5,Tara,H2)}; <strong>Enrolled</strong> = {(s1,DB), (s1,OS), (s1,CN), (s2,DB), (s2,OS), (s3,DB), (s3,CN), (s4,ML)}; <strong>Offered</strong> = {(DB,CSE), (OS,CSE), (CN,CSE), (ML,DSAI)}.</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>(a) [2m]</strong> Evaluate <code class="font-mono">Enrolled ÷ π<sub>course</sub>(σ<sub>dept='CSE'</sub>(Offered))</code> and state in words what it returns. Then <code class="font-mono">(AI, CSE)</code> is added to Offered (nobody enrolled). What does it return now, and why?</li>
+              <li><strong>(b) [1m]</strong> How many tuples are in <code class="font-mono">Student LEFT OUTER NATURAL JOIN Enrolled</code>, and which contain a NULL?</li>
+              <li><strong>(c) [2m]</strong> Compare <code class="font-mono">E1 = π<sub>sid</sub>(σ<sub>course='DB'</sub>(Enrolled)) ∩ π<sub>sid</sub>(σ<sub>course='OS'</sub>(Enrolled))</code> and <code class="font-mono">E2 = π<sub>sid</sub>(σ<sub>course='DB' ∧ course='OS'</sub>(Enrolled))</code>.</li>
+              <li><strong>(d) [1m]</strong> Write a relational-algebra expression for the names of students enrolled in no CSE course, and evaluate it.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 2</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4 leading-relaxed">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Relational Division</h4>
+            <p class="mt-1">The divisor <code class="font-mono">π<sub>course</sub>(σ<sub>dept='CSE'</sub>(Offered)) = {DB, OS, CN}</code>. Only <code class="font-mono">s1</code> is paired with all three courses in <code class="font-mono">Enrolled</code>.</p>
+            <p class="mt-1"><strong>Result:</strong> <code class="font-mono font-bold">{ (s1) }</code>. <strong>In words:</strong> The <code class="font-mono">sid</code>s of students enrolled in <em>every</em> course offered by the CSE department.</p>
+            <p class="mt-1"><strong>After adding (AI, CSE):</strong> The divisor becomes <code class="font-mono">{DB, OS, CN, AI}</code>. Since no student is enrolled in AI, no <code class="font-mono">sid</code> is paired with every course in the divisor, so the expression returns the <strong>empty set <code class="font-mono">∅</code></strong>.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Left Outer Natural Join</h4>
+            <p class="mt-1">Matched tuples: <code class="font-mono">s1</code> (3), <code class="font-mono">s2</code> (2), <code class="font-mono">s3</code> (2), <code class="font-mono">s4</code> (1) = 8 tuples. Unmatched student <code class="font-mono">s5</code> contributes 1 NULL-padded tuple.</p>
+            <p class="mt-1"><strong>Total tuples: 9.</strong> Tuple containing NULL: <code class="font-mono font-bold">(s5, Tara, H2, NULL)</code>.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) Equivalence of E1 and E2</h4>
+            <p class="mt-1"><strong>E1:</strong> <code class="font-mono">{s1, s2, s3} ∩ {s1, s2} = <strong>{s1, s2}</strong></code>. &nbsp;|&nbsp; <strong>E2:</strong> <code class="font-mono"><strong>∅</strong></code> (empty set).</p>
+            <p class="mt-1"><strong>Explanation:</strong> They are <strong>not equivalent</strong>. <code class="font-mono">E1</code> finds students having a row with DB and a (separate) row with OS, then intersects the student IDs. <code class="font-mono">E2</code> tests <code class="font-mono">course='DB' ∧ course='OS'</code> on a <em>single tuple</em> at a time; because <code class="font-mono">course</code> is atomic, it can never hold two different values simultaneously, so selection yields <code class="font-mono">∅</code>.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(d) Students Enrolled in No CSE Course</h4>
+            <p class="mt-1 font-mono text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 p-3 rounded-xl">π<sub>name</sub>( ( π<sub>sid</sub>(Student) − π<sub>sid</sub>(Enrolled ⋈ σ<sub>dept='CSE'</sub>(Offered)) ) ⋈ Student )</p>
+            <p class="mt-1"><em>Note:</em> Subtracting <code class="font-mono">sid</code> before projecting <code class="font-mono">name</code> avoids erroneously dropping a student who shares a name with a CSE-enrolled student. <code class="font-mono">{s1..s5} − {s1, s2, s3} = {s4, s5}</code>.</p>
+            <p class="mt-1"><strong>Result:</strong> <code class="font-mono font-bold">{ (John), (Tara) }</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 3 -->
+      <article id="q3" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q3</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">SQL Joins, Grouping, NULLs &amp; Set Operations</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">8 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+            <p><strong>book(bid, title, genre):</strong> (1, Dune, SF), (2, Emma, Classic), (3, Ubik, SF), (4, Kim, NULL).<br>
+            <strong>loan(lid, bid, member, days):</strong> (10, 1, m1, 5), (11, 1, m2, NULL), (12, 3, m1, 12), (13, 1, m1, 7), (14, 9, m3, 3).</p>
+            <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm font-mono">
+              <li>(a) [2m] SELECT COUNT(*) FROM book b [JOIN | LEFT JOIN | FULL JOIN] loan l ON b.bid = l.bid;</li>
+              <li>(b) [3m] SELECT genre, COUNT(*), COUNT(l.lid), COUNT(DISTINCT l.member), SUM(l.days) FROM book b LEFT JOIN loan l ON b.bid = l.bid GROUP BY genre;</li>
+              <li>(c) [1m] SELECT member, COUNT(*) FROM loan WHERE days > 4 GROUP BY member HAVING COUNT(*) >= 2;</li>
+              <li>(d) [2m] SELECT genre FROM book EXCEPT SELECT b.genre FROM book b JOIN loan l USING (bid); (and row count with UNION ALL)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 3</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Join Row Counts</h4>
+            <p class="mt-1">Matched pairs: <code class="font-mono">bid=1</code> matches 3 loans (10, 11, 13); <code class="font-mono">bid=3</code> matches 1 loan (12) &rarr; <strong>4 matches</strong>. Unmatched books: <code class="font-mono">bid=2, 4</code> (2 rows). Unmatched loan: <code class="font-mono">lid=14</code> (1 row).</p>
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">
+              <li><strong>JOIN (INNER):</strong> <code class="font-mono font-bold">4</code></li>
+              <li><strong>LEFT JOIN:</strong> <code class="font-mono font-bold">6</code> (4 matches + 2 unmatched books)</li>
+              <li><strong>FULL JOIN:</strong> <code class="font-mono font-bold">7</code> (4 matches + 2 unmatched books + 1 dangling loan)</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Grouped Aggregation over LEFT JOIN</h4>
+            <div class="overflow-x-auto mt-2">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                    <th class="p-2">genre</th><th class="p-2">COUNT(*)</th><th class="p-2">COUNT(l.lid)</th><th class="p-2">COUNT(DISTINCT l.member)</th><th class="p-2">SUM(l.days)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="p-2">SF</td><td class="p-2">4</td><td class="p-2">4</td><td class="p-2">2 (m1, m2)</td><td class="p-2">24 (5+7+12)</td></tr>
+                  <tr><td class="p-2">Classic</td><td class="p-2">1</td><td class="p-2">0</td><td class="p-2">0</td><td class="p-2">NULL</td></tr>
+                  <tr><td class="p-2">NULL</td><td class="p-2">1</td><td class="p-2">0</td><td class="p-2">0</td><td class="p-2">NULL</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400">Justification: <code class="font-mono">GROUP BY</code> places all NULL genres into their own group. For unmatched rows (<code class="font-mono">Classic</code>, <code class="font-mono">NULL</code>), <code class="font-mono">COUNT(*)</code> counts the padded row (1), while column-specific aggregates ignore NULLs (yielding 0 for COUNT and NULL for SUM).</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) WHERE + GROUP BY + HAVING</h4>
+            <p class="mt-1"><code class="font-mono">WHERE days &gt; 4</code> keeps lids 10 (m1, 5), 12 (m1, 12), 13 (m1, 7). Lid 11 (<code class="font-mono">NULL &gt; 4 → UNKNOWN</code>) and lid 14 (<code class="font-mono">3 &gt; 4 → FALSE</code>) are discarded. Grouping leaves <code class="font-mono">m1</code> with count 3 &ge; 2.</p>
+            <p class="mt-1"><strong>Output:</strong> <code class="font-mono font-bold">(m1, 3)</code>.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(d) EXCEPT vs UNION ALL</h4>
+            <p class="mt-1">Left set = <code class="font-mono">{SF, Classic, NULL}</code>; Right set (genres of borrowed books) = <code class="font-mono">{SF}</code>. <code class="font-mono">EXCEPT</code> removes duplicates and subtracts: <strong>Output: <code class="font-mono">Classic</code>, <code class="font-mono">NULL</code> (2 rows)</strong>.</p>
+            <p class="mt-1">With <code class="font-mono">UNION ALL</code> (no deduplication): Left returns 4 rows (<code class="font-mono">book</code> has 4 rows) + Right returns 4 rows (the 4 inner-join rows) = <strong>8 rows</strong>.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 4 -->
+      <article id="q4" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q4</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">ALL/ANY Empty Subqueries, Division, Window LAG &amp; NULL Averages</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">8 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p>Using the library tables from Q3:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>(a) [2m]</strong> Member <code class="font-mono">m9</code> has no loans. Evaluate <code class="font-mono">SELECT title FROM book WHERE bid &gt; ALL (SELECT bid FROM loan WHERE member='m9')</code> and the same with <code class="font-mono">ANY</code>.</li>
+              <li><strong>(b) [2m]</strong> State in one sentence what the double-<code class="font-mono">NOT EXISTS</code> query computes, and give its output.</li>
+              <li><strong>(c) [2m]</strong> Evaluate <code class="font-mono">SELECT member, lid, days - LAG(days) OVER (PARTITION BY member ORDER BY lid) FROM loan;</code></li>
+              <li><strong>(d) [2m]</strong> Evaluate <code class="font-mono">SELECT AVG(days), AVG(COALESCE(days, 0)), SUM(days)/COUNT(*) FROM loan;</code> and explain why the three values differ.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 4</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Empty Subquery with ALL vs ANY</h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>With <code class="font-mono">&gt; ALL (∅)</code>:</strong> Returns <strong>all 4 titles: <code class="font-mono">Dune, Emma, Ubik, Kim</code></strong>. Universal quantification over an empty set is vacuously TRUE (no counterexample exists).</li>
+              <li><strong>With <code class="font-mono">&gt; ANY (∅)</code>:</strong> Returns <strong>0 rows (empty set)</strong>. Existential quantification over an empty set is FALSE (no element exists to satisfy the comparison).</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Double NOT EXISTS (Relational Division)</h4>
+            <p class="mt-1"><strong>Meaning:</strong> It finds every member (who has at least one loan) who has borrowed <em>every</em> Science Fiction (<code class="font-mono">'SF'</code>) book.</p>
+            <p class="mt-1"><strong>Output:</strong> <code class="font-mono font-bold">(m1)</code> (since SF books are bids 1 &amp; 3, and only <code class="font-mono">m1</code> loaned both).</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) Window Function <code class="font-mono">LAG(days)</code></h4>
+            <div class="overflow-x-auto mt-1.5">
+              <table class="w-full max-w-md text-left border-collapse text-xs sm:text-sm font-mono">
+                <thead><tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700"><th class="p-2">member</th><th class="p-2">lid</th><th class="p-2">days - LAG(days)</th></tr></thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td class="p-2">m1</td><td class="p-2">10</td><td class="p-2">NULL <span class="text-slate-400">(5 - NULL)</span></td></tr>
+                  <tr><td class="p-2">m1</td><td class="p-2">12</td><td class="p-2">7 <span class="text-slate-400">(12 - 5)</span></td></tr>
+                  <tr><td class="p-2">m1</td><td class="p-2">13</td><td class="p-2">-5 <span class="text-slate-400">(7 - 12)</span></td></tr>
+                  <tr><td class="p-2">m2</td><td class="p-2">11</td><td class="p-2">NULL <span class="text-slate-400">(NULL - NULL)</span></td></tr>
+                  <tr><td class="p-2">m3</td><td class="p-2">14</td><td class="p-2">NULL <span class="text-slate-400">(3 - NULL)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(d) Three Expressions for Average Days</h4>
+            <p class="mt-1">Values of <code class="font-mono">days</code>: <code class="font-mono">{5, NULL, 12, 7, 3}</code> &rarr; <code class="font-mono">SUM = 27</code>, <code class="font-mono">COUNT(days) = 4</code>, <code class="font-mono">COUNT(*) = 5</code>.</p>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><code class="font-mono">AVG(days)</code> = <code class="font-mono font-bold">6.75</code> (<code class="font-mono">27 / 4</code> — ignores NULL in both sum and denominator).</li>
+              <li><code class="font-mono">AVG(COALESCE(days, 0))</code> = <code class="font-mono font-bold">5.4</code> (<code class="font-mono">27 / 5</code> — replaces NULL with 0, so denominator becomes 5; <code class="font-mono">AVG</code> returns numeric/float).</li>
+              <li><code class="font-mono">SUM(days)/COUNT(*)</code> = <code class="font-mono font-bold">5</code> in PostgreSQL/SQLite (<code class="font-mono">27 / 5</code> performs <strong>integer division</strong> and truncates the fractional part <code class="font-mono">.4</code> because both <code class="font-mono">SUM(int)</code> and <code class="font-mono">COUNT(*)</code> are integers!).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 5 -->
+      <article id="q5" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q5</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">SQL Injection &amp; Updatable Views (WITH CHECK OPTION)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p><strong>(a) [3m]</strong> <code class="font-mono">q = "SELECT * FROM users WHERE name = '" + n + "' AND pin = " + p</code>. Show actual SQL and output for (i) <code class="font-mono">n = admin' --, p = 0</code> and (ii) <code class="font-mono">n = x, p = 0 OR 1=1</code>. Explain why parameterized queries defeat both.</p>
+            <p><strong>(b) [3m]</strong> <code class="font-mono">CREATE VIEW cheap AS SELECT pid, name, price FROM product WHERE price &lt; 500 WITH CHECK OPTION;</code> Evaluate (i) insert (5,'Pen',300); (ii) insert (6,'Bag',800); (iii) UPDATE cheap SET price=600 WHERE pid=5; (iv) UPDATE cheap SET price=100 WHERE price&gt;=500. Why can't a GROUP BY view accept inserts?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 5</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) SQL Injection</h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1.5">
+              <li><strong>(i)</strong> Runs: <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">SELECT * FROM users WHERE name = 'admin' --' AND pin = 0</code>. The <code class="font-mono">--</code> comments out the PIN check, returning <strong>admin's row</strong> without knowing the PIN.</li>
+              <li><strong>(ii)</strong> Runs: <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">SELECT * FROM users WHERE name = 'x' AND pin = 0 OR 1=1</code>. Since <code class="font-mono">AND</code> binds tighter than <code class="font-mono">OR</code>, this is <code class="font-mono">(name='x' AND pin=0) OR TRUE</code>, returning <strong>every row in users</strong>.</li>
+              <li><strong>Why parameterized queries defeat both:</strong> The DBMS parses and compiles the SQL template with placeholders (<code class="font-mono">%s</code> / <code class="font-mono">?</code>) <em>before</em> binding user inputs. Parameters are transmitted strictly as literal data values, never re-parsed as SQL syntax/keywords (<code class="font-mono">--</code>, <code class="font-mono">OR</code>, quotes lose all syntactic meaning).</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Views with <code class="font-mono">WITH CHECK OPTION</code></h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>(i)</strong> <strong>Succeeds.</strong> <code class="font-mono">300 &lt; 500</code> satisfies the view condition; inserts <code class="font-mono">(5, 'Pen', 300)</code> into <code class="font-mono">product</code>.</li>
+              <li><strong>(ii)</strong> <strong>Fails.</strong> <code class="font-mono">800 &lt; 500</code> is false; rejected by <code class="font-mono">WITH CHECK OPTION</code>.</li>
+              <li><strong>(iii)</strong> <strong>Fails.</strong> Updating price to 600 would make the row disappear from <code class="font-mono">cheap</code>; rejected by <code class="font-mono">WITH CHECK OPTION</code>.</li>
+              <li><strong>(iv)</strong> <strong>Succeeds (0 rows updated).</strong> The view <code class="font-mono">cheap</code> contains only rows with <code class="font-mono">price &lt; 500</code>, so <code class="font-mono">WHERE price &gt;= 500</code> matches no rows in the view.</li>
+              <li><strong>Why GROUP BY views cannot accept inserts:</strong> Each row in a grouped view summarizes multiple underlying base rows. There is no unique inverse mapping to determine how many base rows to insert or what values non-grouped/aggregated columns should take.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 6 -->
+      <article id="q6" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q6</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">PostgreSQL Isolation Levels &amp; Autocommit Crash</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+            <p><strong>(a) [4m]</strong> In PostgreSQL, <code class="font-mono">acc</code> has <code class="font-mono">(1, 100)</code>. T1 reads at t=1, T2 updates bal=150 at t=2, T1 reads at t=3, T2 commits at t=4, T1 reads at t=5, T1 executes <code class="font-mono">UPDATE acc SET bal = bal + 10; COMMIT</code> at t=6. Give each SELECT result and final balance under (i) READ COMMITTED and (ii) REPEATABLE READ.</p>
+            <p><strong>(b) [2m]</strong> A Python program in autocommit mode transfers money with two UPDATEs and crashes between them. What state is the DB in, and what is the fix?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 6</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                  <th class="p-2.5">Step</th>
+                  <th class="p-2.5">READ COMMITTED</th>
+                  <th class="p-2.5">REPEATABLE READ (PostgreSQL MVCC/SI)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-2.5 font-mono">t=1 SELECT bal</td><td class="p-2.5 font-mono font-bold">100</td><td class="p-2.5 font-mono font-bold">100</td></tr>
+                <tr><td class="p-2.5 font-mono">t=3 SELECT bal (T2 uncommitted)</td><td class="p-2.5 font-mono font-bold">100 <span class="font-sans font-normal text-slate-500">(no dirty reads)</span></td><td class="p-2.5 font-mono font-bold">100 <span class="font-sans font-normal text-slate-500">(no dirty reads)</span></td></tr>
+                <tr><td class="p-2.5 font-mono">t=5 SELECT bal (T2 committed)</td><td class="p-2.5 font-mono font-bold text-amber-600 dark:text-amber-400">150 <span class="font-sans font-normal text-slate-500">(fresh statement snapshot)</span></td><td class="p-2.5 font-mono font-bold text-indigo-600 dark:text-indigo-400">100 <span class="font-sans font-normal text-slate-500">(tx snapshot fixed at t=1)</span></td></tr>
+                <tr><td class="p-2.5 font-mono">t=6 UPDATE bal=bal+10; COMMIT</td><td class="p-2.5">Reads committed 150, writes <strong>160</strong>, commits.</td><td class="p-2.5 text-rose-600 dark:text-rose-400 font-medium"><strong>Aborts T1!</strong> (<code class="font-mono text-xs">ERROR: could not serialize access due to concurrent update</code> — first-committer-wins).</td></tr>
+                <tr class="bg-slate-50 dark:bg-slate-800/50"><td class="p-2.5 font-bold">Final Balance</td><td class="p-2.5 font-mono font-extrabold text-emerald-600 dark:text-emerald-400">160</td><td class="p-2.5 font-mono font-extrabold text-emerald-600 dark:text-emerald-400">150</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Autocommit Crash &amp; Fix</h4>
+            <p class="mt-1"><strong>State:</strong> Inconsistent (violates Atomicity). The first <code class="font-mono">UPDATE</code> (debit) was committed immediately, while the second (credit) never ran — money is lost.</p>
+            <p class="mt-1"><strong>Fix:</strong> Turn off autocommit and wrap both updates in one explicit transaction (<code class="font-mono">BEGIN ... COMMIT</code>, or <code class="font-mono">with conn:</code> in psycopg/sqlite3) so a crash before commit triggers an automatic rollback of the debit.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 7 -->
+      <article id="q7" data-section="A" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Q7</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">EER Modeling, Relational Mapping &amp; ISA Methods</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">10 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p>Event-ticketing site: <strong>Venues</strong> (id, name, city); <strong>Seats</strong> identified by (section, seat_no) within a venue; <strong>Events</strong> (id, title, date) held at 1 venue and organized by 1+ organizers; <strong>Tickets</strong> sell 1 seat of the event's venue, for 1 event, to 1 customer (seat sold at most once per event); <strong>Person</strong> (email, name) may be a customer, an organizer (with GST no), or both.</p>
+            <p><strong>(a) [4m]</strong> Draw the ER diagram. &nbsp; <strong>(b) [4m]</strong> Map to relations preventing double-selling and wrong-venue seats via keys/FKs. &nbsp; <strong>(c) [2m]</strong> Which ISA mapping method is invalid and why?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 7</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-5">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white mb-2">(a) Chen-Style EER Diagram</h4>
+            <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+              <svg viewBox="0 0 820 390" class="w-full min-w-[680px] h-auto text-slate-800 dark:text-slate-200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Venue -->
+                <rect x="30" y="30" width="120" height="50" rx="6" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-600" stroke-width="2"/>
+                <text x="90" y="53" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="13">VENUE</text>
+                <text x="90" y="70" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400" font-size="10">id(PK), name, city</text>
+
+                <!-- Has_Seat (Identifying Double Diamond) -->
+                <polygon points="90,125 145,155 90,185 35,155" class="fill-amber-50 dark:fill-amber-950 stroke-amber-600" stroke-width="2"/>
+                <polygon points="90,131 137,155 90,179 43,155" class="stroke-amber-600" stroke-width="1.3"/>
+                <text x="90" y="159" text-anchor="middle" class="fill-slate-900 dark:fill-white font-semibold" font-size="10">Has_Seat</text>
+                <line x1="90" y1="80" x2="90" y2="125" stroke="currentColor" stroke-width="1.6"/>
+                <text x="98" y="108" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">1</text>
+                <!-- Double line to Seat (Total) -->
+                <line x1="87" y1="185" x2="87" y2="230" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="93" y1="185" x2="93" y2="230" stroke="currentColor" stroke-width="1.6"/>
+                <text x="102" y="213" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">N</text>
+
+                <!-- Seat (Weak Entity Double Rect) -->
+                <rect x="25" y="230" width="130" height="55" rx="6" class="fill-amber-50 dark:fill-amber-950/60 stroke-amber-600" stroke-width="2"/>
+                <rect x="30" y="235" width="120" height="45" rx="4" class="stroke-amber-600" stroke-width="1.3"/>
+                <text x="90" y="255" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="13">SEAT</text>
+                <text x="90" y="271" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400" font-size="9.5" text-decoration="underline" stroke-dasharray="2,2">(section, seat_no)</text>
+
+                <!-- Held_At Diamond -->
+                <polygon points="260,30 315,55 260,80 205,55" class="fill-slate-100 dark:fill-slate-800 stroke-slate-500" stroke-width="1.8"/>
+                <text x="260" y="59" text-anchor="middle" class="fill-slate-900 dark:fill-white font-semibold" font-size="10">Held_At</text>
+                <line x1="150" y1="55" x2="205" y2="55" stroke="currentColor" stroke-width="1.6"/>
+                <text x="175" y="48" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">1</text>
+                <!-- Double line Event -> Held_At (Total) -->
+                <line x1="315" y1="52" x2="365" y2="52" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="315" y1="58" x2="365" y2="58" stroke="currentColor" stroke-width="1.6"/>
+                <text x="338" y="46" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">N</text>
+
+                <!-- Event -->
+                <rect x="365" y="30" width="135" height="50" rx="6" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-600" stroke-width="2"/>
+                <text x="432" y="53" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="13">EVENT</text>
+                <text x="432" y="70" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400" font-size="10">id(PK), title, date</text>
+
+                <!-- Organizes Diamond (M:N) -->
+                <polygon points="585,30 640,55 585,80 530,55" class="fill-slate-100 dark:fill-slate-800 stroke-slate-500" stroke-width="1.8"/>
+                <text x="585" y="59" text-anchor="middle" class="fill-slate-900 dark:fill-white font-semibold" font-size="10">Organizes</text>
+                <!-- Double line Event -> Organizes (Total: 1+ organizers) -->
+                <line x1="500" y1="52" x2="530" y2="52" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="500" y1="58" x2="530" y2="58" stroke="currentColor" stroke-width="1.6"/>
+                <text x="513" y="46" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">M</text>
+                <line x1="640" y1="55" x2="730" y2="55" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="730" y1="55" x2="730" y2="125" stroke="currentColor" stroke-width="1.6"/>
+                <text x="685" y="48" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">N</text>
+
+                <!-- Ticket (Associative / Ternary Relationship Diamond) -->
+                <polygon points="360,210 430,255 360,300 290,255" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="360" y="253" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="12">TICKET</text>
+                <text x="360" y="268" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="9">(1 seat/event)</text>
+                <!-- Seat -> Ticket -->
+                <line x1="155" y1="255" x2="290" y2="255" stroke="currentColor" stroke-width="1.6"/>
+                <text x="220" y="248" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">1 (per event)</text>
+                <!-- Event -> Ticket -->
+                <line x1="432" y1="80" x2="360" y2="210" stroke="currentColor" stroke-width="1.6"/>
+                <text x="410" y="150" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">1</text>
+                <!-- Ticket -> Customer -->
+                <line x1="430" y1="255" x2="545" y2="255" stroke="currentColor" stroke-width="1.6"/>
+                <text x="485" y="248" class="fill-slate-600 dark:fill-slate-400 font-bold" font-size="11">N : 1</text>
+
+                <!-- Person ISA Hierarchy -->
+                <rect x="595" y="325" width="140" height="48" rx="6" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-600" stroke-width="2"/>
+                <text x="665" y="347" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="13">PERSON</text>
+                <text x="665" y="363" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400" font-size="10">email(PK), name</text>
+
+                <!-- Circle 'o' (Overlapping) -->
+                <circle cx="665" cy="285" r="14" class="fill-white dark:fill-slate-900 stroke-indigo-600" stroke-width="2"/>
+                <text x="665" y="289" text-anchor="middle" class="fill-indigo-600 dark:fill-indigo-400 font-bold" font-size="13">o</text>
+                <line x1="665" y1="299" x2="665" y2="325" stroke="currentColor" stroke-width="1.8"/>
+                <text x="725" y="305" class="fill-slate-500" font-size="9.5">(Overlapping, Partial/Total)</text>
+
+                <!-- Customer -->
+                <rect x="545" y="232" width="100" height="44" rx="6" class="fill-purple-50 dark:fill-purple-950 stroke-purple-600" stroke-width="2"/>
+                <text x="595" y="258" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="12">CUSTOMER</text>
+                <line x1="653" y1="278" x2="645" y2="270" stroke="currentColor" stroke-width="1.6"/>
+
+                <!-- Organizer -->
+                <rect x="670" y="125" width="125" height="50" rx="6" class="fill-purple-50 dark:fill-purple-950 stroke-purple-600" stroke-width="2"/>
+                <text x="732" y="148" text-anchor="middle" class="fill-slate-900 dark:fill-white font-bold" font-size="12">ORGANIZER</text>
+                <text x="732" y="164" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400" font-size="10">gst_no</text>
+                <line x1="673" y1="273" x2="725" y2="175" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Relational Mapping with Integrity Guarantees</h4>
+            <div class="mt-2 space-y-1.5 font-mono text-xs sm:text-sm bg-slate-100 dark:bg-slate-800/80 p-4 rounded-xl leading-relaxed">
+              <div><strong>Venue</strong>(<u>venue_id</u>, name, city)</div>
+              <div><strong>Seat</strong>(<u>venue_id, section, seat_no</u>) &nbsp;<span class="text-slate-500">// FK: venue_id → Venue(venue_id) ON DELETE CASCADE</span></div>
+              <div><strong>Person</strong>(<u>email</u>, name)</div>
+              <div><strong>Customer</strong>(<u>email</u>) &nbsp;<span class="text-slate-500">// FK: email → Person(email) ON DELETE CASCADE</span></div>
+              <div><strong>Organizer</strong>(<u>email</u>, gst_no NOT NULL) &nbsp;<span class="text-slate-500">// FK: email → Person(email) ON DELETE CASCADE</span></div>
+              <div><strong>Event</strong>(<u>event_id</u>, title, date, venue_id NOT NULL, <strong>UNIQUE(event_id, venue_id)</strong>) &nbsp;<span class="text-slate-500">// FK: venue_id → Venue</span></div>
+              <div><strong>Organizes</strong>(<u>event_id, organizer_email</u>) &nbsp;<span class="text-slate-500">// FKs → Event, Organizer</span></div>
+              <div class="pt-1 border-t border-slate-300 dark:border-slate-700 text-indigo-700 dark:text-indigo-300">
+                <strong>Ticket</strong>(<u>event_id, section, seat_no</u>, venue_id NOT NULL, customer_email NOT NULL)<br>
+                &nbsp;&nbsp;FK1: <strong>(event_id, venue_id) → Event(event_id, venue_id)</strong><br>
+                &nbsp;&nbsp;FK2: <strong>(venue_id, section, seat_no) → Seat(venue_id, section, seat_no)</strong><br>
+                &nbsp;&nbsp;FK3: customer_email → Customer(email)
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+              <strong>How both constraints are enforced:</strong> (1) The composite PK <code class="font-mono">(event_id, section, seat_no)</code> prevents selling the same seat twice for the same event. (2) Carrying <code class="font-mono">venue_id</code> in <code class="font-mono">Ticket</code> and referencing both <code class="font-mono">Event(event_id, venue_id)</code> and <code class="font-mono">Seat(venue_id, section, seat_no)</code> forces the ticket's seat to belong to the <em>exact same venue</em> where the event is held.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) Invalid ISA Mapping Method</h4>
+            <p class="mt-1"><strong>Method B (Subclass tables only — pushing superclass attributes down to <code class="font-mono">Customer</code> and <code class="font-mono">Organizer</code>)</strong> is <strong>NOT valid</strong>. Because the hierarchy is <strong>overlapping</strong> (a person can be both a customer and an organizer), Method B would duplicate <code class="font-mono">(email, name)</code> across both tables, causing update anomalies and losing unified identity (and if partial, non-role persons could not be stored). <em>(Note: In Method C, a single type-discriminator column also fails for overlapping; boolean flags <code class="font-mono">is_customer, is_organizer</code> would be needed.)</em></p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== SECTION B ==================== -->
+    <section id="section-B" data-section="B" class="space-y-6 pt-4">
+      <div class="flex items-center justify-between border-b-2 border-emerald-500/30 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Section B &bull; Lectures 15–28</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Normalization, Storage, Indexing, Buffer Pool, Sorting, Joins &amp; Cost Estimation</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">91 Marks</span>
+      </div>
+
+      <!-- QUESTION 8 -->
+      <article id="q8" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q8</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Connection Traps &amp; Update Anomalies</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p><strong>(a) [3m]</strong> <code class="font-mono">DEPARTMENT 1:N FACULTY</code> and <code class="font-mono">DEPARTMENT 1:N COURSE</code>. CSE has faculty Rao, Iyer and courses CS101, CS102 (Rao alone teaches CS101). What does joining through department for "who teaches CS101?" return? Name the trap and fix it.</p>
+            <p><strong>(b) [3m]</strong> <code class="font-mono">Loan(member_id, member_name, isbn, title, copy_no, loan_date)</code>. Give a concrete insertion, deletion, and update anomaly.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 8</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Fan Trap</h4>
+            <p class="mt-1"><strong>Query Result:</strong> Returns <strong>both Rao and Iyer</strong> (producing the spurious tuple <code class="font-mono">(Iyer, CS101)</code>).</p>
+            <p class="mt-1"><strong>Trap Name:</strong> <strong>Fan Trap</strong> (two 1:N relationships fanning out from <code class="font-mono">DEPARTMENT</code> leave the pathway between <code class="font-mono">FACULTY</code> and <code class="font-mono">COURSE</code> ambiguous).</p>
+            <p class="mt-1"><strong>Fix:</strong> Introduce a direct <code class="font-mono">TEACHES</code> relationship between <code class="font-mono">FACULTY</code> and <code class="font-mono">COURSE</code> (M:N or 1:N) so queries link faculty directly to the courses they teach.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Anomalies in <code class="font-mono">Loan</code></h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>Insertion Anomaly:</strong> Cannot add a newly purchased book <code class="font-mono">(isbn, title)</code> or register a new member <code class="font-mono">(member_id, member_name)</code> until a loan occurs, because key loan attributes would be NULL.</li>
+              <li><strong>Deletion Anomaly:</strong> Deleting the only loan row of a book (when returned) permanently erases the book's <code class="font-mono">title</code> and existence from the database.</li>
+              <li><strong>Update Anomaly:</strong> Changing a member's name or fixing a book title typo requires updating every loan row for that member/book; partial updates cause contradictory values.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 9 -->
+      <article id="q9" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q9</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Attribute Closures, Candidate Keys &amp; FD Equivalence</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">8 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p><code class="font-mono">R(A,B,C,D,E,F)</code> with <code class="font-mono">F = { AB→C, C→D, D→A, BE→F, F→E }</code>.</p>
+            <p><strong>(a) [2m]</strong> Compute <code class="font-mono">(AB)+, C+, (BF)+</code>. Is <code class="font-mono">BC → A</code> implied by F? &nbsp; <strong>(b) [4m]</strong> Find all candidate keys. &nbsp; <strong>(c) [2m]</strong> Is <code class="font-mono">G = { AB→CD, C→A, D→A, BE→F, F→E }</code> equivalent to F?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 9</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Closures &amp; Implication</h4>
+            <ul class="list-disc pl-5 mt-1 font-mono text-xs sm:text-sm space-y-0.5">
+              <li>(AB)+ = {A, B, C, D}</li>
+              <li>C+ = {A, C, D}</li>
+              <li>(BF)+ = {B, E, F}</li>
+              <li>(BC)+ = {A, B, C, D} &rarr; Since A ∈ (BC)+, <strong>YES, BC → A is implied by F</strong> (in fact C → D → A).</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) All Candidate Keys</h4>
+            <p class="mt-1"><strong>B never appears on any RHS</strong>, so <code class="font-mono">B</code> must be in every candidate key. The remaining attributes split into two independent groups: <code class="font-mono">{A, C, D}</code> (any one of them + <code class="font-mono">B</code> generates <code class="font-mono">{A,B,C,D}</code>) and <code class="font-mono">{E, F}</code> (any one of them + <code class="font-mono">B</code> generates <code class="font-mono">{B,E,F}</code>). Choosing 1 from each group gives <code class="font-mono">3 × 2 = 6</code> minimal keys:</p>
+            <p class="mt-1 font-mono font-bold text-indigo-700 dark:text-indigo-300">Candidate Keys: { ABE, ABF, BCE, BCF, BDE, BDF }</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) Equivalence of G and F</h4>
+            <p class="mt-1"><strong>NO, G is not equivalent to F.</strong> Check <code class="font-mono">C → D ∈ F</code> under <code class="font-mono">G</code>: <code class="font-mono">C+<sub>G</sub> = {C, A}</code>. Since <code class="font-mono">D ∉ C+<sub>G</sub></code>, <code class="font-mono">G</code> does not imply <code class="font-mono">C → D</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 10 -->
+      <article id="q10" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q10</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">BCNF Decomposition vs 3NF Synthesis</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">10 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p><code class="font-mono">R(A,B,C,D,E)</code> with <code class="font-mono">F = { A→B, B→C, CD→E, E→A }</code>.</p>
+            <p><strong>(a) [2m]</strong> Find all candidate keys and highest normal form. &nbsp; <strong>(b) [4m]</strong> Decompose into BCNF taking violations in listed order; which FD is lost? &nbsp; <strong>(c) [4m]</strong> Apply 3NF synthesis; is every relation in BCNF? Which design would you deploy and why?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 10</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Candidate Keys &amp; Highest Normal Form</h4>
+            <p class="mt-1"><code class="font-mono">D</code> never appears on any RHS. Checking closures with <code class="font-mono">D</code>: <code class="font-mono">(AD)+ = (BD)+ = (CD)+ = (ED)+ = ABCDE</code>.</p>
+            <p class="mt-1"><strong>Candidate Keys:</strong> <code class="font-mono font-bold">AD, BD, CD, ED</code>. Every attribute <code class="font-mono">{A,B,C,D,E}</code> is prime!</p>
+            <p class="mt-1"><strong>Highest Normal Form: 3NF.</strong> (Not BCNF because <code class="font-mono">A, B, E</code> are not superkeys; satisfies 3NF because every RHS attribute is prime.)</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Step-by-Step BCNF Decomposition</h4>
+            <ol class="list-decimal pl-5 mt-1 space-y-1.5">
+              <li>Start with <code class="font-mono">R(A,B,C,D,E)</code>. First violation: <code class="font-mono">A → B</code> (using <code class="font-mono">A+ = {A,B,C}</code>): split into <code class="font-mono">R1(A,B,C)</code> and <code class="font-mono">R2(A,D,E)</code>.</li>
+              <li>In <code class="font-mono">R1(A,B,C)</code>, next violation <code class="font-mono">B → C</code> (<code class="font-mono">B</code> not superkey): split into <strong><code class="font-mono">R1a(B,C)</code></strong> (key B, BCNF) and <strong><code class="font-mono">R1b(A,B)</code></strong> (key A, BCNF).</li>
+              <li>In <code class="font-mono">R2(A,D,E)</code>, violation <code class="font-mono">E → A</code> (<code class="font-mono">E</code> not superkey): split into <strong><code class="font-mono">R2a(E,A)</code></strong> (key E, BCNF) and <strong><code class="font-mono">R2b(D,E)</code></strong> (key DE, BCNF).</li>
+            </ol>
+            <p class="mt-1.5"><strong>Final BCNF schema:</strong> <code class="font-mono font-bold">R1b(<u>A</u>,B), R1a(<u>B</u>,C), R2a(<u>E</u>,A), R2b(<u>D,E</u>)</code>. <strong>Lost FD: <code class="font-mono">CD → E</code></strong>.</p>
+            <p class="text-xs text-slate-500 mt-1"><em>(Note: If decomposing strictly by single-FD <code class="font-mono">X∪Y</code> without <code class="font-mono">X+</code> at Step 1: <code class="font-mono">(A,B)</code> and <code class="font-mono">(A,C,D,E)</code> &rarr; splits on <code class="font-mono">A→C</code> and <code class="font-mono">E→A</code> giving <code class="font-mono">(A,B), (A,C), (E,A), (D,E)</code>, which loses both <code class="font-mono">B→C</code> and <code class="font-mono">CD→E</code>.)</em></p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) 3NF Synthesis &amp; Deployment Choice</h4>
+            <p class="mt-1"><code class="font-mono">F</code> is already a minimal cover (single RHS, no extraneous LHS, no redundant FDs). Creating one table per FD yields:</p>
+            <p class="mt-1 font-mono font-bold">R1(<u>A</u>, B), &nbsp; R2(<u>B</u>, C), &nbsp; R3(<u>C, D</u>, E), &nbsp; R4(<u>E</u>, A)</p>
+            <p class="mt-1">Since <code class="font-mono">R3</code> already contains candidate key <code class="font-mono">CD</code>, no extra key table is needed.</p>
+            <p class="mt-1"><strong>Is every relation in BCNF? NO!</strong> In <code class="font-mono">R3(C,D,E)</code>, the projected FD <code class="font-mono">E → C</code> holds (from <code class="font-mono">E→A→B→C</code>), and <code class="font-mono">E</code> is not a superkey of <code class="font-mono">R3</code>. Thus <code class="font-mono">R3</code> is in 3NF, not BCNF.</p>
+            <p class="mt-1"><strong>Which to deploy:</strong> Deploy the <strong>3NF synthesis design</strong> because it is both lossless and <em>dependency-preserving</em> — enforcing <code class="font-mono">CD → E</code> is just a fast local primary-key check on <code class="font-mono">R3</code>, whereas the BCNF decomposition would require expensive multi-table joins/triggers on every write to enforce <code class="font-mono">CD → E</code>.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 11 -->
+      <article id="q11" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q11</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">HDD vs SSD Performance, Unclustered Index &amp; Group Commit</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">5 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300">
+            <p>1,000,000 rows &times; 200 B in 8 KB pages (40 rows/page). HDD: 10 ms random, 150 MB/s seq. SSD: 0.1 ms random, 2 GB/s seq. (i) Full scan seq vs random on each; (ii) 1% rows via unclustered index (1 random page/row) — faster than full scan? Break-even rows? (iii) 2 ms fsync per commit — max rate for 1 stream and effect of group commit.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 11</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <p><strong>Table size:</strong> <code class="font-mono">1,000,000 / 40 = 25,000 pages</code>. Total size = <code class="font-mono">25,000 × 8 KB = 200 MB</code> (or <code class="font-mono">204.8 MB</code> using 8192 B).</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>(i) Full Scan:</strong>
+              <br>&bull; <strong>HDD:</strong> Sequential = <code class="font-mono">200 MB / 150 MB/s ≈ <strong>1.33 s</strong></code> (1.37 s binary); Random = <code class="font-mono">25,000 × 10 ms = <strong>250 s</strong></code>.
+              <br>&bull; <strong>SSD:</strong> Sequential = <code class="font-mono">200 MB / 2,000 MB/s = <strong>0.10 s (100 ms)</strong></code>; Random = <code class="font-mono">25,000 × 0.1 ms = <strong>2.5 s</strong></code>.
+            </li>
+            <li><strong>(ii) 1% Unclustered Index Lookup (10,000 rows):</strong>
+              <br>&bull; <strong>HDD:</strong> <code class="font-mono">10,000 × 10 ms = <strong>100 s</strong></code> &rarr; <strong>Much slower</strong> than full scan (1.33 s). Break-even: <code class="font-mono">1,333 ms / 10 ms ≈ <strong>133 rows</strong></code> (~0.013%).
+              <br>&bull; <strong>SSD:</strong> <code class="font-mono">10,000 × 0.1 ms = <strong>1.0 s</strong></code> &rarr; <strong>Still slower</strong> than full scan (0.10 s). Break-even: <code class="font-mono">100 ms / 0.1 ms = <strong>1,000 rows</strong></code> (0.1%).
+            </li>
+            <li><strong>(iii) Commit Rate &amp; Group Commit:</strong>
+              <br>&bull; One stream: <code class="font-mono">1 / 0.002 s = <strong>500 commits/sec</strong></code>.
+              <br>&bull; <strong>Group commit</strong> batches WAL commit records of <code class="font-mono">k</code> concurrent transactions into a <em>single</em> <code class="font-mono">fsync</code>, multiplying throughput to <code class="font-mono">500 × k commits/sec</code> while keeping individual latency near 2 ms.
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- QUESTION 12 -->
+      <article id="q12" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q12</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Record Layouts &amp; Slotted Pages</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p>Schema: <code class="font-mono">(id INT 4B, age SMALLINT 2B, city CHAR(10), name VARCHAR(30), email VARCHAR(50))</code>.</p>
+            <p><strong>(a) [3m]</strong> (i) Fixed-length record size; (ii) Variable-length size of <code class="font-mono">(7, 21, 'Bhilai', 'Asha', NULL)</code> with 1B field count, 1B NULL bitmap, 2B offset per var-len field; (iii) Why NULL bitmap instead of empty string?</p>
+            <p><strong>(b) [3m]</strong> 8192 B page, 24 B header. Capacity for 96 B fixed records in (i) slotted page (4 B slots) and (ii) unslotted page (1-bit free bitmap). (iii) Capacity for 40 B var-len records in slotted page, and what slotted layout buys.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 12</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Record Sizes</h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>(i) Fixed-length:</strong> <code class="font-mono">4 + 2 + 10 + 30 + 50 = <strong>96 bytes</strong></code>.</li>
+              <li><strong>(ii) Variable-length:</strong> 1B count + 1B NULL bitmap + (2 &times; 2B offsets) + (4 + 2 + 10 fixed) + (4B for <code class="font-mono">'Asha'</code> + 0B for <code class="font-mono">NULL</code>) = <code class="font-mono">1 + 1 + 4 + 16 + 4 = <strong>26 bytes</strong></code>.</li>
+              <li><strong>(iii) Why NULL bitmap:</strong> In SQL, <code class="font-mono">NULL</code> (missing/unknown) and <code class="font-mono">''</code> (known 0-length string) have completely different semantics (<code class="font-mono">'' = ''</code> is TRUE, <code class="font-mono">NULL = NULL</code> is UNKNOWN; <code class="font-mono">COUNT</code> includes <code class="font-mono">''</code> but ignores <code class="font-mono">NULL</code>), and numeric types cannot store an empty string.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Page Capacities (Usable = <code class="font-mono">8192 - 24 = 8168 B</code>)</h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>(i) Slotted (96 B records):</strong> <code class="font-mono">⌊8168 / (96 + 4)⌋ = ⌊8168 / 100⌋ = <strong>81 records</strong></code>.</li>
+              <li><strong>(ii) Unslotted with 1-bit bitmap (96 B records):</strong> Need <code class="font-mono">96N + ⌈N/8⌉ ≤ 8168</code>. For <code class="font-mono">N=85</code>: <code class="font-mono">8160 + 11 = 8171 &gt; 8168</code>. For <code class="font-mono">N=84</code>: <code class="font-mono">8064 + 11 = 8075 ≤ 8168</code> &rarr; <strong>84 records</strong>.</li>
+              <li><strong>(iii) Slotted (40 B records):</strong> <code class="font-mono">⌊8168 / (40 + 4)⌋ = ⌊8168 / 44⌋ = <strong>185 records</strong></code>.</li>
+              <li><strong>Benefit of Slotted Pages:</strong> Provides <strong>stable RIDs <code class="font-mono">(page_id, slot_no)</code></strong> so records can be compacted/relocated within the page without breaking index pointers, and natively supports variable-length records.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 13 -->
+      <article id="q13" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q13</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">File Organizations &amp; Overflow Page Degradation</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">5 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1">
+            <p><strong>(a) [3m]</strong> Choose heap, sorted, or hashed: (i) append-only audit log with occasional full scans; (ii) session table by exact session_id; (iii) daily-prices queried by date ranges, loaded nightly in date order.</p>
+            <p><strong>(b) [2m]</strong> How does lookup cost degrade in a sorted file with overflow pages, and what does the DBMS/DBA do?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 13</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>(a)(i) Heap file:</strong> O(1) fast appends to the last page with zero maintenance overhead; full scans read all pages anyway.</li>
+            <li><strong>(a)(ii) Hashed file:</strong> O(1) average I/O for exact equality lookups on <code class="font-mono">session_id</code>; no range queries needed.</li>
+            <li><strong>(a)(iii) Sorted file (by date):</strong> Nightly load is already in date order (cheap sequential append), and date-range queries use binary search + contiguous sequential reads.</li>
+          </ul>
+          <p><strong>(b) Overflow Degradation &amp; Fix:</strong> Binary search over the main sorted area costs <code class="font-mono">O(log₂ P)</code>, but any lookup must also linearly scan the unsorted overflow chain (<code class="font-mono">O(P<sub>overflow</sub>)</code>), degrading toward linear time as inserts pile up. The DBMS/DBA periodically <strong>reorganizes/rebuilds</strong> the file by merging main and overflow pages into a fresh sorted file (often leaving free fill-factor space per page).</p>
+        </div>
+      </article>
+
+      <!-- QUESTION 14 -->
+      <article id="q14" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q14</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">B+Tree Height, Insertions &amp; Deletions (Order-4)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">10 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p>Order-4 convention: max 3 keys, min 1 key (non-root); leaf split 2+2 copying separator up; internal split keeps 2 keys and pushes 3rd up.</p>
+            <p><strong>(a) [3m]</strong> 8 KB page, 8B keys, 8B pointers, 70% full, <code class="font-mono">10<sup>8</sup></code> entries. Estimate height and I/Os for point lookup + heap fetch if top 2 levels cached.</p>
+            <p><strong>(b) [4m]</strong> Insert <code class="font-mono">5, 15, 25, 35, 45, 55, 8, 9, 10, 11</code> into an empty tree. Draw final tree and mark splits.</p>
+            <p><strong>(c) [3m]</strong> Root <code class="font-mono">[30]</code>, leaves <code class="font-mono">[20]</code> and <code class="font-mono">[30 40 50]</code>. Delete 20, then 30, then 40 (borrow or merge).</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 14</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-5">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Height &amp; Lookup I/Os</h4>
+            <p class="mt-1">Max fanout per 8192 B page: <code class="font-mono">8p + 8(p-1) ≤ 8192 ⇒ p = 512</code>. At 70% occupancy: effective fanout <code class="font-mono">F ≈ 0.70 × 512 ≈ 358</code>.</p>
+            <p class="mt-1"><code class="font-mono">358<sup>3</sup> ≈ 4.59 × 10<sup>7</sup> &lt; 10<sup>8</sup> &lt; 358<sup>4</sup> ≈ 1.64 × 10<sup>10</sup></code> &rarr; <strong>Height = 4 levels</strong> (root + 2 internal + leaf).</p>
+            <p class="mt-1"><strong>Point lookup I/Os (top 2 levels cached):</strong> Level 3 (1 I/O) + Leaf Level 4 (1 I/O) + Heap page fetch (1 I/O) = <strong>3 I/Os</strong>.</p>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Insertion Trace &amp; Final B+Tree</h4>
+            <p class="mt-1 text-xs sm:text-sm"><strong>Inserts causing splits:</strong> <code class="font-mono font-bold text-rose-600 dark:text-rose-400">35</code> (leaf split, copy 25), <code class="font-mono font-bold text-rose-600 dark:text-rose-400">55</code> (leaf split, copy 45), <code class="font-mono font-bold text-rose-600 dark:text-rose-400">9</code> (leaf split, copy 9 &rarr; root <code class="font-mono">[9 25 45]</code>), <code class="font-mono font-bold text-rose-600 dark:text-rose-400">11</code> (leaf split copying 11 &rarr; root overflows <code class="font-mono">[9 11 25 45]</code> &rarr; internal split keeps <code class="font-mono">[9 11]</code>, pushes <code class="font-mono">25</code> up, right node <code class="font-mono">[45]</code>).</p>
+            <div class="mt-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+              <svg viewBox="0 0 680 210" class="w-full min-w-[540px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Root [25] -->
+                <rect x="295" y="15" width="90" height="34" rx="6" class="fill-indigo-100 dark:fill-indigo-900 stroke-indigo-600" stroke-width="2"/>
+                <text x="340" y="37" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="14">25</text>
+
+                <!-- Level 1: [9 | 11] and [45] -->
+                <rect x="135" y="85" width="110" height="34" rx="6" class="fill-sky-100 dark:fill-sky-900/60 stroke-sky-600" stroke-width="2"/>
+                <text x="190" y="107" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="14">9 | 11</text>
+
+                <rect x="465" y="85" width="90" height="34" rx="6" class="fill-sky-100 dark:fill-sky-900/60 stroke-sky-600" stroke-width="2"/>
+                <text x="510" y="107" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="14">45</text>
+
+                <!-- Root -> Level 1 edges -->
+                <line x1="315" y1="49" x2="190" y2="85" stroke="#6366f1" stroke-width="1.8"/>
+                <line x1="365" y1="49" x2="510" y2="85" stroke="#6366f1" stroke-width="1.8"/>
+
+                <!-- Leaves -->
+                <rect x="25" y="158" width="95" height="34" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="72" y="180" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="13">5 | 8</text>
+
+                <rect x="145" y="158" width="95" height="34" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="192" y="180" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="13">9 | 10</text>
+
+                <rect x="265" y="158" width="100" height="34" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="315" y="180" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="13">11 | 15</text>
+
+                <rect x="405" y="158" width="100" height="34" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="455" y="180" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="13">25 | 35</text>
+
+                <rect x="535" y="158" width="105" height="34" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="2"/>
+                <text x="587" y="180" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="13">45 | 55</text>
+
+                <!-- Level 1 -> Leaf edges -->
+                <line x1="150" y1="119" x2="72" y2="158" stroke="#0ea5e9" stroke-width="1.6"/>
+                <line x1="190" y1="119" x2="192" y2="158" stroke="#0ea5e9" stroke-width="1.6"/>
+                <line x1="230" y1="119" x2="315" y2="158" stroke="#0ea5e9" stroke-width="1.6"/>
+                <line x1="490" y1="119" x2="455" y2="158" stroke="#0ea5e9" stroke-width="1.6"/>
+                <line x1="530" y1="119" x2="587" y2="158" stroke="#0ea5e9" stroke-width="1.6"/>
+
+                <!-- Leaf next pointers -->
+                <line x1="120" y1="175" x2="145" y2="175" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <line x1="240" y1="175" x2="265" y2="175" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <line x1="365" y1="175" x2="405" y2="175" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <line x1="505" y1="175" x2="535" y2="175" stroke="#10b981" stroke-width="1.5" stroke-dasharray="3,2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(c) Step-by-Step Deletions</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-indigo-600 dark:text-indigo-400 mb-1">1. Delete 20 &rarr; BORROW</div>
+                <div>Root: [40]</div>
+                <div>Leaves: [30] ↔ [40 50]</div>
+                <div class="font-sans text-[11px] text-slate-500 mt-1">Left leaf underflows; borrows 30 from right sibling, root key updates to 40.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-indigo-600 dark:text-indigo-400 mb-1">2. Delete 30 &rarr; BORROW</div>
+                <div>Root: [50]</div>
+                <div>Leaves: [40] ↔ [50]</div>
+                <div class="font-sans text-[11px] text-slate-500 mt-1">Left leaf underflows; borrows 40 from right sibling, root key updates to 50.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-rose-600 dark:text-rose-400 mb-1">3. Delete 40 &rarr; MERGE</div>
+                <div>Root (Leaf): [50]</div>
+                <div class="font-sans text-[11px] text-slate-500 mt-2">Right sibling has only 1 key (cannot borrow). Merge leaves into [50]; old root becomes empty and is removed (height shrinks 2 &rarr; 1).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 15 -->
+      <article id="q15" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q15</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Extendible Hashing &amp; Index Design</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">8 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+            <p><strong>(a) [4m]</strong> Extendible hash (top <code class="font-mono">d</code> bits, bucket cap=2, start <code class="font-mono">d=1</code>). Insert <code class="font-mono">P 0101, Q 1100, R 0111, S 0100, T 1010, U 0110</code>. Draw final directory/buckets and explain why bucket <code class="font-mono">00</code> is empty.</p>
+            <p><strong>(b) [4m]</strong> <code class="font-mono">users(id, email, country, gender, created_at)</code> (<code class="font-mono">10<sup>7</sup></code> rows). Propose indexes for: login by email; <code class="font-mono">WHERE country=? AND created_at&gt;? ORDER BY created_at</code>; and <code class="font-mono">WHERE gender='F'</code> (~50%). Say which not to index.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 15</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(a) Final Extendible Hash State (Global Depth <code class="font-mono">d = 3</code>)</h4>
+            <div class="mt-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 overflow-x-auto">
+              <svg viewBox="0 0 560 260" class="w-full min-w-[460px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="65" y="20" text-anchor="middle" class="fill-indigo-600 dark:fill-indigo-400 font-bold" font-size="12">Directory (d=3)</text>
+                <text x="360" y="20" text-anchor="middle" class="fill-emerald-600 dark:fill-emerald-400 font-bold" font-size="12">Buckets (cap=2)</text>
+                <!-- Directory cells -->
+                <g class="font-mono font-bold" font-size="12">
+                  <rect x="30" y="30" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="48" text-anchor="middle" class="fill-slate-900 dark:fill-white">000</text>
+                  <rect x="30" y="56" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="74" text-anchor="middle" class="fill-slate-900 dark:fill-white">001</text>
+                  <rect x="30" y="82" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="100" text-anchor="middle" class="fill-slate-900 dark:fill-white">010</text>
+                  <rect x="30" y="108" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="126" text-anchor="middle" class="fill-slate-900 dark:fill-white">011</text>
+                  <rect x="30" y="134" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="152" text-anchor="middle" class="fill-slate-900 dark:fill-white">100</text>
+                  <rect x="30" y="160" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="178" text-anchor="middle" class="fill-slate-900 dark:fill-white">101</text>
+                  <rect x="30" y="186" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="204" text-anchor="middle" class="fill-slate-900 dark:fill-white">110</text>
+                  <rect x="30" y="212" width="70" height="26" class="fill-indigo-50 dark:fill-indigo-950 stroke-indigo-500"/><text x="65" y="230" text-anchor="middle" class="fill-slate-900 dark:fill-white">111</text>
+                </g>
+                <!-- Buckets -->
+                <rect x="240" y="34" width="240" height="36" rx="6" class="fill-rose-50 dark:fill-rose-950/40 stroke-rose-500" stroke-width="1.8"/>
+                <text x="360" y="57" text-anchor="middle" class="fill-rose-700 dark:fill-rose-300 font-mono font-bold" font-size="12">ld=2 (00): [ empty ]</text>
+
+                <rect x="240" y="84" width="240" height="36" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="1.8"/>
+                <text x="360" y="107" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="12">ld=3 (010): [ P 0101, S 0100 ]</text>
+
+                <rect x="240" y="134" width="240" height="36" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="1.8"/>
+                <text x="360" y="157" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="12">ld=3 (011): [ R 0111, U 0110 ]</text>
+
+                <rect x="240" y="188" width="240" height="36" rx="6" class="fill-emerald-50 dark:fill-emerald-950 stroke-emerald-600" stroke-width="1.8"/>
+                <text x="360" y="211" text-anchor="middle" class="fill-slate-900 dark:fill-white font-mono font-bold" font-size="12">ld=1 (1): [ Q 1100, T 1010 ]</text>
+
+                <!-- Pointers -->
+                <line x1="100" y1="43" x2="240" y2="52" stroke="#f43f5e" stroke-width="1.5"/>
+                <line x1="100" y1="69" x2="240" y2="52" stroke="#f43f5e" stroke-width="1.5"/>
+                <line x1="100" y1="95" x2="240" y2="102" stroke="#10b981" stroke-width="1.5"/>
+                <line x1="100" y1="121" x2="240" y2="152" stroke="#10b981" stroke-width="1.5"/>
+                <line x1="100" y1="147" x2="240" y2="206" stroke="#6366f1" stroke-width="1.4"/>
+                <line x1="100" y1="173" x2="240" y2="206" stroke="#6366f1" stroke-width="1.4"/>
+                <line x1="100" y1="199" x2="240" y2="206" stroke="#6366f1" stroke-width="1.4"/>
+                <line x1="100" y1="225" x2="240" y2="206" stroke="#6366f1" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm"><strong>Why bucket <code class="font-mono">00</code> is empty &amp; skew implication:</strong> When <code class="font-mono">S(0100)</code> overflows bucket <code class="font-mono">0</code>, all three keys (<code class="font-mono">P, R, S</code>) share prefix <code class="font-mono">01</code>, leaving <code class="font-mono">00</code> empty and forcing a second doubling to <code class="font-mono">d=3</code>. Under hash skew, extendible hashing suffers from <strong>exponential directory bloat</strong> and empty/underutilized buckets.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white">(b) Index Selection</h4>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>Login by email:</strong> <strong>UNIQUE B+tree</strong> (or Hash) index on <code class="font-mono">(email)</code> for O(1)/O(log N) exact lookups.</li>
+              <li><strong>Country + created_at range/sort:</strong> Composite <strong>B+tree</strong> on <code class="font-mono font-bold">(country, created_at)</code> (equality prefix <code class="font-mono">country</code> first, range/ORDER BY column <code class="font-mono">created_at</code> second — avoids an explicit sort!).</li>
+              <li><strong>Do NOT index <code class="font-mono">gender</code>:</strong> Matching ~50% of <code class="font-mono">10<sup>7</sup></code> rows has terrible selectivity; an unclustered index would do millions of random I/Os (far slower than a sequential scan), so the optimizer ignores it while writes still pay maintenance overhead.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- QUESTION 16 -->
+      <article id="q16" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q16</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Buffer Pool Replacement: LRU, Clock &amp; Sequential Flooding</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300">
+            <p>3 frames (0, 1, 2), initially empty. Reference string: <code class="font-mono font-bold">A B C A D A E B A C D</code>. (a) [2m] Trace LRU and count hits. (b) [3m] Trace Clock, count hits, and explain why A is evicted right after being used. (c) [1m] Which pages A–E survive a 1,000-page scan under LRU, and how do real DBMSs prevent this?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 16</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs font-mono">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                  <th class="p-2">#</th><th class="p-2">Ref</th><th class="p-2">LRU Result</th><th class="p-2">LRU Evict</th><th class="p-2">Clock Result</th><th class="p-2">Clock Frames [F0, F1, F2] &amp; Hand</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="p-2">1</td><td class="p-2 font-bold">A</td><td class="p-2">Miss</td><td class="p-2">-</td><td class="p-2">Miss</td><td class="p-2">[A(1), -, -] hand=0</td></tr>
+                <tr><td class="p-2">2</td><td class="p-2 font-bold">B</td><td class="p-2">Miss</td><td class="p-2">-</td><td class="p-2">Miss</td><td class="p-2">[A(1), B(1), -] hand=0</td></tr>
+                <tr><td class="p-2">3</td><td class="p-2 font-bold">C</td><td class="p-2">Miss</td><td class="p-2">-</td><td class="p-2">Miss</td><td class="p-2">[A(1), B(1), C(1)] hand=0</td></tr>
+                <tr class="bg-emerald-50/50 dark:bg-emerald-950/20"><td class="p-2">4</td><td class="p-2 font-bold">A</td><td class="p-2 font-bold text-emerald-600">HIT</td><td class="p-2">-</td><td class="p-2 font-bold text-emerald-600">HIT</td><td class="p-2">[A(1), B(1), C(1)] hand=0</td></tr>
+                <tr><td class="p-2">5</td><td class="p-2 font-bold">D</td><td class="p-2">Miss</td><td class="p-2">B</td><td class="p-2">Miss (evict A)</td><td class="p-2">[D(1), B(0), C(0)] hand=1</td></tr>
+                <tr class="bg-emerald-50/50 dark:bg-emerald-950/20"><td class="p-2">6</td><td class="p-2 font-bold">A</td><td class="p-2 font-bold text-emerald-600">HIT</td><td class="p-2">-</td><td class="p-2">Miss (evict B)</td><td class="p-2">[D(1), A(1), C(0)] hand=2</td></tr>
+                <tr><td class="p-2">7</td><td class="p-2 font-bold">E</td><td class="p-2">Miss</td><td class="p-2">C</td><td class="p-2">Miss (evict C)</td><td class="p-2">[D(1), A(1), E(1)] hand=0</td></tr>
+                <tr><td class="p-2">8</td><td class="p-2 font-bold">B</td><td class="p-2">Miss</td><td class="p-2">D</td><td class="p-2">Miss (evict D)</td><td class="p-2">[B(1), A(0), E(0)] hand=1</td></tr>
+                <tr class="bg-emerald-50/50 dark:bg-emerald-950/20"><td class="p-2">9</td><td class="p-2 font-bold">A</td><td class="p-2 font-bold text-emerald-600">HIT</td><td class="p-2">-</td><td class="p-2 font-bold text-emerald-600">HIT</td><td class="p-2">[B(1), A(1), E(0)] hand=1</td></tr>
+                <tr><td class="p-2">10</td><td class="p-2 font-bold">C</td><td class="p-2">Miss</td><td class="p-2">E</td><td class="p-2">Miss (evict E)</td><td class="p-2">[B(1), A(0), C(1)] hand=0</td></tr>
+                <tr><td class="p-2">11</td><td class="p-2 font-bold">D</td><td class="p-2">Miss</td><td class="p-2">B</td><td class="p-2">Miss (evict A)</td><td class="p-2">[B(0), D(1), C(1)] hand=2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>(a) LRU Hits: 3</strong> (refs 4, 6, 9). &nbsp;|&nbsp; <strong>(b) Clock Hits: 2</strong> (refs 4, 9). <strong>Why A is evicted right after being hit at ref 4 (on miss D at ref 5, causing miss A at ref 6):</strong> Clock only stores a single usage bit, not exact recency order. At ref 4, all three frames already had bit=1, and the clock hand was pointing at Frame 0 (<code class="font-mono">A</code>). On the miss for <code class="font-mono">D</code>, the hand cleared all three bits to 0 and wrapped back to Frame 0, evicting <code class="font-mono">A</code> despite it being the most recently used page.</p>
+          <p><strong>(c) Sequential Flooding:</strong> <strong>None (0)</strong> of pages A–E survive under LRU. Real DBMSs prevent this using a <strong>ring buffer</strong> for sequential scans (e.g., PostgreSQL's 256 KB scan ring), <strong>MRU</strong> for scans, or <strong>LRU-K / Clock-Sweep</strong>.</p>
+        </div>
+      </article>
+
+      <!-- QUESTION 17 -->
+      <article id="q17" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q17</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">External Merge Sort, Replacement Selection &amp; Volcano Model</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">7 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1">
+            <p><strong>(a) [3m]</strong> Sort 1,000,000 pages with <code class="font-mono">B = 1000</code> vs <code class="font-mono">B = 1001</code>. Passes, I/Os, and why 1 frame matters.</p>
+            <p><strong>(b) [2m]</strong> Replacement selection (<code class="font-mono">B = 1000</code>, runs &approx; 2B): how many runs and passes?</p>
+            <p><strong>(c) [2m]</strong> Volcano plans over 1,000-row scan (5th match is row 47): <code class="font-mono">Limit 5 → Filter → Scan</code> vs <code class="font-mono">Limit 5 → Sort → Filter → Scan</code>. How many <code class="font-mono">Scan.next()</code> calls?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 17</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>(a) <code class="font-mono">B = 1000</code>:</strong> Pass 0 creates <code class="font-mono">1,000</code> runs. Merge fan-in = <code class="font-mono">B - 1 = 999</code>. Pass 1 merges into 2 runs; Pass 2 merges into 1 run &rarr; <strong>3 passes, <code class="font-mono">2 × 10<sup>6</sup> × 3 = 6,000,000 I/Os</code></strong>.<br>
+            <strong><code class="font-mono">B = 1001</code>:</strong> Pass 0 creates <code class="font-mono">⌈10<sup>6</sup>/1001⌉ = 999</code> runs. Merge fan-in = <code class="font-mono">1000 ≥ 999</code>, so 1 merge pass suffices &rarr; <strong>2 passes, <code class="font-mono">4,000,000 I/Os</code></strong>.<br>
+            <strong>Why 1 frame matters:</strong> It crosses the 2-pass capacity threshold <code class="font-mono">N ≤ B(B-1)</code> (<code class="font-mono">999,000 &lt; 10<sup>6</sup> &lt; 1,001,000</code>), eliminating an entire 2M-I/O pass (33% savings).</li>
+            <li><strong>(b) Replacement Selection:</strong> <code class="font-mono">1,000,000 / 2,000 = <strong>500 runs</strong></code>. Since <code class="font-mono">500 ≤ 999</code>, only 1 merge pass is needed &rarr; <strong>2 passes total</strong> (<code class="font-mono">4,000,000 I/Os</code>).</li>
+            <li><strong>(c) Volcano <code class="font-mono">Scan.next()</code> Calls:</strong>
+              <br>&bull; Plan (a) <code class="font-mono">Limit 5 → Filter → Scan</code>: <strong>47 calls</strong> (pipelined; stops immediately upon emitting the 5th match at row 47).
+              <br>&bull; Plan (b) <code class="font-mono">Limit 5 → Sort → Filter → Scan</code>: <strong>1,000 calls</strong> (1,001 including the final EOF call), because <code class="font-mono">Sort</code> is a <strong>blocking (pipeline-breaker)</strong> operator that must consume all input before outputting even the 1st row.
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- QUESTION 18 -->
+      <article id="q18" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q18</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Join Algorithms Cost Analysis</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">10 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300">
+            <p><code class="font-mono">R</code>: M=1,000 pages, m=100,000 tuples; <code class="font-mono">S</code>: N=400 pages, n=40,000 tuples; <code class="font-mono">B = 42</code>. (a) [2m] Simple NLJ both ways; (b) [2m] BNLJ both ways; (c) [1m] BNLJ if B=402; (d) [3m] Grace Hash Join (with memory check) &amp; Sort-Merge Join; (e) [2m] Which apply for <code class="font-mono">R.a &lt; S.b</code>?</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 18</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>(a) Simple NLJ:</strong>
+              <br>&bull; R outer: <code class="font-mono">M + m·N = 1,000 + 100,000 × 400 = <strong>40,001,000 I/Os</strong></code>.
+              <br>&bull; S outer: <code class="font-mono">N + n·M = 400 + 40,000 × 1,000 = <strong>40,000,400 I/Os</strong></code>.
+              <br>&bull; <em>Why they hardly differ:</em> Both tables have identical density (100 tuples/page), so the dominant term <code class="font-mono">m·N = n·M = 40,000,000</code> is identical.
+            </li>
+            <li><strong>(b) Block NLJ (<code class="font-mono">B - 2 = 40</code>):</strong>
+              <br>&bull; R outer: <code class="font-mono">1,000 + ⌈1,000/40⌉ × 400 = 1,000 + 25 × 400 = <strong>11,000 I/Os</strong></code>.
+              <br>&bull; S outer: <code class="font-mono">400 + ⌈400/40⌉ × 1,000 = 400 + 10 × 1,000 = <strong>10,400 I/Os</strong></code>.
+            </li>
+            <li><strong>(c) BNLJ with <code class="font-mono">B = 402</code>:</strong> <code class="font-mono">B - 2 = 400 = N</code>, so all of S fits in memory! Cost = <code class="font-mono">400 + 1 × 1,000 = <strong>1,400 I/Os</strong></code>.</li>
+            <li><strong>(d) Grace Hash Join &amp; Sort-Merge Join (<code class="font-mono">B = 42</code>):</strong>
+              <br>&bull; <strong>Grace Hash Join:</strong> Memory check: <code class="font-mono">B &gt; √N + 1 = √400 + 1 = 21</code> (avg S partition = <code class="font-mono">400/41 ≈ 9.8 ≤ 40</code>) &rarr; <strong>Satisfied!</strong> Cost = <code class="font-mono">3(M + N) = 3(1400) = <strong>4,200 I/Os</strong></code>.
+              <br>&bull; <strong>Sort-Merge Join:</strong> Pass 0 produces <code class="font-mono">⌈1000/42⌉ = 24</code> runs of R and <code class="font-mono">⌈400/42⌉ = 10</code> runs of S. Total runs = <code class="font-mono">34 ≤ B - 1 = 41</code>, so optimized merge-on-the-fly costs <code class="font-mono">3(M + N) = <strong>4,200 I/Os</strong></code>. <em>(Un-optimized separate sort + merge = <code class="font-mono">5(M + N) = 7,000 I/Os</code>.)</em>
+            </li>
+            <li><strong>(e) Inequality Join (<code class="font-mono">R.a &lt; S.b</code>):</strong> Only <strong>Simple NLJ</strong> and <strong>Block NLJ</strong> (or B+tree Index NLJ) still apply because they evaluate arbitrary predicates. <strong>Grace Hash Join</strong> fails (hashing destroys order) and <strong>standard Sort-Merge Join</strong> fails (cannot merge linearly without backtracking).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- QUESTION 19 -->
+      <article id="q19" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q19</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Selectivity, Histograms &amp; Optimizer Plan Choice</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">6 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300 space-y-1">
+            <p><code class="font-mono">orders</code>: T=1,000,000 rows, 12,500 pages. <code class="font-mono">status</code>: 5 values, MCVs completed(0.85), shipped(0.10), cancelled(0.04). <code class="font-mono">city</code>: 200 values. <code class="font-mono">amount</code>: equi-depth bounds <code class="font-mono">[0, 100, 250, 600, 1500, 10000]</code> (20% each).</p>
+            <p><strong>(a) [1m]</strong> Estimate <code class="font-mono">status='completed'</code> and <code class="font-mono">status='returned'</code>. &nbsp; <strong>(b) [2m]</strong> Estimate <code class="font-mono">amount BETWEEN 400 AND 1000</code>. &nbsp; <strong>(c) [3m]</strong> <code class="font-mono">status='cancelled' AND city='Bhilai'</code> (index=4/row, seq=1/page): (i) independence estimate &amp; plan; (ii) actual=5,000 — right choice? break-even? (iii) remedy.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 19</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-3">
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong>(a)</strong> <code class="font-mono">status='completed'</code>: <code class="font-mono">0.85 × 10<sup>6</sup> = <strong>850,000 rows</strong></code>.<br>
+            Remaining 2 values share <code class="font-mono">1 - 0.99 = 0.01</code> equally (<code class="font-mono">0.005</code> each) &rarr; <code class="font-mono">status='returned'</code>: <code class="font-mono">0.005 × 10<sup>6</sup> = <strong>5,000 rows</strong></code>.</li>
+            <li><strong>(b) <code class="font-mono">amount BETWEEN 400 AND 1000</code>:</strong> Each bucket holds <code class="font-mono">200,000</code> rows.
+              <br>&bull; Bucket <code class="font-mono">[250, 600]</code>: <code class="font-mono">(600 - 400)/(600 - 250) × 200,000 = (200/350) × 200,000 ≈ 114,286</code>.
+              <br>&bull; Bucket <code class="font-mono">[600, 1500]</code>: <code class="font-mono">(1000 - 600)/(1500 - 600) × 200,000 = (400/900) × 200,000 ≈ 88,889</code>.
+              <br>&bull; <strong>Total ≈ 203,175 rows.</strong>
+            </li>
+            <li><strong>(c) Plan Choice &amp; Correlation Failure:</strong>
+              <br>&bull; <strong>(i)</strong> Under independence: <code class="font-mono">0.04 × (1/200) × 10<sup>6</sup> = <strong>200 rows</strong></code>. Index cost = <code class="font-mono">4 × 200 = 800</code> vs Seq Scan = <code class="font-mono">12,500</code> &rarr; Optimizer picks <strong>Index Plan</strong>.
+              <br>&bull; <strong>(ii)</strong> With 5,000 actual rows: Index cost = <code class="font-mono">4 × 5,000 = 20,000 &gt; 12,500</code> &rarr; <strong>Wrong choice!</strong> Break-even: <code class="font-mono">4k = 12,500 ⇒ <strong>k = 3,125 rows</strong></code>.
+              <br>&bull; <strong>(iii) Remedy:</strong> <strong>Multi-column / Extended Statistics</strong> (e.g., PostgreSQL <code class="font-mono">CREATE STATISTICS ... (dependencies, mcv) ON city, status FROM orders</code>) to capture column correlations.
+            </li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- QUESTION 20 -->
+      <article id="q20" data-section="B" class="q-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Q20</span>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Equi-Width vs Equi-Depth Histograms</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shrink-0">4 Marks</span>
+          </div>
+          <div class="text-sm text-slate-700 dark:text-slate-300">
+            <p>20 values: <code class="font-mono">1, 2, 2, 3, 3, 3, 4, 5, 6, 8, 10, 12, 15, 18, 25, 33, 40, 55, 70, 100</code>. Build a 4-bucket equi-width histogram over <code class="font-mono">(0, 100]</code> and a 4-bucket equi-depth histogram. Estimate <code class="font-mono">val &lt;= 15</code> with each and compare with the true count.</p>
+          </div>
+        </div>
+        <div class="px-5 sm:px-6 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between no-print">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Solution 20</span>
+          <button onclick="toggleSolution(this)" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Hide Solution</button>
+        </div>
+        <div class="solution-body p-5 sm:p-6 text-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">1. Equi-Width over (0, 100] (width = 25)</h4>
+              <ul class="font-mono text-xs space-y-1">
+                <li><strong>B1 (0, 25]:</strong> 15 values (1..25)</li>
+                <li><strong>B2 (25, 50]:</strong> 2 values (33, 40)</li>
+                <li><strong>B3 (50, 75]:</strong> 2 values (55, 70)</li>
+                <li><strong>B4 (75, 100]:</strong> 1 value (100)</li>
+              </ul>
+              <p class="mt-2 text-xs"><strong>Estimate <code class="font-mono">val &lt;= 15</code>:</strong> <code class="font-mono">(15 - 1)/(25 - 1) × 15 = <strong>8.75</strong></code> <span class="text-slate-500">(using bucket min=1, max=25; or <code class="font-mono">(15-0)/(25-0)×15 = 9.0</code> using interval bounds)</span>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">2. Equi-Depth (5 values per bucket)</h4>
+              <ul class="font-mono text-xs space-y-1">
+                <li><strong>B1 [1, 3]:</strong> {1, 2, 2, 3, 3} (5 values)</li>
+                <li><strong>B2 [3, 8]:</strong> {3, 4, 5, 6, 8} (5 values)</li>
+                <li><strong>B3 [10, 25]:</strong> {10, 12, 15, 18, 25} (5 values)</li>
+                <li><strong>B4 [33, 100]:</strong> {33, 40, 55, 70, 100} (5 values)</li>
+              </ul>
+              <p class="mt-2 text-xs"><strong>Estimate <code class="font-mono">val &lt;= 15</code>:</strong> B1 (5) + B2 (5) + <code class="font-mono">(15 - 10)/(25 - 10) × 5</code> = <code class="font-mono">10 + 1.67 = <strong>11.67</strong></code>.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+            <h4 class="font-bold text-emerald-900 dark:text-emerald-300">Comparison with True Count</h4>
+            <p class="mt-1"><strong>True count of <code class="font-mono">val &lt;= 15</code>: 13</strong> (<code class="font-mono">1, 2, 2, 3, 3, 3, 4, 5, 6, 8, 10, 12, 15</code>).</p>
+            <p class="mt-1"><strong>Equi-Depth (11.67, error = 1.33)</strong> is substantially more accurate than <strong>Equi-Width (8.75 / 9.0, error = 4.25 / 4.0)</strong>. Because the column is strongly right-skewed (75% of values lie in <code class="font-mono">[1, 25]</code>), equi-width crams 15 values into a single wide bucket, whereas equi-depth allocates three narrower buckets to the dense low-value region.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-12 px-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="text-3xl mb-2">🔎</div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">No matching questions found</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try searching for another keyword such as <code class="font-mono">BCNF</code>, <code class="font-mono">Clock</code>, <code class="font-mono">LAG</code>, or <code class="font-mono">Grace</code>.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div>IIT Bhilai &bull; CSL303 / MAL505 / CS254 Database Management Systems &bull; End-Semester Practice Paper Solutions</div>
+      <div>Section A (49 Marks) + Section B (91 Marks) = 140 Indicative Marks</div>
+    </div>
+  </footer>
+
+  <!-- Interactive Controls Script -->
+  <script>
+    (function () {
+      let currentSection = 'all';
+      let allVisible = true;
+
+      // 1. Build Quick-Jump Question Pills (Q1–Q20)
+      const jumpContainer = document.getElementById('jumpPills');
+      for (let i = 1; i <= 20; i++) {
+        const btn = document.createElement('button');
+        const isSecA = i <= 7;
+        btn.textContent = 'Q' + i;
+        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0 ${
+          isSecA
+            ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900'
+            : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900'
+        }`;
+        btn.addEventListener('click', () => {
+          // Ensure the target section is visible before scrolling
+          if (currentSection !== 'all' && ((isSecA && currentSection !== 'A') || (!isSecA && currentSection !== 'B'))) {
+            window.filterSection('all');
+          }
+          const el = document.getElementById('q' + i);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+        jumpContainer.appendChild(btn);
+      }
+
+      // 2. Apply Section Filter + Search Filter together
+      function applyFilters() {
+        const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const sections = document.querySelectorAll('main > section[data-section]');
+        let visibleCards = 0;
+
+        sections.forEach(sec => {
+          const secCode = sec.getAttribute('data-section');
+          const secAllowed = currentSection === 'all' || currentSection === secCode;
+          let secVisibleCount = 0;
+
+          sec.querySelectorAll('.q-card').forEach(card => {
+            const textMatch = !query || card.innerText.toLowerCase().includes(query);
+            const show = secAllowed && textMatch;
+            card.classList.toggle('hidden', !show);
+            if (show) {
+              secVisibleCount++;
+              visibleCards++;
+            }
+          });
+
+          sec.classList.toggle('hidden', !secAllowed || secVisibleCount === 0);
+        });
+
+        document.getElementById('emptyState').classList.toggle('hidden', visibleCards > 0);
+      }
+
+      // 3. Section Filter Buttons
+      window.filterSection = function (sec) {
+        currentSection = sec;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-filter') === sec;
+          btn.className = active
+            ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        });
+        applyFilters();
+      };
+
+      // 4. Individual Solution Toggle
+      window.toggleSolution = function (btn) {
+        const card = btn.closest('.q-card');
+        const body = card.querySelector('.solution-body');
+        const isHidden = body.classList.toggle('hidden');
+        btn.textContent = isHidden ? 'Show Solution' : 'Hide Solution';
+      };
+
+      // 5. Global Collapse / Expand All Solutions
+      window.toggleAllSolutions = function () {
+        allVisible = !allVisible;
+        document.querySelectorAll('.q-card').forEach(card => {
+          const body = card.querySelector('.solution-body');
+          const btn = card.querySelector('button[onclick^="toggleSolution"]');
+          if (body) body.classList.toggle('hidden', !allVisible);
+          if (btn) btn.textContent = allVisible ? 'Hide Solution' : 'Show Solution';
+        });
+        const toggleBtn = document.getElementById('toggleAllBtn');
+        toggleBtn.textContent = allVisible ? 'Hide All Solutions' : 'Show All Solutions';
+      };
+
+      // 6. Live Search Input
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+      // 7. Dark Mode Toggle
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      function updateThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+        themeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      }
+
+      themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        updateThemeUI();
+      });
+      updateThemeUI();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+{
+  "results": [
+    {
+      "system": "Qwen2.5-0.5B-Instruct (3-shot)",
+      "exact_match": 0.445,
+      "executable": 0.97
+    },
+    {
+      "system": "GPT-2 FT (500 examples)",
+      "exact_match": 0.37,
+      "executable": 0.89
+    },
+    {
+      "system": "GPT-2 FT (2000 examples)",
+      "exact_match": 0.55,
+      "executable": 0.955
+    }
+  ],
+  "losses_500": [
+    2.3132505416870117,
+    0.802054500579834,
+    0.607675313949585,
+    0.3691949605941772,
+    0.35282158851623535,
+    0.2863839864730835,
+    0.249359130859375,
+    0.20456945896148682,
+    0.2368677854537964
+  ],
+  "losses_2000": [
+    2.384656524658203,
+    0.8244647979736328,
+    0.5996004581451416,
+    0.6321928024291992,
+    0.42135419845581057,
+    0.3758454084396362,
+    0.3740533828735352,
+    0.36185195446014407,
+    0.38167059421539307,
+    0.3251974582672119,
+    0.319745397567749,
+    0.31668872833251954,
+    0.2952582836151123,
+    0.2022858142852783,
+    0.21101291179656984,
+    0.18325687646865846,
+    0.22649741172790527,
+    0.1949873685836792,
+    0.20931878089904785,
+    0.20573749542236328,
+    0.24002795219421386,
+    0.1426767587661743,
+    0.18950281143188477,
+    0.1600651502609253,
+    0.1594507098197937,
+    0.13099911212921142,
+    0.09792891740798951,
+    0.13308764696121217,
+    0.1224922776222229,
+    0.12817758321762085,
+    0.12294259071350097,
+    0.12032325267791748,
+    0.10803744792938233,
+    0.11037076711654663,
+    0.11527878046035767,
+    0.11084679365158082,
+    0.12320802211761475
+  ],
+  "best_system": "GPT-2 FT (2000 examples)",
+  "mistakes": [
+    {
+      "idx": 6,
+      "question": "How many wins have a year after 1976, and 350cc as the class?",
+      "context": "CREATE TABLE table_name_21 (wins INTEGER, year VARCHAR, class VARCHAR)",
+      "gold": "SELECT SUM(wins) FROM table_name_21 WHERE year > 1976 AND class = \"350cc\"",
+      "pred": "SELECT AVG(wins) FROM table_name_21 WHERE year > 1976 AND class = \"350cc\"",
+      "executable": true
+    },
+    {
+      "idx": 12,
+      "question": "On what date were more than 5 built with 4-4-2 wheels?",
+      "context": "CREATE TABLE table_name_38 (date VARCHAR, wheels VARCHAR, no_built VARCHAR)",
+      "gold": "SELECT date FROM table_name_38 WHERE wheels = \"4-4-2\" AND no_built > 5",
+      "pred": "SELECT date FROM table_name_38 WHERE wheels > 5 AND no_built = \"4-4-2\"",
+      "executable": true
+    },
+    {
+      "idx": 13,
+      "question": "What was the attendance at the Meadowlands against the New England Patriots?",
+      "context": "CREATE TABLE table_name_63 (attendance VARCHAR, game_site VARCHAR, opponent VARCHAR)",
+      "gold": "SELECT attendance FROM table_name_63 WHERE game_site = \"the meadowlands\" AND opponent = \"new england patriots\"",
+      "pred": "SELECT attendance FROM table_name_63 WHERE game_site = \"marshlands\" AND opponent = \"new England Patriots\"",
+      "executable": true
+    },
+    {
+      "idx": 15,
+      "question": "How many deductions have 56.5 as tosses/pyramids?",
+      "context": "CREATE TABLE table_22014431_3 (deductions VARCHAR, tosses_pyramids VARCHAR)",
+      "gold": "SELECT deductions FROM table_22014431_3 WHERE tosses_pyramids = \"56.5\"",
+      "pred": "SELECT COUNT(deductions) FROM table_22014431_3 WHERE tosses_pyramids = \"56.5\"",
+      "executable": true
+    },
+    {
+      "idx": 17,
+      "question": "Which Bronze has a Silver of 2, and a Total smaller than 5?",
+      "context": "CREATE TABLE table_name_15 (bronze INTEGER, silver VARCHAR, total VARCHAR)",
+      "gold": "SELECT AVG(bronze) FROM table_name_15 WHERE silver = 2 AND total < 5",
+      "pred": "SELECT MAX(bronze) FROM table_name_15 WHERE silver = \"2\" AND total < 5",
+      "executable": true
+    },
+    {
+      "idx": 20,
+      "question": "Who was the Rookie of the Year for the Season in 2000?",
+      "context": "CREATE TABLE table_name_72 (rookie_of_the_year VARCHAR, season VARCHAR)",
+      "gold": "SELECT rookie_of_the_year FROM table_name_72 WHERE season = 2000",
+      "pred": "SELECT rookie_of_the_year FROM table_name_72 WHERE season = \"2000\"",
+      "executable": true
+    },
+    {
+      "idx": 21,
+      "question": "How many different shareholders have 2.39 % of capital?",
+      "context": "CREATE TABLE table_206359_1 (shareholder_name VARCHAR, _percentage_of_capital VARCHAR)",
+      "gold": "SELECT COUNT(shareholder_name) FROM table_206359_1 WHERE _percentage_of_capital = \"2.39\"",
+      "pred": "SELECT shareholder_name FROM table_206359_1 WHERE _percentage_of_capital = \"2.39%\"",
+      "executable": true
+    },
+    {
+      "idx": 22,
+      "question": "What was Andretti's finish the year he started 16th with a Buick engine?",
+      "context": "CREATE TABLE table_name_62 (finish VARCHAR, engine VARCHAR, start VARCHAR)",
+      "gold": "SELECT finish FROM table_name_62 WHERE engine = \"buick\" AND start = \"16th\"",
+      "pred": "SELECT finish FROM table_name_62 WHERE engine = \"viniticky\" AND start = \"16th\"",
+      "executable": true
+    },
+    {
+      "idx": 23,
+      "question": "Which Location has a Time of time?",
+      "context": "CREATE TABLE table_name_89 (location VARCHAR)",
+      "gold": "SELECT location FROM table_name_89 WHERE \"time\" = \"time\"",
+      "pred": "SELECT location FROM table_name_89 WHERE time = \"time\"",
+      "executable": false
+    },
+    {
+      "idx": 27,
+      "question": "What episode number is the episode with a segment on thinning shears?",
+      "context": "CREATE TABLE table_15187735_20 (episode INTEGER, segment_a VARCHAR)",
+      "gold": "SELECT MIN(episode) FROM table_15187735_20 WHERE segment_a = \"Thinning Shears\"",
+      "pred": "SELECT MIN(episode) FROM table_15187735_20 WHERE segment_a = \"Shenanigans\"",
+      "executable": true
+    },
+    {
+      "idx": 28,
+      "question": "How many owners temporarily do not have any dogs?",
+      "context": "CREATE TABLE Dogs (owner_id VARCHAR); CREATE TABLE Owners (owner_id VARCHAR)",
+      "gold": "SELECT COUNT(*) FROM Owners WHERE NOT owner_id IN (SELECT owner_id FROM Dogs)",
+      "pred": "SELECT COUNT(*) FROM Dogs WHERE owner_id = \"Pilgrims\"",
+      "executable": true
+    },
+    {
+      "idx": 35,
+      "question": "What is the Total of Set 2 of 24:22?",
+      "context": "CREATE TABLE table_name_86 (total VARCHAR, set_2 VARCHAR)",
+      "gold": "SELECT total FROM table_name_86 WHERE set_2 = \"24:22\"",
+      "pred": "SELECT COUNT(total) FROM table_name_86 WHERE set_2 = \"24:22\"",
+      "executable": true
+    },
+    {
+      "idx": 36,
+      "question": "Which Rebuilt has a Builder of derby, and a Name as rebuilt of ben madigan?",
+      "context": "CREATE TABLE table_name_64 (rebuilt VARCHAR, builder VARCHAR, name_as_rebuilt VARCHAR)",
+      "gold": "SELECT rebuilt FROM table_name_64 WHERE builder = \"derby\" AND name_as_rebuilt = \"ben madigan\"",
+      "pred": "SELECT rebuilt FROM table_name_64 WHERE builder = \"darwin\" AND name_as_rebuilt = \"ben madigan\"",
+      "executable": true
+    },
+    {
+      "idx": 37,
+      "question": "who else along with scott dixon and graham rahal drove with the most speed",
+      "context": "CREATE TABLE table_13512105_3 (fastest_lap VARCHAR, most_laps_led VARCHAR, pole_position VARCHAR)",
+      "gold": "SELECT fastest_lap FROM table_13512105_3 WHERE most_laps_led = \"Scott Dixon\" AND pole_position = \"Graham Rahal\"",
+      "pred": "SELECT fastest_lap FROM table_13512105_3 WHERE most_laps_led = \"Scott Dixon\" AND pole_position = \"Gordon Rahal\"",
+      "executable": true
+    },
+    {
+      "idx": 38,
+      "question": "Show all the buildings along with the number of faculty members the buildings have.",
+      "context": "CREATE TABLE Faculty (building VARCHAR)",
+      "gold": "SELECT building, COUNT(*) FROM Faculty GROUP BY building",
+      "pred": "SELECT building FROM Faculty WHERE number = \"10\"",
+      "executable": false
+    },
+    {
+      "idx": 40,
+      "question": "What team had 159 laps and a Time/Retired of 6:30:02.3733?",
+      "context": "CREATE TABLE table_name_75 (team VARCHAR, laps VARCHAR, time_retired VARCHAR)",
+      "gold": "SELECT team FROM table_name_75 WHERE laps = 159 AND time_retired = \"6:30:02.3733\"",
+      "pred": "SELECT team FROM table_name_75 WHERE laps = \"159\" AND time_retired = \"6:30:02.3733\"",
+      "executable": true
+    },
+    {
+      "idx": 46,
+      "question": "what's the\u00a0capacity\u00a0with\u00a0team\u00a0being berwick rangers",
+      "context": "CREATE TABLE table_14003108_1 (capacity VARCHAR, team VARCHAR)",
+      "gold": "SELECT capacity FROM table_14003108_1 WHERE team = \"Berwick Rangers\"",
+      "pred": "SELECT capacity FROM table_14003108_1 WHERE team = \"Berkwick Rangers\"",
+      "executable": true
+    },
+    {
+      "idx": 48,
+      "question": "What is the namesake of Ayashe at a longitude less than 270.7, latitude more than -47.1, and a diameter less than 7.2?",
+      "context": "CREATE TABLE table_name_87 (named VARCHAR, name VARCHAR, diameter__km_ VARCHAR, longitude VARCHAR, latitude VARCHAR)",
+      "gold": "SELECT named AS after FROM table_name_87 WHERE longitude < 270.7 AND latitude > -47.1 AND diameter__km_ < 7.2 AND name = \"ayashe\"",
+      "pred": "SELECT named FROM table_name_87 WHERE longitude < 270.7 AND latitude > -47.1 AND diameter__km_ < 7.2",
+      "executable": true
+    },
+    {
+      "idx": 49,
+      "question": "Name the reason for change for jonathan jennings",
+      "context": "CREATE TABLE table_225094_4 (reason_for_change VARCHAR, successor VARCHAR)",
+      "gold": "SELECT COUNT(reason_for_change) FROM table_225094_4 WHERE successor = \"Jonathan Jennings\"",
+      "pred": "SELECT reason_for_change FROM table_225094_4 WHERE successor = \"Jonathan Jennings\"",
+      "executable": true
+    },
+    {
+      "idx": 51,
+      "question": "How many games were won with 2nd oha was standing and there were 62 games?",
+      "context": "CREATE TABLE table_1143966_1 (won VARCHAR, standing VARCHAR, games VARCHAR)",
+      "gold": "SELECT won FROM table_1143966_1 WHERE standing = \"2nd OHA\" AND games = 62",
+      "pred": "SELECT COUNT(won) FROM table_1143966_1 WHERE standing = 2 AND games = 62",
+      "executable": true
+    }
+  ]
+}

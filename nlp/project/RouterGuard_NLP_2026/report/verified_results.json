@@ -1,0 +1,29 @@
+{
+  "run_id": "20261115-132639_unknown_kaggle_full",
+  "code_sha": "69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669",
+  "input_archive_sha256": "4a3135f16a9723cf583fba28ec1ffb0e86075515be2fa4513c20cc7df8cafff1",
+  "run_elapsed_seconds": 10549.45,
+  "stored_tensor_bytes_before": 7144741952,
+  "stored_tensor_bytes_after": 3913029184,
+  "stored_tensor_bytes_saved": 3231712768,
+  "stored_tensor_reduction_percent": 45.23204322439328,
+  "held_out_gini_reduction_percent": 36.72927018243943,
+  "layers_above_0_05_kl": 8,
+  "unpruned_mmlu_available": false,
+  "unpruned_throughput_available": false,
+  "mmlu_throughput_router_condition": "materialized redundancy@0.50, no selection bias",
+  "smoke_runs_excluded_from_report_results": [
+    "20261115-132313_unknown_kaggle_smoke_NOT_PROTOCOL"
+  ],
+  "checks": [
+    "input ZIP CRC",
+    "full manifest and revision",
+    "full protocol sample counts and seeds",
+    "16 ablation cells",
+    "complete evaluation and post-pruning refit",
+    "500 MMLU questions / 130 correct",
+    "10 throughput runs",
+    "32 valid similarity matrices",
+    "SUCCESS log marker, no traceback, no summary notes"
+  ]
+}

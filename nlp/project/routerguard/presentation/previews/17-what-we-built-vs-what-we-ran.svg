@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">17 / What we built vs what we ran</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Keep implementation, real-model execution and future work separate.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Evidence: selected run manifests + code. These are three configurations, not three independent seeds.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">17</text>
+<rect x="64" y="220" width="600" height="76" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Component</text>
+<rect x="664" y="220" width="712" height="76" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="262.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#7a2e2e">Evidence status</text>
+<rect x="64" y="296" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="338.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Sign / uniform pruning</text>
+<rect x="664" y="296" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="338.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Executed; refit completed</text>
+<rect x="64" y="372" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="414.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Proportional / uniform pruning</text>
+<rect x="664" y="372" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="414.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Executed; refit completed</text>
+<rect x="64" y="448" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="490.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Layer-wise removal budget</text>
+<rect x="664" y="448" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="490.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Executed; optional refit failed</text>
+<rect x="64" y="524" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="566.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Merge-instead-of-remove</text>
+<rect x="664" y="524" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="566.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Implemented; not run on checkpoint</text>
+<rect x="64" y="600" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="642.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Qwen / other precisions</text>
+<rect x="664" y="600" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="642.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Loader/support; not evaluated here</text>
+<rect x="64" y="676" width="600" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="718.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Gradient fine-tuning after pruning</text>
+<rect x="664" y="676" width="712" height="76" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="679" y="718.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Not performed</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Acknowledge the negative results and the unfinished experiments explicitly.</text>
+</svg>

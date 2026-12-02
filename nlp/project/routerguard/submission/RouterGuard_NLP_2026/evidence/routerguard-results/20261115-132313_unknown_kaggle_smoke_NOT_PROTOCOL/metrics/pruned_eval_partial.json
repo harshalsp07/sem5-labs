@@ -1,0 +1,25 @@
+{
+  "params": {
+    "params_total": 5308024832,
+    "params_billions": 5.308,
+    "precision": "8bit",
+    "bytes_per_param": 1.0,
+    "estimated_gb": 4.943,
+    "checkpoint_bytes": 5528885568,
+    "checkpoint_gb": 5.149
+  },
+  "perplexity": {
+    "perplexity": 29.654772272199484,
+    "nll_per_token": 3.3896230660232844,
+    "tokens": 510,
+    "seqs": 2,
+    "seq_len": 256
+  },
+  "memory": {
+    "available": true,
+    "allocated_gb": 5.159,
+    "reserved_gb": 7.4,
+    "max_allocated_gb": 7.293,
+    "total_gb": 14.56
+  }
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">19 / Viva questions / short answers</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Use this as an appendix, not a wall of text to read aloud.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">More detailed answers, formulas and presentation transitions are in Presenter_Notes.md.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">19</text>
+<rect x="64" y="210" width="530" height="75" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="249.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#7a2e2e">Professor might ask</text>
+<rect x="594" y="210" width="782" height="75" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="249.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#7a2e2e">Answer in one sentence</text>
+<rect x="64" y="285" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="324.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Did you train a new model?</text>
+<rect x="594" y="285" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="324.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">No; count-calibrated biases, then expert removal.</text>
+<rect x="64" y="360" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="399.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Which layer did you change?</text>
+<rect x="594" y="360" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="399.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">MoE blocks in all 16 layers; not attention/depth.</text>
+<rect x="64" y="435" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="474.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Why 64 experts but top-8?</text>
+<rect x="594" y="435" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="474.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">64 stored alternatives; 8 selected per token/layer.</text>
+<rect x="64" y="510" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="549.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Why did better balance not help?</text>
+<rect x="594" y="510" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="549.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Usage equality is not preservation of useful specialization.</text>
+<rect x="64" y="585" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="624.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Why not choose the best PPL cell?</text>
+<rect x="594" y="585" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="624.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">The physical headline was predeclared; best cell needs</text>
+<text x="609" y="652.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">confirmation.</text>
+<rect x="64" y="660" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="699.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">What exactly does 45.23% mean?</text>
+<rect x="594" y="660" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="699.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Counted tensor-byte reduction vs the same 8-bit baseline.</text>
+<rect x="64" y="735" width="530" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="774.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">Did all layers pass the KL guard?</text>
+<rect x="594" y="735" width="782" height="75" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="774.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" text-anchor="start" fill="#2b2521">No for sign; the implemented guard checks the mean.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">When unsure, say what was measured, what was not, and which experiment would answer it.</text>
+</svg>

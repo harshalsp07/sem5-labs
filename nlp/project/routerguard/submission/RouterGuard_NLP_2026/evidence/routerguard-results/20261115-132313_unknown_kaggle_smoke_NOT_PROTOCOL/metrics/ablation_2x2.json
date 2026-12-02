@@ -1,0 +1,59 @@
+{
+  "baseline_ppl": 18.82127698586129,
+  "cells": [
+    {
+      "router": "unbalanced",
+      "ranking": "random[s42]",
+      "ratio": 0.25,
+      "perplexity": 31.530709066475737,
+      "delta_vs_baseline": 12.709432080614448,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "frequency",
+      "ratio": 0.25,
+      "perplexity": 22.35435055446057,
+      "delta_vs_baseline": 3.5330735685992813,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "redundancy",
+      "ratio": 0.25,
+      "perplexity": 28.56122598481774,
+      "delta_vs_baseline": 9.73994899895645,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "random[s42]",
+      "ratio": 0.25,
+      "perplexity": 31.025900380332175,
+      "delta_vs_baseline": 12.204623394470886,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "frequency",
+      "ratio": 0.25,
+      "perplexity": 21.947026505017686,
+      "delta_vs_baseline": 3.125749519156397,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "redundancy",
+      "ratio": 0.25,
+      "perplexity": 29.41538851550911,
+      "delta_vs_baseline": 10.594111529647822,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    }
+  ]
+}

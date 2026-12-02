@@ -167,6 +167,21 @@ def list_loans(conn):
         print(f"  {member_name:<12} | {title}")
     print()
 
+def transfer_loan(conn,book_id,from_member,to_member):
+    cur = conn.cursor()
+    try:
+        return_book(conn,book_id,from_member)
+    except Exception as e:
+            conn.rollback()
+            print("  transfer failed (rolled back):", e)
+            return False
+    try:    
+        borrow_book(conn,book_id,to_member)
+    except Exception as e:
+            conn.rollback()
+            print("  tranfer failed (rolled back):", e)
+            return False
+    conn.commit()
 
 def borrow_book(conn, book_id, member_id):
     """A TRANSACTION: decrement copies AND record a loan, atomically.
@@ -185,8 +200,12 @@ def borrow_book(conn, book_id, member_id):
             raise ValueError(f"no such book: {book_id}")
         if row[0] <= 0:
             raise ValueError("no copies available")
+        num = cur.execute(f"SELECT COUNT({PH}) FROM loans",member_id)
+        if num >= 2:
+            raise ValueError("the person have taken more than 2 books loans")
         cur.execute(f"UPDATE books SET copies = copies - 1 WHERE book_id = {PH}",
                     (book_id,))
+        
         cur.execute(
             f"INSERT INTO loans (book_id, member_id) VALUES ({PH}, {PH})",
             (book_id, member_id))

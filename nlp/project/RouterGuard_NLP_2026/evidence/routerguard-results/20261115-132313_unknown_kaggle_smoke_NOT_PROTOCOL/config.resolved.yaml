@@ -1,0 +1,85 @@
+protocol_version: 2
+frozen: true
+models:
+  dev: allenai/OLMoE-1B-7B-0924
+  target: Qwen/Qwen1.5-MoE-A2.7B
+calibration:
+  n_seqs: 4
+  seq_len: 256
+  dataset: wikitext
+  config: wikitext-103-raw-v1
+  split: train
+  seed: 42
+eval:
+  n_seqs: 2
+  seq_len: 256
+  dataset: wikitext
+  config: wikitext-103-raw-v1
+  split: test
+  seed: 42
+pruning:
+  ratios:
+  - 0.25
+  - 0.5
+  seeds:
+  - 42
+  - 123
+  keep_shared_expert: true
+  removal_semantics: reslice
+metrics:
+  primary: memory_saved
+  perplexity:
+    dataset: wikitext
+    config: wikitext-103-raw-v1
+    split: test
+  mmlu:
+    dataset: cais/mmlu
+    config: all
+    n_questions: 500
+    n_shot: 3
+    seed: 42
+  throughput:
+    warmup: 5
+    runs: 10
+    seq_len: 512
+  load_stats_reported_on:
+  - calibration
+  - eval
+gates:
+  gini_skip_balance: 0.2
+  max_kl_nats: 0.05
+  min_gain_over_frequency_pts: 1.0
+  min_balance_transfer_ratio: 0.5
+balance:
+  method: loss_free_balancing
+  u: null
+  default_u: 0.001
+  iters: 1
+  update: b_i += u * sign(c_bar - c_i)
+  update_mode: sign
+  selection_only: true
+similarity:
+  metric: mean_centered_cosine
+  dtype: float32
+  save_dir: results/sim
+budget:
+  max_tokens_per_layer: 100000
+  max_layers: 24
+  max_greedy_steps: 64
+  abort_if_projected_over_seconds: 3600
+design:
+  ablation: balance_x_redundancy
+  baselines:
+  - random
+  - frequency
+  utilization_weight: 0.25
+  compute_dtype: card-dependent
+  fallback: 'If the redundancy metric does not beat frequency pruning, the controlled
+    negative result IS the deliverable, stated up front.
+
+    '
+extensions:
+  post_prune_refit: true
+  merge_instead_of_remove: false
+  layer_wise_budget: false
+_protocol_path: /kaggle/working/nlpGA-/configs/protocol.yaml

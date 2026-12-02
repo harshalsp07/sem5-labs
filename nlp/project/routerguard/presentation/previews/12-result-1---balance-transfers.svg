@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">12 / Result 1 / balance transfers</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Both update rules improve held-out Gini; proportional routing shifts less.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Evidence: sign.balance and prop.balance in facts.json. Gini averages across all 16 layers.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">12</text>
+<rect x="64" y="215" width="455" height="78" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="258.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#7a2e2e">Measured quantity</text>
+<rect x="519" y="215" width="420" height="78" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="258.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#7a2e2e">A / sign</text>
+<rect x="939" y="215" width="437" height="78" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="258.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#7a2e2e">B / proportional</text>
+<rect x="64" y="293" width="455" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="336.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Held-out Gini before</text>
+<rect x="519" y="293" width="420" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="336.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.2833</text>
+<rect x="939" y="293" width="437" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="336.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.2833</text>
+<rect x="64" y="371" width="455" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="414.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Held-out Gini after ↓</text>
+<rect x="519" y="371" width="420" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="414.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.1793</text>
+<rect x="939" y="371" width="437" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="414.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.2084</text>
+<rect x="64" y="449" width="455" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="492.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Transfer ratio</text>
+<rect x="519" y="449" width="420" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="492.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.9074</text>
+<rect x="939" y="449" width="437" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="492.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.9417</text>
+<rect x="64" y="527" width="455" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="570.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Mean layer KL ↓</text>
+<rect x="519" y="527" width="420" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="570.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.04464</text>
+<rect x="939" y="527" width="437" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="570.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.01735</text>
+<rect x="64" y="605" width="455" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="648.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Maximum layer KL</text>
+<rect x="519" y="605" width="420" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="534" y="648.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.06937</text>
+<rect x="939" y="605" width="437" height="78" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="954" y="648.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">0.03889</text>
+<text x="64" y="751.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#7a2e2e">Guard caveat: the 0.05 threshold is applied to the mean, not every layer.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Trade-off: sign gives stronger load equalization; proportional preserves routing more closely.</text>
+</svg>

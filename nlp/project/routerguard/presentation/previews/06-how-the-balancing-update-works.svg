@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">06 / How the balancing update works</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Underused experts receive a boost; overused experts receive a penalty.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Source of truth: routerguard/balance.py::bias_delta. u = 0.001; cumulative counts.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">06</text>
+<text x="64" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">A / sign update</text>
+<rect x="64" y="285" width="615" height="130" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="371.5" y="360.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">b_i ← b_i + u · sign(c_mean − c_i)</text>
+<rect x="64" y="479" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="493.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Uses the direction of imbalance.</text>
+<rect x="64" y="535.5" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="549.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">A fixed step can keep moving near balance.</text>
+<text x="762" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#506334">B / proportional update</text>
+<rect x="762" y="285" width="614" height="130" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="1069.0" y="343.25" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#506334">b_i ← b_i + u · (c_mean − c_i)</text>
+<text x="1069.0" y="377.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="middle" fill="#506334">/ (c_mean + ε)</text>
+<rect x="762" y="479" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="787" y="493.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Uses the relative size of the gap.</text>
+<rect x="762" y="535.5" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="787" y="549.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="start" fill="#2b2521">Step shrinks near balance; it is not clipped.</text>
+<text x="64" y="717.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="start" fill="#2b2521">Per layer: 64 bias values initially; freeze them after one calibration pass.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Choose the update by measured balance, routing shift and prediction quality — not intuition alone.</text>
+</svg>

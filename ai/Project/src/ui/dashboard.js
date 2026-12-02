@@ -1,7 +1,7 @@
 import { BoardSquares, ColorGroups, TileTypes } from '../engine/boardData.js';
 import { AIProfiles } from '../ai/aiProfiles.js';
-import { AITrainer } from '../ai/trainer.js';
 import { soundManager } from '../audio/soundManager.js';
+import { tokenSVG } from './tokens.js';
 import confetti from 'canvas-confetti';
 
 export class DashboardUI {
@@ -47,11 +47,16 @@ export class DashboardUI {
     this.game.on('bankruptcy', (data) => {
       soundManager.playBankruptcy();
       this.updatePlayers();
-      this.showToast(`💥 ${data.player.name} went Bankrupt!`, 'danger');
+      this.showToast(`${data.player.name} has gone bankrupt.`, 'danger');
     });
     this.game.on('gameOver', (data) => {
       soundManager.playWin();
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+      confetti({
+        particleCount: 150,
+        spread: 80,
+        origin: { y: 0.6 },
+        colors: ['#c9a45c', '#a03123', '#2f5d43', '#f6efdd']
+      });
       this.showGameOverModal(data.winner, data.reason);
     });
   }
@@ -68,10 +73,12 @@ export class DashboardUI {
     const banner = document.getElementById('turn-banner');
     if (banner) {
       banner.innerHTML = `
-        <span class="avatar-badge" style="background:${activeP.color}">${activeP.avatar}</span>
+        <span class="avatar-badge" style="background:${activeP.color}22; border-color:${activeP.color}">
+          ${tokenSVG(activeP.avatar, activeP.color, 20)}
+        </span>
         <div class="turn-info">
           <div class="turn-title">${activeP.name}'s Turn</div>
-          <div class="turn-sub">${activeP.type === 'ai' ? '🤖 AI Thinking & Evaluating Moves...' : 'Your turn to roll or manage assets'}</div>
+          <div class="turn-sub">${activeP.type === 'ai' ? 'Evaluating the game tree…' : 'Your move — roll, build, or trade.'}</div>
         </div>
       `;
     }
@@ -116,29 +123,28 @@ export class DashboardUI {
 
       const card = document.createElement('div');
       card.className = `player-card ${isTurn ? 'active-turn' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      card.style.borderLeft = `4px solid ${p.color}`;
 
       card.innerHTML = `
         <div class="player-header">
           <div class="player-identity">
-            <span class="player-avatar">${p.avatar}</span>
+            <span class="player-avatar">${tokenSVG(p.avatar, p.color, 19)}</span>
             <div>
               <div class="player-name">${p.name} ${isTurn ? '<span class="turn-pill">TURN</span>' : ''}</div>
-              <div class="player-type">${p.type.toUpperCase()} • ${AIProfiles[p.profile]?.name || 'Human'}</div>
+              <div class="player-type">${p.type === 'ai' ? `AI · ${AIProfiles[p.profile]?.name || 'Agent'}` : 'Player'}</div>
             </div>
           </div>
           <div class="player-cash">$${p.money.toLocaleString()}</div>
         </div>
 
         <div class="player-stats-row">
-          <span>Net Worth: <strong>$${netWorth.toLocaleString()}</strong></span>
-          <span>Properties: <strong>${ownedProps.length}</strong></span>
+          <span>Net worth <strong>$${netWorth.toLocaleString()}</strong></span>
+          <span>Properties <strong>${ownedProps.length}</strong></span>
           ${p.inJail ? '<span class="status-jail">IN JAIL</span>' : ''}
         </div>
 
         ${monopolies.length > 0 ? `
           <div class="monopoly-tags">
-            ${monopolies.map(m => `<span class="monopoly-tag" style="background:${m.color}22; color:${m.color}; border: 1px solid ${m.color}66;">★ ${m.name}</span>`).join('')}
+            ${monopolies.map(m => `<span class="monopoly-tag" style="background:${m.color}1c; color:${m.color}; border-color:${m.color}88;">★ ${m.name}</span>`).join('')}
           </div>
         ` : ''}
 
@@ -146,13 +152,13 @@ export class DashboardUI {
           ${ownedProps.map(prop => {
             const sq = BoardSquares[prop.index];
             const grp = ColorGroups[sq.group?.toUpperCase()];
-            const bg = grp ? grp.color : '#64748b';
+            const bg = grp ? grp.color : '#6f6350';
             return `
               <span class="prop-badge ${prop.mortgaged ? 'mortgaged' : ''}"
-                    style="border-color:${bg}"
-                    title="${sq.name} (${prop.houses} houses)"
+                    style="--swatch:${bg}"
+                    title="${sq.name} (${prop.houses} ${prop.hotel ? 'hotel' : 'houses'})"
                     data-tile="${prop.index}">
-                ${prop.houses > 0 ? (prop.hotel ? '🏨' : `🏠${prop.houses}`) : ''} ${sq.name.split(' ')[0]}
+                ${prop.hotel ? 'Hotel' : prop.houses > 0 ? `${prop.houses} house${prop.houses > 1 ? 's' : ''}` : ''} ${sq.name}
               </span>
             `;
           }).join('')}
@@ -226,41 +232,41 @@ export class DashboardUI {
     if (!modal || !content) return;
 
     const group = ColorGroups[sq.group?.toUpperCase()];
-    const bannerColor = group ? group.color : '#475569';
+    const bannerColor = group ? group.color : '#4c4231';
 
     content.innerHTML = `
       <div class="deed-card">
         <div class="deed-header" style="background:${bannerColor}">
-          <div class="deed-type">TITLE DEED</div>
+          <div class="deed-type">Title Deed</div>
           <div class="deed-name">${sq.name}</div>
         </div>
 
         <div class="deed-body">
           ${sq.type === TileTypes.PROPERTY ? `
             <div class="deed-row"><span>Rent</span> <strong>$${sq.baseRent}</strong></div>
-            <div class="deed-row ${prop.houses === 1 ? 'highlight-rent' : ''}"><span>With 1 House</span> <strong>$${sq.rent[1]}</strong></div>
-            <div class="deed-row ${prop.houses === 2 ? 'highlight-rent' : ''}"><span>With 2 Houses</span> <strong>$${sq.rent[2]}</strong></div>
-            <div class="deed-row ${prop.houses === 3 ? 'highlight-rent' : ''}"><span>With 3 Houses</span> <strong>$${sq.rent[3]}</strong></div>
-            <div class="deed-row ${prop.houses === 4 ? 'highlight-rent' : ''}"><span>With 4 Houses</span> <strong>$${sq.rent[4]}</strong></div>
-            <div class="deed-row ${prop.hotel ? 'highlight-rent' : ''}"><span>With HOTEL</span> <strong>$${sq.rent[5]}</strong></div>
+            <div class="deed-row ${prop.houses === 1 ? 'highlight-rent' : ''}"><span>With 1 house</span> <strong>$${sq.rent[1]}</strong></div>
+            <div class="deed-row ${prop.houses === 2 ? 'highlight-rent' : ''}"><span>With 2 houses</span> <strong>$${sq.rent[2]}</strong></div>
+            <div class="deed-row ${prop.houses === 3 ? 'highlight-rent' : ''}"><span>With 3 houses</span> <strong>$${sq.rent[3]}</strong></div>
+            <div class="deed-row ${prop.houses === 4 ? 'highlight-rent' : ''}"><span>With 4 houses</span> <strong>$${sq.rent[4]}</strong></div>
+            <div class="deed-row ${prop.hotel ? 'highlight-rent' : ''}"><span>With hotel</span> <strong>$${sq.rent[5]}</strong></div>
             <div class="deed-divider"></div>
-            <div class="deed-row"><span>Mortgage Value</span> <strong>$${sq.mortgage}</strong></div>
-            <div class="deed-row"><span>Houses Cost</span> <strong>$${sq.housePrice} each</strong></div>
+            <div class="deed-row"><span>Mortgage value</span> <strong>$${sq.mortgage}</strong></div>
+            <div class="deed-row"><span>Houses cost</span> <strong>$${sq.housePrice} each</strong></div>
           ` : sq.type === TileTypes.RAILROAD ? `
             <div class="deed-row"><span>Rent</span> <strong>$25</strong></div>
-            <div class="deed-row"><span>If 2 Railroads owned</span> <strong>$50</strong></div>
-            <div class="deed-row"><span>If 3 Railroads owned</span> <strong>$100</strong></div>
-            <div class="deed-row"><span>If 4 Railroads owned</span> <strong>$200</strong></div>
+            <div class="deed-row"><span>If 2 railroads owned</span> <strong>$50</strong></div>
+            <div class="deed-row"><span>If 3 railroads owned</span> <strong>$100</strong></div>
+            <div class="deed-row"><span>If 4 railroads owned</span> <strong>$200</strong></div>
             <div class="deed-divider"></div>
-            <div class="deed-row"><span>Mortgage Value</span> <strong>$${sq.mortgage}</strong></div>
+            <div class="deed-row"><span>Mortgage value</span> <strong>$${sq.mortgage}</strong></div>
           ` : `
-            <div class="deed-desc">If one Utility is owned, rent is 4 times amount on dice. If both are owned, rent is 10 times amount on dice.</div>
+            <div class="deed-desc">If one utility is owned, rent is 4 times the amount on the dice. If both are owned, rent is 10 times the amount on the dice.</div>
             <div class="deed-divider"></div>
-            <div class="deed-row"><span>Mortgage Value</span> <strong>$${sq.mortgage}</strong></div>
+            <div class="deed-row"><span>Mortgage value</span> <strong>$${sq.mortgage}</strong></div>
           `}
 
           <div class="deed-ownership-status">
-            ${owner ? `Owned by: <span style="color:${owner.color}; font-weight:bold;">${owner.name}</span> ${prop.mortgaged ? '(MORTGAGED)' : ''}` : '<span class="status-unowned">UNOWNED - Bank</span>'}
+            ${owner ? `Owned by <strong style="color:${owner.color}">${owner.name}</strong>${prop.mortgaged ? ' · mortgaged' : ''}` : '<span class="status-unowned">Unowned — held by the bank</span>'}
           </div>
         </div>
 
@@ -268,19 +274,19 @@ export class DashboardUI {
           <div class="deed-actions">
             ${sq.type === TileTypes.PROPERTY && !prop.mortgaged ? `
               <button class="btn btn-sm btn-success" id="deed-build-house" ${prop.houses >= 5 || activeP.money < sq.housePrice ? 'disabled' : ''}>
-                🔨 Build House ($${sq.housePrice})
+                Build house ($${sq.housePrice})
               </button>
-              <button class="btn btn-sm btn-warning" id="deed-sell-house" ${prop.houses <= 0 ? 'disabled' : ''}>
-                💸 Sell House (+$${Math.floor(sq.housePrice / 2)})
+              <button class="btn btn-sm btn-secondary" id="deed-sell-house" ${prop.houses <= 0 ? 'disabled' : ''}>
+                Sell house (+$${Math.floor(sq.housePrice / 2)})
               </button>
             ` : ''}
             ${!prop.mortgaged ? `
               <button class="btn btn-sm btn-danger" id="deed-mortgage" ${prop.houses > 0 ? 'disabled' : ''}>
-                📜 Mortgage (+$${sq.mortgage})
+                Mortgage (+$${sq.mortgage})
               </button>
             ` : `
               <button class="btn btn-sm btn-info" id="deed-unmortgage" ${activeP.money < Math.floor(sq.mortgage * 1.1) ? 'disabled' : ''}>
-                ✨ Unmortgage (-$${Math.floor(sq.mortgage * 1.1)})
+                Lift mortgage (−$${Math.floor(sq.mortgage * 1.1)})
               </button>
             `}
           </div>
@@ -351,11 +357,16 @@ export class DashboardUI {
     if (!modal || !content) return;
 
     content.innerHTML = `
-      <div class="winner-trophy">🏆</div>
-      <h2>VICTORY!</h2>
-      <div class="winner-name" style="color:${winner.color}">${winner.name} Has Won!</div>
-      <p class="winner-desc">${reason === 'target_balance' ? `Target balance of $${this.game.winTarget.toLocaleString()} achieved!` : 'All other opponents were bankrupted by strategic minimax play!'}</p>
-      
+      <div class="winner-medal">
+        <svg width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8.5" r="5.5"/>
+          <path d="M8.6 13.2L7 22l5-2.6L17 22l-1.6-8.8"/>
+        </svg>
+      </div>
+      <div class="gameover-title">VICTORY</div>
+      <div class="winner-name" style="color:${winner.color}">${winner.name} takes the table</div>
+      <p class="winner-desc">${reason === 'target_balance' ? `Target balance of $${this.game.winTarget.toLocaleString()} achieved.` : 'Every opponent was driven into bankruptcy.'}</p>
+
       <div class="final-stats-grid">
         <div class="stat-box">
           <div class="stat-val">$${winner.money.toLocaleString()}</div>
@@ -371,7 +382,7 @@ export class DashboardUI {
         </div>
       </div>
 
-      <button class="btn btn-primary btn-lg mt-4" id="btn-restart-game">🎮 Play Again</button>
+      <button class="btn btn-primary btn-lg" id="btn-restart-game">Play Again</button>
     `;
 
     document.getElementById('btn-restart-game')?.addEventListener('click', () => {

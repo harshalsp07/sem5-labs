@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">20 / How to present and show the evidence</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">A short main story, with technical frames available for questions.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Files: RouterGuard_Professor.excalidraw • individual slides/ • Presenter_Notes.md • facts.json</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">20</text>
+<text x="64" y="245.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">7-minute route</text>
+<text x="64" y="316.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="36" text-anchor="start" fill="#7a2e2e">00 → 01 → 02 → 03 → 06 → 07 → 08</text>
+<text x="64" y="361.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="36" text-anchor="start" fill="#7a2e2e">→ 12 → 13 → 14 → 15 → 18</text>
+<text x="64" y="458.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Live explanation, not live retraining</text>
+<rect x="64" y="507" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="522.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Open one saved balance.json, one ablation table and one summary.json.</text>
+<rect x="64" y="565.75" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="580.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Point to run settings: model, precision, dataset, batch sizes and code revision.</text>
+<rect x="64" y="624.5" width="7" height="7" rx="0" fill="#7a2e2e" stroke="#7a2e2e" stroke-width="2"/>
+<text x="89" y="639.5" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Show the layer-budget notes: completion does not mean every optional arm succeeded.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Lead with the research question. End with the measured answer and the next experiment.</text>
+</svg>

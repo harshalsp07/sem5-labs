@@ -1,0 +1,114 @@
+# RouterGuard pre-registered protocol.
+#
+# FROZEN: numbers here are fixed before any results are seen. Do not edit after
+# looking at numbers; if a change is unavoidable, bump protocol_version, record
+# the reason in the run's metrics.json, and report both versions.
+#
+# v2 (additive only, recorded before any Step 3/4 real-model result existed):
+#   * balance.update_mode  — the adaptive update variant (sign stays the default)
+#   * extensions           — opt-in arms: post-prune refit, merge, layer-wise budget
+# Every registered number, gate, and the 2x2 ablation are unchanged from v1.
+protocol_version: 2
+frozen: true
+
+models:
+  dev: allenai/OLMoE-1B-7B-0924      # 6.9B total / 1.3B active, 64 experts, top-8, dropless
+  target: Qwen/Qwen1.5-MoE-A2.7B     # 14.3B total / 2.7B active, 60 routed + 1 shared, top-4
+
+# Calibration and held-out evaluation. Load statistics are reported on BOTH.
+calibration:
+  n_seqs: 200
+  seq_len: 1024
+  dataset: wikitext
+  config: wikitext-103-raw-v1
+  split: train
+  seed: 42
+
+eval:
+  n_seqs: 100
+  seq_len: 1024
+  dataset: wikitext
+  config: wikitext-103-raw-v1
+  split: test
+  seed: 42
+
+pruning:
+  ratios: [0.25, 0.50]          # fraction of ROUTED experts removed per layer
+  seeds: [42, 123]
+  keep_shared_expert: true      # never prune Qwen's always-on shared expert
+  # How the pruned router is defined, and therefore what "mask simulation" must mean:
+  #   reslice = the pruned model has a sliced gate; softmax is over KEPT experts only.
+  # Mask simulation must set removed logits to -inf BEFORE softmax/top-k, which makes
+  # mask-sim and real removal bitwise equivalent (see tests/test_equivalence.py).
+  removal_semantics: reslice
+
+metrics:
+  primary: memory_saved         # headline metric
+  perplexity: {dataset: wikitext, config: wikitext-103-raw-v1, split: test}
+  mmlu: {dataset: cais/mmlu, config: all, n_questions: 500, n_shot: 3, seed: 42}
+  throughput: {warmup: 5, runs: 10, seq_len: 512}   # secondary, report multi-run variance
+  load_stats_reported_on: [calibration, eval]
+
+# Numeric decision gates. Each gate is checked once, in the step named beside it.
+gates:
+  # Step 3: if baseline Gini is already below this, load balancing has nothing to fix.
+  gini_skip_balance: 0.20
+  # Step 3: max KL(nats) between unpatched and balanced router distributions on eval.
+  max_kl_nats: 0.05
+  # Step 4: redundancy-aware pruning must beat frequency pruning by this many ppl points.
+  min_gain_over_frequency_pts: 1.0
+  # Step 3: fraction of the calibration-time balance gain that must survive on eval.
+  min_balance_transfer_ratio: 0.5
+
+balance:
+  method: loss_free_balancing      # DeepSeek arXiv:2408.15664, adapted to calibration time
+  u: null                          # null = use default_u; explicit sweep is optional (Step 5)
+  default_u: 0.001
+  iters: 1                         # passes over the calibration set
+  update: b_i += u * sign(c_bar - c_i)   # per-expert router bias, frozen after calibration
+  update_mode: sign                # "sign" (registered) | "proportional" (gap-proportional;
+                                   # step vanishes as balance converges -> no overshoot)
+  selection_only: true             # top-k on (s + b); mixing weights from unbiased s
+
+similarity:
+  metric: mean_centered_cosine     # per layer, all experts on the same tokens
+  dtype: float32
+  save_dir: results/sim            # cosine matrices only; raw expert outputs are never stored
+
+budget:
+  # Hard caps so a Colab session cannot silently run away.
+  # NOTE (pre-results correction): max_greedy_steps was 16, which cannot express a
+  # 50% removal on Qwen's 60 routed experts (that needs 30 removals) nor on OLMoE's
+  # 64 (32 removals). Raised to 64 before any Step 4 number was produced. Greedy
+  # removal recomputes scores from the similarity submatrix, so steps are cheap; the
+  # cap exists only to stop a runaway loop.
+  max_tokens_per_layer: 100000
+  max_layers: 24
+  max_greedy_steps: 64
+  abort_if_projected_over_seconds: 3600   # notebook 04 timing probe
+
+design:
+  ablation: balance_x_redundancy   # 2x2: balance on/off x redundancy on/off
+  baselines: [random, frequency]
+  # How much the balanced-utilization term weighs against output uniqueness in the
+  # greedy removal score (primary term is uniqueness). Pinned before any result.
+  utilization_weight: 0.25
+  # Compute dtype follows the GPU, not the checkpoint: bf16 on Ampere+, fp16 on
+  # Turing (T4), because bnb's int8/NF4 matmul kernels are fp16 internally there.
+  # Every comparison is pruned vs unpruned at the SAME precision; never against
+  # published bf16 numbers.
+  compute_dtype: card-dependent
+  fallback: >
+    If the redundancy metric does not beat frequency pruning, the controlled
+    negative result IS the deliverable, stated up front.
+
+# v2 extension arms (additive; the registered 2x2 above is untouched).
+# refit: second bias calibration on the pruned model — nearly free, run by default.
+# merge: averaging redundant pairs — needs UNQUANTIZED experts (bf16 load), so it is
+#        opt-in and refused loudly on 8/4-bit checkpoints (see merge.py).
+# layer_wise_budget: distribute the removal budget across layers by measured
+#        redundancy instead of a uniform ratio (redundancy arm only).
+extensions:
+  post_prune_refit: true
+  merge_instead_of_remove: false
+  layer_wise_budget: false

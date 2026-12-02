@@ -1,0 +1,44 @@
+{
+  "model_id": "allenai/OLMoE-1B-7B-0924",
+  "precision": "8bit",
+  "compute_dtype": "torch.float16",
+  "total_params": 6919161856,
+  "moe_params": 6444548096,
+  "active_params_estimate": 1282017280,
+  "gpu": "Tesla T4",
+  "gpu_total_gb": 14.56,
+  "mem_alloc_gb": 6.654,
+  "mem_reserved_gb": 6.678,
+  "structure": {
+    "num_moe_layers": 16,
+    "num_experts_per_layer": 64,
+    "top_k": 8,
+    "norm_topk_prob": false,
+    "routed_experts_total": 1024,
+    "has_shared_expert": false,
+    "shared_expert_layers": 0,
+    "layer_names": [
+      "model.layers.0.mlp",
+      "model.layers.1.mlp",
+      "model.layers.2.mlp",
+      "model.layers.3.mlp",
+      "model.layers.4.mlp",
+      "model.layers.5.mlp",
+      "model.layers.6.mlp",
+      "model.layers.7.mlp",
+      "model.layers.8.mlp",
+      "model.layers.9.mlp",
+      "model.layers.10.mlp",
+      "model.layers.11.mlp",
+      "model.layers.12.mlp",
+      "model.layers.13.mlp",
+      "model.layers.14.mlp",
+      "model.layers.15.mlp"
+    ]
+  },
+  "notes": [
+    "compute dtype float16 on Tesla T4 (cc 7.5)",
+    "bitsandbytes per-matmul dtype logging silenced (cosmetic only)",
+    "quantized load; compare only against unpruned OLMoE at the same precision"
+  ]
+}

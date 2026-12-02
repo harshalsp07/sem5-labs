@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">11 / What the metrics tell us</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Read balance, quality, storage and runtime as different questions.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Perplexity and Gini: lower is better. Accuracy: higher is better. Context matters for every number.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">11</text>
+<rect x="64" y="210" width="280" height="83" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">Metric</text>
+<rect x="344" y="210" width="600" height="83" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">Question</text>
+<rect x="944" y="210" width="432" height="83" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">Do not confuse it with</text>
+<rect x="64" y="293" width="280" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Gini ↓</text>
+<rect x="344" y="293" width="600" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Are expert assignments more even?</text>
+<rect x="944" y="293" width="432" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Language quality</text>
+<rect x="64" y="376" width="280" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="416.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Routing KL ↓</text>
+<rect x="344" y="376" width="600" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="416.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">How much did router scores shift?</text>
+<rect x="944" y="376" width="432" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="416.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">A per-layer safety guarantee</text>
+<rect x="64" y="459" width="280" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="499.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Perplexity ↓</text>
+<rect x="344" y="459" width="600" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="499.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">How well are test tokens predicted?</text>
+<rect x="944" y="459" width="432" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="499.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Percentage accuracy</text>
+<rect x="64" y="542" width="280" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="582.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Tensor bytes ↓</text>
+<rect x="344" y="542" width="600" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="582.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">How much counted storage remains?</text>
+<rect x="944" y="542" width="432" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="582.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Peak VRAM / checkpoint file</text>
+<rect x="64" y="625" width="280" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="665.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">MMLU / tok·s⁻¹</text>
+<rect x="344" y="625" width="600" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="665.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">QA accuracy / forward-pass rate</text>
+<rect x="944" y="625" width="432" height="83" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="959" y="665.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#2b2521">Accuracy retention / speedup</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Better load balance can coexist with worse language quality. Measure both.</text>
+</svg>

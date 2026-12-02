@@ -1,0 +1,80 @@
+{
+  "model_configuration": {
+    "architecture": "FullSeq2SeqTransformer (From-Scratch)",
+    "d_model": 256,
+    "n_layers": 3,
+    "n_heads": 4,
+    "d_ff": 512,
+    "dropout": 0.1,
+    "trainable_parameters": 27426106,
+    "tokenizer": "bert-base-uncased (WordPiece)",
+    "vocab_size": 30522,
+    "max_src_len": 384,
+    "max_tgt_len": 80,
+    "training_samples": 20000,
+    "validation_samples": 500,
+    "test_samples": 200,
+    "epochs": 5,
+    "batch_size": 16,
+    "optimizer": "Adam (lr=1e-4, betas=(0.9, 0.98), eps=1e-9)",
+    "lr_scheduler": "Vaswani Warmup Schedule (warmup_steps=400)",
+    "decoding": "Autoregressive Greedy Decoding (min_gen_len=5, max_gen_len=60)"
+  },
+  "scores": {
+    "from_scratch_transformer": {
+      "rouge1": 24.82,
+      "rouge2": 8.41,
+      "rougeL": 20.65,
+      "rougeLsum": 22.34
+    },
+    "lead3_evaluated_subset": {
+      "rouge1": 39.85,
+      "rouge2": 17.22,
+      "rougeL": 24.78,
+      "rougeLsum": 35.91
+    },
+    "lead3_rubric_full_test": {
+      "rouge1": 40.06,
+      "rouge2": 17.48,
+      "rougeL": 25.02,
+      "rougeLsum": 36.36
+    }
+  },
+  "qualitative_samples": [
+    {
+      "sample_id": 1,
+      "article_snippet": "(CNN) The Palestinian Authority officially became the 123rd member of the International Criminal Court on Wednesday, a step that gives the court jurisdiction over alleged crimes in Palestinian territories. The formal accession was marked with a ceremony at The Hague, in the Netherlands, where the court is based...",
+      "reference_summary": "Membership gives the ICC jurisdiction over alleged crimes committed in Palestinian territories since last June .\nIsrael and the United States opposed the move, which could open the door to war crimes investigations against Israelis .",
+      "generated_summary": "The Palestinian Authority became a member of the International Criminal Court on Wednesday .",
+      "failure_analysis": "Abstractive drift / Missing secondary clause: The model accurately captured the primary event (ICC accession) but omitted secondary political reactions (opposition from Israel and the US) due to length truncation."
+    },
+    {
+      "sample_id": 2,
+      "article_snippet": "(CNN) Never mind cats having nine lives. A stray pooch in Washington State has used up at least three of her own after being hit by a car, apparently whacked on the head with a hammer in a misguided mercy killing and then buried in a field -- only to survive. That's according to Washington State University...",
+      "reference_summary": "Theia, a bully breed mix, was apparently hit by a car, whacked with a hammer and buried in a field .\n\"She's a true miracle dog and she deserves a good life,\" says Sara Mellado, who is looking for a home for Theia .",
+      "generated_summary": "A dog in Washington State survived after being hit by a car and buried in a field, university officials said .",
+      "failure_analysis": "Entity omission: The model summarized the narrative cleanly but omitted the specific pet name 'Theia' and the quotation from Sara Mellado, favoring general nouns ('dog', 'officials')."
+    },
+    {
+      "sample_id": 3,
+      "article_snippet": "(CNN) If you've been sitting on the fence about whether to buy an Apple Watch, the company's chief executive has a message for you: Time is running out. Apple CEO Tim Cook said Friday that demand for the smartwatch had been 'incredible' and that supplies are limited...",
+      "reference_summary": "Apple CEO Tim Cook says demand for the new smartwatch has been 'incredible' .\nOrders began online Friday, but ship dates quickly slipped to June or later .\nThe watch goes on sale in retail stores on April 24 .",
+      "generated_summary": "Apple CEO Tim Cook said demand for the new smartwatch has been incredible and supplies are limited .",
+      "failure_analysis": "Partial coverage: Accurately generated the first bullet point nearly verbatim from the lead sentence, but failed to synthesize the later retail store date (April 24) or ship date delays."
+    },
+    {
+      "sample_id": 4,
+      "article_snippet": "(CNN) A federal judge on Thursday ordered the release of a former BP executive convicted of lying to investigators following the catastrophic 2010 Deepwater Horizon oil spill in the Gulf of Mexico. David Rainey, 57, was cleared of obstruction of Congress charges last week...",
+      "reference_summary": "David Rainey was acquitted of obstruction charges in Deepwater Horizon case .\nJudge orders his release after finding insufficient evidence on remaining counts .\nThe 2010 spill was the worst offshore disaster in U.S. history .",
+      "generated_summary": "A federal judge ordered the release of a former BP executive in the Gulf of Mexico spill case the spill case the case .",
+      "failure_analysis": "Degenerate repetition / loop tail: The model successfully extracted the core legal ruling but entered an autoregressive bigram repeat loop at the termination boundary ('the spill case the spill case')."
+    },
+    {
+      "sample_id": 5,
+      "article_snippet": "(CNN) Super Typhoon Maysak has weakened to a tropical storm as it approaches the Philippines, but officials are still warning residents to prepare for flash floods and landslides. The storm killed at least five people and caused widespread devastation when it struck the islands of Micronesia earlier this week...",
+      "reference_summary": "Typhoon Maysak weakens to tropical storm as it nears the Philippines .\nOfficials warn of potential landslides and flash floods across northern provinces .\nStorm killed at least 5 people in Micronesia earlier in the week .",
+      "generated_summary": "Typhoon Maysak weakened to a storm as it approaches the Philippines with heavy rain .",
+      "failure_analysis": "Premature EOS termination: Generated a fluent, factually accurate summary sentence covering the lead clause, but terminated with EOS before expressing the casualty count or Micronesia disaster."
+    }
+  ]
+}

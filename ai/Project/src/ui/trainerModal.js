@@ -17,19 +17,18 @@ export class TrainerModal {
         <div class="modal-panel trainer-panel">
           <div class="modal-header">
             <div class="modal-title">
-              <span class="modal-icon">🧪</span>
               <div>
-                <h3>AI Training & Benchmark Studio</h3>
-                <p>Simulate headless tournaments & optimize Expectiminimax weights</p>
+                <h3>AI Training Studio</h3>
+                <p>Simulate headless tournaments &amp; tune the Expectiminimax weights</p>
               </div>
             </div>
-            <button class="modal-close" id="btn-close-trainer">&times;</button>
+            <button class="modal-close" id="btn-close-trainer" aria-label="Close AI Lab"><svg width="16" height="16"><use href="#i-close"/></svg></button>
           </div>
 
           <div class="trainer-tabs">
-            <button class="tab-btn active" data-tab="benchmark">⚔️ Tournament Benchmark</button>
-            <button class="tab-btn" data-tab="genetic">🧬 Genetic Weight Training</button>
-            <button class="tab-btn" data-tab="manual">🎛️ Manual Weight Tuning</button>
+            <button class="tab-btn active" data-tab="benchmark">Tournament</button>
+            <button class="tab-btn" data-tab="genetic">Evolution Training</button>
+            <button class="tab-btn" data-tab="manual">Weight Tuning</button>
           </div>
 
           <!-- Tab 1: Tournament Benchmark -->
@@ -61,13 +60,13 @@ export class TrainerModal {
                   <option value="100">100 Matches (Deep Statistical Sample)</option>
                 </select>
               </div>
-              <button class="btn btn-primary btn-block" id="btn-run-benchmark">🚀 Run Headless Benchmark</button>
+              <button class="btn btn-primary btn-block" id="btn-run-benchmark">Run Tournament</button>
             </div>
 
             <!-- Progress Bar -->
             <div class="progress-container hidden" id="bench-progress-box">
               <div class="progress-bar-bg">
-                <div class="progress-bar-fill" id="bench-progress-bar" style="width: 0%"></div>
+                <div class="progress-bar-fill" id="bench-progress-bar"></div>
               </div>
               <div class="progress-label" id="bench-progress-label">Simulating match 0/50...</div>
             </div>
@@ -95,7 +94,7 @@ export class TrainerModal {
                 <label>Population Size:</label>
                 <input type="number" id="pop-size" class="num-input" value="6" min="4" max="10">
               </div>
-              <button class="btn btn-success btn-block" id="btn-run-genetic">🧬 Start Evolutionary Training</button>
+              <button class="btn btn-success btn-block" id="btn-run-genetic">Begin Evolution Training</button>
             </div>
 
             <div class="progress-container hidden" id="gen-progress-box">
@@ -113,8 +112,9 @@ export class TrainerModal {
             <p class="tab-desc">Fine-tune the heuristic evaluation parameters. These weights determine how the AI values cash vs monopolies vs rent hazard.</p>
             <div class="weight-sliders" id="weight-sliders-list"></div>
             <div class="slider-actions">
-              <button class="btn btn-secondary" id="btn-reset-weights">↺ Reset to Default</button>
-              <button class="btn btn-primary" id="btn-save-weights">💾 Save Custom Weights to AI</button>
+              <span class="save-note" id="weights-saved-note">Weights applied to the Minimax Grandmaster.</span>
+              <button class="btn btn-secondary" id="btn-reset-weights"><svg width="14" height="14"><use href="#i-reset"/></svg> Reset</button>
+              <button class="btn btn-primary" id="btn-save-weights">Save Weights</button>
             </div>
           </div>
         </div>
@@ -197,11 +197,11 @@ export class TrainerModal {
       const resBox = document.getElementById('bench-results-box');
 
       progBox.classList.remove('hidden');
+      progBar.style.transform = 'scaleX(0)';
       resBox.classList.add('hidden');
 
       const results = await AITrainer.runBenchmark(p1Profile, p2Profile, count, (p) => {
-        const pct = Math.round((p.completed / p.total) * 100);
-        progBar.style.width = `${pct}%`;
+        progBar.style.transform = `scaleX(${p.completed / p.total})`;
         progLbl.textContent = `Match ${p.completed}/${p.total} (P1: ${p.p1Wins} - P2: ${p.p2Wins})...`;
       });
 
@@ -217,12 +217,12 @@ export class TrainerModal {
       document.getElementById('p2-win-seg').textContent = `${p2Profile.name}: ${results.p2WinRate}`;
 
       document.getElementById('bench-stats-table').innerHTML = `
-        <div class="stat-col"><span>Total Matches:</span> <strong>${results.numGames}</strong></div>
-        <div class="stat-col"><span>P1 Wins:</span> <strong style="color:#38bdf8">${results.p1Wins}</strong></div>
-        <div class="stat-col"><span>P2 Wins:</span> <strong style="color:#f43f5e">${results.p2Wins}</strong></div>
-        <div class="stat-col"><span>Avg Turns to Victory:</span> <strong>${results.avgTurns}</strong></div>
-        <div class="stat-col"><span>P1 Avg Net Worth:</span> <strong>$${results.p1AvgNetWorth.toLocaleString()}</strong></div>
-        <div class="stat-col"><span>P2 Avg Net Worth:</span> <strong>$${results.p2AvgNetWorth.toLocaleString()}</strong></div>
+        <div class="stat-col"><span>Total matches:</span> <strong>${results.numGames}</strong></div>
+        <div class="stat-col"><span>Avg turns to victory:</span> <strong>${results.avgTurns}</strong></div>
+        <div class="stat-col"><span>P1 wins:</span> <strong style="color:var(--brass-600)">${results.p1Wins}</strong></div>
+        <div class="stat-col"><span>P2 wins:</span> <strong style="color:var(--oxblood-600)">${results.p2Wins}</strong></div>
+        <div class="stat-col"><span>P1 avg net worth:</span> <strong>$${results.p1AvgNetWorth.toLocaleString()}</strong></div>
+        <div class="stat-col"><span>P2 avg net worth:</span> <strong>$${results.p2AvgNetWorth.toLocaleString()}</strong></div>
       `;
 
       this.isRunning = false;
@@ -242,20 +242,20 @@ export class TrainerModal {
       const logBox = document.getElementById('gen-log');
 
       progBox.classList.remove('hidden');
-      logBox.innerHTML = '<div class="gen-log-entry info">Starting Genetic Evolution...</div>';
+      progBar.style.transform = 'scaleX(0)';
+      logBox.innerHTML = '<div class="gen-log-entry info">Starting evolution training…</div>';
 
       const res = await AITrainer.trainGenetic({
         generations: gens,
         populationSize: popSize,
         gamesPerMatch: 6,
         onEpoch: (data) => {
-          const pct = Math.round((data.generation / data.totalGenerations) * 100);
-          progBar.style.width = `${pct}%`;
+          progBar.style.transform = `scaleX(${data.generation / data.totalGenerations})`;
           progLbl.textContent = `Generation ${data.generation}/${data.totalGenerations} complete!`;
 
           const div = document.createElement('div');
           div.className = 'gen-log-entry';
-          div.innerHTML = `🌟 <strong>Gen ${data.generation}:</strong> Top Fitness: ${data.best.fitness.toFixed(0)} | Win Rate: ${data.best.winRate}`;
+          div.innerHTML = `<strong>Gen ${data.generation}:</strong> Top fitness ${data.best.fitness.toFixed(0)} · win rate ${data.best.winRate}`;
           logBox.appendChild(div);
           logBox.scrollTop = logBox.scrollHeight;
         }
@@ -264,7 +264,7 @@ export class TrainerModal {
       progBox.classList.add('hidden');
       const finalDiv = document.createElement('div');
       finalDiv.className = 'gen-log-entry success';
-      finalDiv.innerHTML = `✅ <strong>Training Complete!</strong> Optimal weights evolved. Applied to Minimax Grandmaster!`;
+      finalDiv.innerHTML = `<strong>Training complete.</strong> Optimal weights evolved and applied to the Minimax Grandmaster.`;
       logBox.appendChild(finalDiv);
 
       // Apply best weights to Minimax profile
@@ -280,6 +280,7 @@ export class TrainerModal {
     // Manual Weights Save / Reset
     document.getElementById('btn-reset-weights')?.addEventListener('click', () => {
       this.renderWeightSliders(DefaultWeights);
+      document.getElementById('weights-saved-note')?.classList.remove('visible');
     });
 
     document.getElementById('btn-save-weights')?.addEventListener('click', () => {
@@ -294,7 +295,11 @@ export class TrainerModal {
         this.onWeightsUpdated(custom);
       }
 
-      alert('Custom weights successfully saved to Minimax Grandmaster!');
+      const note = document.getElementById('weights-saved-note');
+      if (note) {
+        note.classList.add('visible');
+        setTimeout(() => note.classList.remove('visible'), 2600);
+      }
     });
   }
 

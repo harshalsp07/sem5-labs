@@ -1,0 +1,288 @@
+{
+  "params": {
+    "params_total": 3696887808,
+    "params_billions": 3.697,
+    "precision": "8bit",
+    "bytes_per_param": 1.0,
+    "estimated_gb": 3.443,
+    "checkpoint_bytes": 3913029184,
+    "checkpoint_gb": 3.644
+  },
+  "perplexity": {
+    "perplexity": 70.27799415992543,
+    "nll_per_token": 4.2524587222161765,
+    "tokens": 102300,
+    "seqs": 100,
+    "seq_len": 1024
+  },
+  "mmlu": {
+    "accuracy": 0.26,
+    "n_questions": 500,
+    "n_correct": 130,
+    "accuracy_ci95": [
+      0.22348508910670623,
+      0.3001747277881274
+    ],
+    "n_shot": 3,
+    "per_subject": {
+      "abstract_algebra": {
+        "accuracy": 0.5,
+        "n": 2
+      },
+      "anatomy": {
+        "accuracy": 0.0,
+        "n": 3
+      },
+      "astronomy": {
+        "accuracy": 0.0,
+        "n": 9
+      },
+      "business_ethics": {
+        "accuracy": 0.0,
+        "n": 3
+      },
+      "clinical_knowledge": {
+        "accuracy": 0.0,
+        "n": 6
+      },
+      "college_biology": {
+        "accuracy": 0.3333333333333333,
+        "n": 3
+      },
+      "college_chemistry": {
+        "accuracy": 0.5,
+        "n": 2
+      },
+      "college_computer_science": {
+        "accuracy": 0.5,
+        "n": 2
+      },
+      "college_mathematics": {
+        "accuracy": 0.2,
+        "n": 5
+      },
+      "college_medicine": {
+        "accuracy": 0.25,
+        "n": 12
+      },
+      "college_physics": {
+        "accuracy": 0.5,
+        "n": 2
+      },
+      "computer_security": {
+        "accuracy": 0.75,
+        "n": 4
+      },
+      "conceptual_physics": {
+        "accuracy": 0.5384615384615384,
+        "n": 13
+      },
+      "econometrics": {
+        "accuracy": 0.0,
+        "n": 2
+      },
+      "electrical_engineering": {
+        "accuracy": 0.25,
+        "n": 8
+      },
+      "elementary_mathematics": {
+        "accuracy": 0.375,
+        "n": 16
+      },
+      "formal_logic": {
+        "accuracy": 0.4,
+        "n": 5
+      },
+      "global_facts": {
+        "accuracy": 0.0,
+        "n": 2
+      },
+      "high_school_biology": {
+        "accuracy": 0.14285714285714285,
+        "n": 7
+      },
+      "high_school_chemistry": {
+        "accuracy": 0.0,
+        "n": 6
+      },
+      "high_school_computer_science": {
+        "accuracy": 0.3333333333333333,
+        "n": 3
+      },
+      "high_school_european_history": {
+        "accuracy": 0.5,
+        "n": 6
+      },
+      "high_school_geography": {
+        "accuracy": 0.3333333333333333,
+        "n": 3
+      },
+      "high_school_government_and_politics": {
+        "accuracy": 0.2857142857142857,
+        "n": 7
+      },
+      "high_school_macroeconomics": {
+        "accuracy": 0.2,
+        "n": 20
+      },
+      "high_school_mathematics": {
+        "accuracy": 0.36363636363636365,
+        "n": 11
+      },
+      "high_school_microeconomics": {
+        "accuracy": 0.625,
+        "n": 8
+      },
+      "high_school_physics": {
+        "accuracy": 0.0,
+        "n": 3
+      },
+      "high_school_psychology": {
+        "accuracy": 0.25,
+        "n": 16
+      },
+      "high_school_statistics": {
+        "accuracy": 0.3333333333333333,
+        "n": 3
+      },
+      "high_school_us_history": {
+        "accuracy": 0.5,
+        "n": 8
+      },
+      "high_school_world_history": {
+        "accuracy": 0.18181818181818182,
+        "n": 11
+      },
+      "human_aging": {
+        "accuracy": 0.0,
+        "n": 13
+      },
+      "human_sexuality": {
+        "accuracy": 0.375,
+        "n": 8
+      },
+      "international_law": {
+        "accuracy": 0.4,
+        "n": 5
+      },
+      "jurisprudence": {
+        "accuracy": 0.0,
+        "n": 3
+      },
+      "logical_fallacies": {
+        "accuracy": 0.0,
+        "n": 7
+      },
+      "machine_learning": {
+        "accuracy": 0.3333333333333333,
+        "n": 6
+      },
+      "management": {
+        "accuracy": 0.0,
+        "n": 4
+      },
+      "marketing": {
+        "accuracy": 0.3333333333333333,
+        "n": 6
+      },
+      "medical_genetics": {
+        "accuracy": 1.0,
+        "n": 1
+      },
+      "miscellaneous": {
+        "accuracy": 0.1935483870967742,
+        "n": 31
+      },
+      "moral_disputes": {
+        "accuracy": 0.14285714285714285,
+        "n": 7
+      },
+      "moral_scenarios": {
+        "accuracy": 0.3,
+        "n": 30
+      },
+      "nutrition": {
+        "accuracy": 0.1111111111111111,
+        "n": 9
+      },
+      "philosophy": {
+        "accuracy": 0.06666666666666667,
+        "n": 15
+      },
+      "prehistory": {
+        "accuracy": 0.3,
+        "n": 10
+      },
+      "professional_accounting": {
+        "accuracy": 0.45454545454545453,
+        "n": 11
+      },
+      "professional_law": {
+        "accuracy": 0.22807017543859648,
+        "n": 57
+      },
+      "professional_medicine": {
+        "accuracy": 0.0,
+        "n": 6
+      },
+      "professional_psychology": {
+        "accuracy": 0.19230769230769232,
+        "n": 26
+      },
+      "public_relations": {
+        "accuracy": 0.2,
+        "n": 5
+      },
+      "security_studies": {
+        "accuracy": 0.3333333333333333,
+        "n": 9
+      },
+      "sociology": {
+        "accuracy": 0.2,
+        "n": 5
+      },
+      "us_foreign_policy": {
+        "accuracy": 0.6,
+        "n": 5
+      },
+      "virology": {
+        "accuracy": 1.0,
+        "n": 3
+      },
+      "world_religions": {
+        "accuracy": 0.5714285714285714,
+        "n": 7
+      }
+    }
+  },
+  "throughput": {
+    "tokens_per_sec_mean": 455.8557711373818,
+    "tokens_per_sec_std": 7.443030087803829,
+    "tokens_per_sec_min": 438.5252184835091,
+    "tokens_per_sec_max": 465.2795922910307,
+    "cv": 0.016327598681559117,
+    "seconds_per_run": [
+      1.1318432569987635,
+      1.1325840359986614,
+      1.1248065130002942,
+      1.167549728999802,
+      1.111941905999629,
+      1.1281984220004233,
+      1.1254650649989344,
+      1.1113697010005126,
+      1.1004882500001258,
+      1.100413619000392
+    ],
+    "runs": 10,
+    "warmup": 5,
+    "seq_len": 512,
+    "batch_size": 1
+  },
+  "memory": {
+    "available": true,
+    "allocated_gb": 3.653,
+    "reserved_gb": 7.447,
+    "max_allocated_gb": 7.307,
+    "total_gb": 14.56
+  }
+}

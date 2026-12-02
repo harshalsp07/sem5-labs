@@ -2,16 +2,18 @@ import { BoardSquares, ColorGroups, TileTypes, DiceProbabilities } from '../engi
 import { HeuristicEvaluator } from './evaluator.js';
 
 export class ExpectiminimaxEngine {
-  constructor(evaluator = new HeuristicEvaluator(), maxDepth = 2) {
+  constructor(evaluator = new HeuristicEvaluator(), maxDepth = 3) {
     this.evaluator = evaluator;
-    this.maxDepth = maxDepth;
+    this.setDepth(maxDepth);
     this.lastDecisionTree = null;
     this.lastDecisionExplanation = '';
   }
 
-  // Set search depth (1 for fast/instant, 2 for balanced, 3 for deep analysis)
+  // The initial buy/pass decision consumes one ply. Each simulated move uses
+  // one more: AI roll (2), opponent response (3), next AI roll (4).
   setDepth(depth) {
-    this.maxDepth = Math.max(1, Math.min(3, depth));
+    const value = Number(depth);
+    this.maxDepth = Number.isFinite(value) ? Math.max(1, Math.min(4, Math.trunc(value))) : 3;
   }
 
   // Main entry point: Decide whether to buy a property after landing on it
@@ -24,7 +26,8 @@ export class ExpectiminimaxEngine {
       id: 'root_buy',
       name: `Land on ${sq.name}`,
       type: 'MAX',
-      details: `Player ${player.name} (Cash: $${player.money}) deciding to Buy or Pass ${sq.name} ($${sq.price})`,
+      depth: this.maxDepth,
+      details: `${this.maxDepth}-ply search · Player ${player.name} (Cash: $${player.money}) deciding to Buy or Pass ${sq.name} ($${sq.price})`,
       children: []
     };
 
@@ -225,11 +228,10 @@ export class ExpectiminimaxEngine {
 
   // Evaluate Chance Node (calculates expected value across all 11 dice outcomes: rolls 2 through 12)
   evaluateChanceNode(state, playerId, depth, nodeRecord = null) {
-    if (depth <= 0 || state.winner !== null) {
+    if (depth <= 0 || state.winner !== null || state.players[playerId].bankrupt) {
       return this.evaluator.evaluate(state, playerId);
     }
 
-    const player = state.players[playerId];
     let expectedValue = 0;
 
     // Evaluate standard 2d6 distribution
@@ -249,25 +251,36 @@ export class ExpectiminimaxEngine {
         nextState.buyProperty(playerId, tileIndex);
       }
 
-      // Next level in tree: Opponent response (Min node) or Leaf evaluation
+      const outcomeRecord = nodeRecord ? {
+        id: `roll_${roll}`,
+        action: `Roll ${roll} (P=${(prob * 100).toFixed(1)}%) -> Land on ${sq.name}`,
+        type: depth > 1 && nextState.winner === null && !nextState.players[playerId].bankrupt ? 'MIN' : 'LEAF',
+        probability: prob,
+        children: []
+      } : null;
+
+      // Continue until the requested horizon instead of stopping at MIN.
       let outcomeScore = 0;
       if (depth > 1) {
-        outcomeScore = this.evaluateMinNode(nextState, playerId, depth - 1);
+        const responseRecord = outcomeRecord?.type === 'MIN' ? {
+          action: 'Opponent response', type: 'CHANCE', children: []
+        } : null;
+        outcomeScore = this.evaluateMinNode(nextState, playerId, depth - 1, responseRecord);
+        if (responseRecord?.children.length) {
+          responseRecord.score = Math.round(outcomeScore);
+          outcomeRecord.children.push(responseRecord);
+        }
       } else {
         outcomeScore = this.evaluator.evaluate(nextState, playerId);
       }
 
       expectedValue += prob * outcomeScore;
 
-      // Add to node children for visualizer inspection (sample key rolls 2, 7, 12 to keep tree tidy)
-      if (nodeRecord && (roll === 2 || roll === 4 || roll === 7 || roll === 9 || roll === 12)) {
-        nodeRecord.children.push({
-          id: `roll_${roll}`,
-          action: `Roll ${roll} (P=${(prob * 100).toFixed(1)}%) -> Land on ${sq.name}`,
-          type: 'LEAF',
-          probability: prob,
-          score: Math.round(outcomeScore)
-        });
+      // Retain all evaluated outcomes for inspection in the decision diagram.
+      if (nodeRecord) {
+        outcomeRecord.score = Math.round(outcomeScore);
+        if (!outcomeRecord.children.length) outcomeRecord.type = 'LEAF';
+        nodeRecord.children.push(outcomeRecord);
       }
     }
 
@@ -275,8 +288,8 @@ export class ExpectiminimaxEngine {
   }
 
   // Evaluate Min Node (models opponents making moves that benefit themselves / counter AI)
-  evaluateMinNode(state, playerId, depth) {
-    if (depth <= 0 || state.winner !== null) {
+  evaluateMinNode(state, playerId, depth, nodeRecord = null) {
+    if (depth <= 0 || state.winner !== null || state.players[playerId].bankrupt) {
       return this.evaluator.evaluate(state, playerId);
     }
 
@@ -285,18 +298,14 @@ export class ExpectiminimaxEngine {
       return this.evaluator.evaluate(state, playerId);
     }
 
-    // Average across opponent possibilities
+    // Keep the existing primary-competitor model. Its moves are stochastic,
+    // with greedy purchases, so average dice outcomes rather than minimizing rolls.
     let totalScore = 0;
     const opp = opponents[0]; // Primary competitor
+    if (nodeRecord) nodeRecord.action = `${opp.name} response`;
 
-    // Sample representative rolls (4, 7, 10) to keep lookahead fast in browser
-    const sampleRolls = [
-      { roll: 4, prob: 0.2 },
-      { roll: 7, prob: 0.6 },
-      { roll: 10, prob: 0.2 }
-    ];
-
-    sampleRolls.forEach(({ roll, prob }) => {
+    for (let roll = 2; roll <= 12; roll++) {
+      const prob = DiceProbabilities[roll];
       const oppState = state.clone();
       oppState.movePlayer(opp.id, roll, { collectGo: true });
 
@@ -308,8 +317,24 @@ export class ExpectiminimaxEngine {
         oppState.buyProperty(opp.id, oppTile);
       }
 
-      totalScore += prob * this.evaluator.evaluate(oppState, playerId);
-    });
+      const canContinue = depth > 1 && oppState.winner === null && !oppState.players[playerId].bankrupt;
+      const continuation = nodeRecord && canContinue ? {
+        action: `${oppState.players[playerId].name} next roll`, type: 'CHANCE', children: []
+      } : null;
+      const score = this.evaluateChanceNode(oppState, playerId, depth - 1, continuation);
+      totalScore += prob * score;
+      if (nodeRecord) {
+        if (continuation) continuation.score = Math.round(score);
+        nodeRecord.children.push({
+          id: `opponent_roll_${roll}`,
+          action: `Roll ${roll} (P=${(prob * 100).toFixed(1)}%) -> ${opp.name} lands on ${oppSq.name}`,
+          type: canContinue ? 'CHANCE' : 'LEAF',
+          probability: prob,
+          score: Math.round(score),
+          children: continuation ? [continuation] : []
+        });
+      }
+    }
 
     return totalScore;
   }

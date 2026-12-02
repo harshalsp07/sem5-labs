@@ -1,6 +1,11 @@
 # Build artifacts and binaries
 lexer
+parser
 lex.yy.c
+parser.tab.c
+parser.tab.h
 *.o
 *.out
+*.aux
+*.log
 .DS_Store

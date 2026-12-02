@@ -4,9 +4,10 @@ import { BoardSquares, ColorGroups, TileTypes, getTileGridCoords } from '../engi
 import { soundManager } from '../audio/soundManager.js';
 
 export class ThreeBoard {
-  constructor(containerEl, onTileClick = null) {
+  constructor(containerEl, onTileClick = null, onTileHover = null) {
     this.container = containerEl;
     this.onTileClick = onTileClick;
+    this.onTileHover = onTileHover;
     this.width = containerEl.clientWidth || 800;
     this.height = containerEl.clientHeight || 600;
 
@@ -24,8 +25,9 @@ export class ThreeBoard {
     this.hoveredTile = null;
 
     this.isAnimating = false;
-    this.cameraMode = 'isometric'; // 'isometric', 'follow', 'topDown'
-    this.targetCameraPos = new THREE.Vector3(0, 32, 28);
+    this.cameraMode = 'topDown';
+    this.cameraTransition = true;
+    this.targetCameraPos = new THREE.Vector3(0, 42, 0.01);
     this.targetControlsTarget = new THREE.Vector3(0, 0, 0);
 
     this.init();
@@ -34,7 +36,7 @@ export class ThreeBoard {
   init() {
     // 1. Scene
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0b0f19);
+    this.scene.background = new THREE.Color(0x101a14);
 
     // 2. Camera
     this.camera = new THREE.PerspectiveCamera(38, this.width / this.height, 0.1, 1000);
@@ -45,7 +47,7 @@ export class ThreeBoard {
     this.renderer.setSize(this.width, this.height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap was removed in three r180+
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
 
@@ -58,8 +60,11 @@ export class ThreeBoard {
     this.controls.dampingFactor = 0.05;
     this.controls.maxPolarAngle = Math.PI / 2.08; // Prevent going underneath board
     this.controls.minDistance = 10;
-    this.controls.maxDistance = 60;
+    this.controls.maxDistance = 180;
     this.controls.target.set(0, 0, 0);
+    this.controls.addEventListener('start', () => { this.cameraTransition = false; });
+    this.setCameraPreset(this.cameraMode);
+    this.camera.position.copy(this.targetCameraPos);
 
     // 5. Lighting
     this.setupLighting();
@@ -78,7 +83,7 @@ export class ThreeBoard {
   }
 
   setupLighting() {
-    const ambient = new THREE.AmbientLight(0xdbeafe, 0.65);
+    const ambient = new THREE.AmbientLight(0xf3e9d2, 0.65);
     this.scene.add(ambient);
 
     // Main warm overhead sun
@@ -96,8 +101,8 @@ export class ThreeBoard {
     mainLight.shadow.bias = -0.0005;
     this.scene.add(mainLight);
 
-    // Cool rim light for metallic token reflections
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    // Warm brass rim light for metallic token reflections
+    const rimLight = new THREE.DirectionalLight(0xd9b36c, 0.55);
     rimLight.position.set(-16, 18, -16);
     this.scene.add(rimLight);
 
@@ -155,8 +160,8 @@ export class ThreeBoard {
     ctx.rotate(-Math.PI / 4);
 
     // Red pill container
-    ctx.fillStyle = '#dc2626';
-    ctx.strokeStyle = '#ffffff';
+    ctx.fillStyle = '#7a1a10';
+    ctx.strokeStyle = '#f6efdd';
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.roundRect(-210, -50, 420, 100, 20);
@@ -164,8 +169,8 @@ export class ThreeBoard {
     ctx.stroke();
 
     // Bold text
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 52px "Outfit", "Inter", sans-serif';
+    ctx.fillStyle = '#f6efdd';
+    ctx.font = 'bold 50px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.shadowColor = 'rgba(0,0,0,0.4)';
@@ -175,30 +180,31 @@ export class ThreeBoard {
     ctx.restore();
 
     // Subtitle & Chance / Community Chest outline boxes
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-    ctx.font = '600 22px "Inter", sans-serif';
+    ctx.fillStyle = 'rgba(36, 29, 18, 0.75)';
+    ctx.font = 'bold 17px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('EXPECTIMINIMAX GAME ENGINE', 256, 385);
+    ctx.fillText('E X P E C T I M I N I M A X   G A M E   E N G I N E', 256, 385);
 
     // Card slots
-    ctx.strokeStyle = 'rgba(75, 85, 99, 0.4)';
+    ctx.strokeStyle = 'rgba(76, 66, 49, 0.5)';
     ctx.lineWidth = 3;
     ctx.setLineDash([8, 6]);
     ctx.strokeRect(60, 60, 130, 85);
     ctx.strokeRect(322, 367, 130, 85);
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.fillStyle = '#b4622a';
+    ctx.font = 'bold 15px Georgia, serif';
     ctx.fillText('CHANCE', 125, 108);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#2d4a63';
     ctx.fillText('COMMUNITY CHEST', 387, 415);
 
     const texture = new THREE.CanvasTexture(centerCanvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
 
     const centerPlateGeom = new THREE.PlaneGeometry(16.5, 16.5);
-    const centerPlateMat = new THREE.MeshBasicMaterial({ map: texture });
+    const centerPlateMat = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
     const centerPlate = new THREE.Mesh(centerPlateGeom, centerPlateMat);
     centerPlate.rotation.x = -Math.PI / 2;
     centerPlate.position.y = 0.16;
@@ -248,13 +254,12 @@ export class ThreeBoard {
       const tileGeom = new THREE.BoxGeometry(tileW, 0.22, tileH);
 
       // White/cream tile material with texture on top face
-      const faceMat = new THREE.MeshStandardMaterial({
+      const faceMat = new THREE.MeshBasicMaterial({
         map: texture,
-        roughness: 0.3,
-        metalness: 0.05
+        toneMapped: false
       });
       const borderMat = new THREE.MeshStandardMaterial({
-        color: 0xf1f5f9,
+        color: 0xf3ecd9,
         roughness: 0.4
       });
 
@@ -285,51 +290,52 @@ export class ThreeBoard {
 
   generateTileTexture(sq, side, isCorner) {
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 340;
+    canvas.width = 512;
+    canvas.height = 680;
     const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
 
     // Base background
-    ctx.fillStyle = '#fafaf9';
+    ctx.fillStyle = '#f6efdd';
     ctx.fillRect(0, 0, 256, 340);
 
     // Thin inner border
-    ctx.strokeStyle = '#d6d3d1';
+    ctx.strokeStyle = '#d8cbaa';
     ctx.lineWidth = 4;
     ctx.strokeRect(4, 4, 248, 332);
 
     if (isCorner) {
       // Corner tiles (GO, Jail, Free Parking, Go to Jail)
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 30px "Inter", sans-serif';
+      ctx.fillStyle = '#241d12';
+      ctx.font = 'bold 30px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
       if (sq.type === TileTypes.GO) {
-        ctx.fillStyle = '#dc2626';
-        ctx.font = '900 56px sans-serif';
+        ctx.fillStyle = '#a03123';
+        ctx.font = '900 56px Georgia, serif';
         ctx.fillText('GO', 128, 140);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 19px sans-serif';
+        ctx.fillStyle = '#241d12';
+        ctx.font = 'bold 19px Georgia, serif';
         ctx.fillText('COLLECT $200', 128, 220);
         ctx.fillText('AS YOU PASS', 128, 250);
       } else if (sq.type === TileTypes.JAIL) {
-        ctx.fillStyle = '#f97316';
+        ctx.fillStyle = '#b4622a';
         ctx.fillRect(50, 50, 156, 120);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 28px sans-serif';
+        ctx.fillStyle = '#f6efdd';
+        ctx.font = 'bold 28px Georgia, serif';
         ctx.fillText('IN JAIL', 128, 110);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 22px sans-serif';
+        ctx.fillStyle = '#241d12';
+        ctx.font = 'bold 30px Georgia, serif';
         ctx.fillText('JUST VISITING', 128, 250);
       } else if (sq.type === TileTypes.FREE_PARKING) {
-        ctx.fillStyle = '#22c55e';
-        ctx.font = '900 38px sans-serif';
+        ctx.fillStyle = '#2f5d43';
+        ctx.font = '900 38px Georgia, serif';
         ctx.fillText('FREE', 128, 130);
         ctx.fillText('PARKING', 128, 180);
       } else if (sq.type === TileTypes.GO_TO_JAIL) {
-        ctx.fillStyle = '#3b82f6';
-        ctx.font = '900 36px sans-serif';
+        ctx.fillStyle = '#2d4a63';
+        ctx.font = '900 36px Georgia, serif';
         ctx.fillText('GO TO', 128, 130);
         ctx.fillText('JAIL', 128, 180);
       }
@@ -340,69 +346,130 @@ export class ThreeBoard {
         const group = ColorGroups[sq.group.toUpperCase()];
         ctx.fillStyle = group ? group.color : '#94a3b8';
         ctx.fillRect(6, 6, 244, 76);
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = '#241d12';
         ctx.lineWidth = 3;
         ctx.strokeRect(6, 6, 244, 76);
 
         // Name
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 22px "Inter", sans-serif';
+        ctx.fillStyle = '#241d12';
+        ctx.font = 'bold 22px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
 
         // Wrap name if needed
         const words = sq.name.split(' ');
         if (words.length > 2) {
-          ctx.fillText(words.slice(0, 2).join(' '), 128, 110);
-          ctx.fillText(words.slice(2).join(' '), 128, 140);
+          ctx.fillText(words.slice(0, 2).join(' '), 128, 110, 232);
+          ctx.fillText(words.slice(2).join(' '), 128, 150, 232);
         } else if (words.length === 2) {
-          ctx.fillText(words[0], 128, 110);
-          ctx.fillText(words[1], 128, 140);
+          ctx.fillText(words[0], 128, 110, 232);
+          ctx.fillText(words[1], 128, 150, 232);
         } else {
-          ctx.fillText(sq.name, 128, 125);
+          ctx.fillText(sq.name, 128, 125, 232);
         }
 
         // Price at bottom
-        ctx.fillStyle = '#334155';
-        ctx.font = '900 26px sans-serif';
+        ctx.fillStyle = '#4c4231';
+        ctx.font = '900 34px Georgia, serif';
         ctx.fillText(`$${sq.price}`, 128, 280);
       } else {
         // Railroads, Utilities, Tax, Chance, CC
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 24px "Inter", sans-serif';
+        ctx.fillStyle = '#241d12';
+        ctx.font = 'bold 24px Georgia, serif';
         ctx.textAlign = 'center';
-        ctx.fillText(sq.name, 128, 60);
+        const words = sq.name.split(' ');
+        ctx.fillText(words[0], 128, 46, 232);
+        ctx.fillText(words.slice(1).join(' '), 128, 78, 232);
 
         if (sq.type === TileTypes.RAILROAD) {
-          ctx.font = '48px sans-serif';
-          ctx.fillText('🚂', 128, 160);
-          ctx.font = 'bold 24px sans-serif';
-          ctx.fillText('$200', 128, 280);
+          this.drawTileGlyph(ctx, 'railroad');
+          ctx.font = 'bold 24px Georgia, serif';
+          ctx.fillText(`$${sq.price}`, 128, 280);
         } else if (sq.type === TileTypes.UTILITY) {
-          ctx.font = '48px sans-serif';
-          ctx.fillText(sq.index === 12 ? '💡' : '🚰', 128, 160);
-          ctx.font = 'bold 24px sans-serif';
-          ctx.fillText('$150', 128, 280);
+          this.drawTileGlyph(ctx, sq.index === 12 ? 'electric' : 'water');
+          ctx.font = 'bold 24px Georgia, serif';
+          ctx.fillText(`$${sq.price}`, 128, 280);
         } else if (sq.type === TileTypes.CHANCE) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.font = '900 70px sans-serif';
+          ctx.fillStyle = '#b4622a';
+          ctx.font = '900 70px Georgia, serif';
           ctx.fillText('?', 128, 180);
         } else if (sq.type === TileTypes.COMMUNITY_CHEST) {
-          ctx.font = '54px sans-serif';
-          ctx.fillText('📦', 128, 175);
+          this.drawTileGlyph(ctx, 'chest');
         } else if (sq.type === TileTypes.TAX) {
-          ctx.font = '44px sans-serif';
-          ctx.fillText('💰', 128, 150);
-          ctx.fillStyle = '#dc2626';
-          ctx.font = 'bold 24px sans-serif';
+          this.drawTileGlyph(ctx, 'tax');
+          ctx.fillStyle = '#a03123';
+          ctx.font = 'bold 24px Georgia, serif';
           ctx.fillText(`Pay $${sq.taxAmount}`, 128, 260);
         }
       }
     }
 
     const texture = new THREE.CanvasTexture(canvas);
-    texture.anisotropy = 4;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    if (side === 'left' || side === 'right') {
+      texture.center.set(0.5, 0.5);
+      texture.rotation = side === 'left' ? Math.PI / 2 : -Math.PI / 2;
+    }
     return texture;
+  }
+
+  // Drawn ink glyphs for special 3D tiles (no emoji — drawn in the board's ink)
+  drawTileGlyph(ctx, kind) {
+    const ink = '#241d12';
+    ctx.save();
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 7;
+    ctx.lineJoin = 'round';
+
+    if (kind === 'railroad') {
+      // Locomotive silhouette
+      ctx.strokeRect(64, 118, 96, 52);          // boiler
+      ctx.fillRect(160, 96, 40, 74);            // cab
+      ctx.fillRect(78, 92, 20, 26);             // chimney
+      ctx.beginPath();
+      ctx.moveTo(64, 170); ctx.lineTo(40, 170); ctx.lineTo(64, 148); // cow catcher
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(92, 182, 16, 0, Math.PI * 2); ctx.fill();  // wheels
+      ctx.beginPath(); ctx.arc(136, 182, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(180, 182, 16, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'electric') {
+      // Bulb
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(128, 140, 38, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillRect(114, 178, 28, 20);
+      ctx.beginPath();
+      ctx.moveTo(116, 172); ctx.lineTo(124, 150); ctx.lineTo(132, 162); ctx.lineTo(140, 148);
+      ctx.stroke();
+    } else if (kind === 'water') {
+      // Droplet
+      ctx.beginPath();
+      ctx.moveTo(128, 92);
+      ctx.bezierCurveTo(158, 136, 168, 152, 168, 168);
+      ctx.arc(128, 168, 40, 0, Math.PI, false);
+      ctx.bezierCurveTo(88, 152, 98, 136, 128, 92);
+      ctx.fill();
+    } else if (kind === 'chest') {
+      // Treasure chest
+      ctx.fillRect(72, 138, 112, 58);
+      ctx.beginPath();
+      ctx.moveTo(72, 138);
+      ctx.bezierCurveTo(72, 108, 184, 108, 184, 138);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f6efdd';
+      ctx.fillRect(122, 148, 12, 18);
+    } else if (kind === 'tax') {
+      // Coin with dollar mark
+      ctx.beginPath(); ctx.arc(128, 152, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f6efdd';
+      ctx.font = '900 52px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', 128, 154);
+    }
+
+    ctx.restore();
   }
 
   // Create 3D player tokens
@@ -411,7 +478,7 @@ export class ThreeBoard {
     this.playerTokens.forEach(t => this.scene.remove(t.mesh));
     this.playerTokens = [];
 
-    const tokenColors = [0x38bdf8, 0xf43f5e, 0x10b981, 0xf59e0b];
+    const tokenColors = [0xa9863f, 0xa03123, 0x2f5d43, 0x2d4a63];
 
     players.forEach((p, idx) => {
       const color = tokenColors[idx % tokenColors.length];
@@ -654,9 +721,9 @@ export class ThreeBoard {
       const ctx = canvas.getContext('2d');
 
       // Ivory die face
-      ctx.fillStyle = '#fafaf9';
+      ctx.fillStyle = '#f6efdd';
       ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#e7e5e4';
+      ctx.strokeStyle = '#d8cbaa';
       ctx.lineWidth = 12;
       ctx.strokeRect(6, 6, 244, 244);
 
@@ -735,11 +802,20 @@ export class ThreeBoard {
   // Camera presets
   setCameraPreset(mode) {
     this.cameraMode = mode;
-    if (mode === 'isometric') {
-      this.targetCameraPos.set(0, 32, 28);
-      this.targetControlsTarget.set(0, 0, 0);
-    } else if (mode === 'topDown') {
-      this.targetCameraPos.set(0, 42, 0.01);
+    this.cameraTransition = true;
+    if (mode === 'isometric' || mode === 'topDown') {
+      const direction = new THREE.Vector3(0, 1, mode === 'topDown' ? 0.0001 : 0.65).normalize();
+      const right = new THREE.Vector3().crossVectors(this.camera.up, direction).normalize();
+      const up = new THREE.Vector3().crossVectors(direction, right).normalize();
+      const tanV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+      const tanH = tanV * this.camera.aspect;
+      let distance = 0;
+      // Fit every board corner in both axes, including portrait containers.
+      for (const x of [-13.4, 13.4]) for (const y of [-1.2, 1]) for (const z of [-13.4, 13.4]) {
+        const corner = new THREE.Vector3(x, y, z);
+        distance = Math.max(distance, corner.dot(direction) + Math.abs(corner.dot(right)) / tanH, corner.dot(direction) + Math.abs(corner.dot(up)) / tanV);
+      }
+      this.targetCameraPos.copy(direction.multiplyScalar(distance * 1.03));
       this.targetControlsTarget.set(0, 0, 0);
     } else if (mode === 'follow' && this.playerTokens.length > 0) {
       // Zoom into active player
@@ -749,8 +825,19 @@ export class ThreeBoard {
     }
   }
 
+  zoomBy(factor) {
+    this.cameraTransition = false;
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const distance = THREE.MathUtils.clamp(offset.length() * factor, this.controls.minDistance, this.controls.maxDistance);
+    this.camera.position.copy(this.controls.target).add(offset.setLength(distance));
+    this.controls.update();
+  }
+
   setupEvents() {
-    window.addEventListener('resize', () => this.onResize());
+    this.resizeObserver = new ResizeObserver(() => this.onResize());
+    this.resizeObserver.observe(this.container);
+    let pointerStart = null;
+    this.renderer.domElement.addEventListener('pointerdown', e => { pointerStart = { x: e.clientX, y: e.clientY }; });
 
     this.renderer.domElement.addEventListener('mousemove', (e) => {
       const rect = this.renderer.domElement.getBoundingClientRect();
@@ -759,7 +846,11 @@ export class ThreeBoard {
       this.checkHover();
     });
 
-    this.renderer.domElement.addEventListener('click', () => {
+    this.renderer.domElement.addEventListener('click', (e) => {
+      if (pointerStart && Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) > 6) return;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      this.mouse.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      this.checkHover();
       if (this.hoveredTile && this.onTileClick) {
         this.onTileClick(this.hoveredTile.userData.tileIndex);
       }
@@ -779,28 +870,35 @@ export class ThreeBoard {
         this.hoveredTile = mesh;
         this.hoveredTile.position.y = 0.32; // subtle hover lift
         this.container.style.cursor = 'pointer';
+        this.onTileHover?.(mesh.userData.tileIndex);
       }
     } else if (this.hoveredTile) {
       this.hoveredTile.position.y = 0.17;
       this.hoveredTile = null;
       this.container.style.cursor = 'default';
+      this.onTileHover?.(null);
     }
   }
 
   onResize() {
+    if (!this.container.clientWidth || !this.container.clientHeight) return;
     this.width = this.container.clientWidth;
     this.height = this.container.clientHeight;
     this.camera.aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height);
+    this.setCameraPreset(this.cameraMode);
   }
 
   animate() {
     requestAnimationFrame(() => this.animate());
 
     // Smooth camera transition toward target
-    this.camera.position.lerp(this.targetCameraPos, 0.04);
-    this.controls.target.lerp(this.targetControlsTarget, 0.04);
+    if (this.cameraTransition) {
+      this.camera.position.lerp(this.targetCameraPos, 0.12);
+      this.controls.target.lerp(this.targetControlsTarget, 0.12);
+      if (this.camera.position.distanceTo(this.targetCameraPos) < 0.01) this.cameraTransition = false;
+    }
     this.controls.update();
 
     this.renderer.render(this.scene, this.camera);

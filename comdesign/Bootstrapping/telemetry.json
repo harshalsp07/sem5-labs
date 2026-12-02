@@ -1,0 +1,580 @@
+{
+  "compiler_bytes": 1892,
+  "compiler_start": "4000H",
+  "compiler_end": "4763H",
+  "source_bytes": 97,
+  "sample1_steps": 10435,
+  "standalone_steps": 70,
+  "tok_cnt": 28,
+  "stmt_cnt": 5,
+  "node_cnt": 48,
+  "max_depth": 3,
+  "sym_cnt": 4,
+  "code_entry": "3A30H",
+  "rt_mul_addr": "3A03H",
+  "rt_div_addr": "3A15H",
+  "code_len": 109,
+  "out_len": 50,
+  "tokens": [
+    {
+      "idx": 0,
+      "type": "01H",
+      "val": "00H",
+      "line": 2,
+      "name": "TOK_INT"
+    },
+    {
+      "idx": 1,
+      "type": "02H",
+      "val": "61H",
+      "line": 2,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 2,
+      "type": "09H",
+      "val": "00H",
+      "line": 2,
+      "name": "TOK_SEMI"
+    },
+    {
+      "idx": 3,
+      "type": "01H",
+      "val": "00H",
+      "line": 3,
+      "name": "TOK_INT"
+    },
+    {
+      "idx": 4,
+      "type": "02H",
+      "val": "62H",
+      "line": 3,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 5,
+      "type": "08H",
+      "val": "00H",
+      "line": 3,
+      "name": "TOK_EQUAL"
+    },
+    {
+      "idx": 6,
+      "type": "03H",
+      "val": "05H",
+      "line": 3,
+      "name": "TOK_NUM"
+    },
+    {
+      "idx": 7,
+      "type": "09H",
+      "val": "00H",
+      "line": 3,
+      "name": "TOK_SEMI"
+    },
+    {
+      "idx": 8,
+      "type": "01H",
+      "val": "00H",
+      "line": 4,
+      "name": "TOK_INT"
+    },
+    {
+      "idx": 9,
+      "type": "02H",
+      "val": "63H",
+      "line": 4,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 10,
+      "type": "08H",
+      "val": "00H",
+      "line": 4,
+      "name": "TOK_EQUAL"
+    },
+    {
+      "idx": 11,
+      "type": "02H",
+      "val": "61H",
+      "line": 4,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 12,
+      "type": "06H",
+      "val": "00H",
+      "line": 4,
+      "name": "TOK_STAR"
+    },
+    {
+      "idx": 13,
+      "type": "02H",
+      "val": "62H",
+      "line": 4,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 14,
+      "type": "04H",
+      "val": "00H",
+      "line": 4,
+      "name": "TOK_PLUS"
+    },
+    {
+      "idx": 15,
+      "type": "03H",
+      "val": "03H",
+      "line": 4,
+      "name": "TOK_NUM"
+    },
+    {
+      "idx": 16,
+      "type": "09H",
+      "val": "00H",
+      "line": 4,
+      "name": "TOK_SEMI"
+    },
+    {
+      "idx": 17,
+      "type": "01H",
+      "val": "00H",
+      "line": 5,
+      "name": "TOK_INT"
+    },
+    {
+      "idx": 18,
+      "type": "02H",
+      "val": "64H",
+      "line": 5,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 19,
+      "type": "09H",
+      "val": "00H",
+      "line": 5,
+      "name": "TOK_SEMI"
+    },
+    {
+      "idx": 20,
+      "type": "02H",
+      "val": "64H",
+      "line": 6,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 21,
+      "type": "08H",
+      "val": "00H",
+      "line": 6,
+      "name": "TOK_EQUAL"
+    },
+    {
+      "idx": 22,
+      "type": "02H",
+      "val": "63H",
+      "line": 6,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 23,
+      "type": "05H",
+      "val": "00H",
+      "line": 6,
+      "name": "TOK_MINUS"
+    },
+    {
+      "idx": 24,
+      "type": "02H",
+      "val": "62H",
+      "line": 6,
+      "name": "TOK_IDENT"
+    },
+    {
+      "idx": 25,
+      "type": "06H",
+      "val": "00H",
+      "line": 6,
+      "name": "TOK_STAR"
+    },
+    {
+      "idx": 26,
+      "type": "03H",
+      "val": "02H",
+      "line": 6,
+      "name": "TOK_NUM"
+    },
+    {
+      "idx": 27,
+      "type": "09H",
+      "val": "00H",
+      "line": 6,
+      "name": "TOK_SEMI"
+    },
+    {
+      "idx": 28,
+      "type": "00H",
+      "val": "00H",
+      "line": 7,
+      "name": "TOK_EOF"
+    }
+  ],
+  "symbols": [
+    {
+      "name": "a",
+      "addr": 14336,
+      "addr_hex": "3800H",
+      "flag": 1,
+      "val": 0,
+      "val_hex": "00H"
+    },
+    {
+      "name": "b",
+      "addr": 14337,
+      "addr_hex": "3801H",
+      "flag": 1,
+      "val": 5,
+      "val_hex": "05H"
+    },
+    {
+      "name": "c",
+      "addr": 14338,
+      "addr_hex": "3802H",
+      "flag": 1,
+      "val": 3,
+      "val_hex": "03H"
+    },
+    {
+      "name": "d",
+      "addr": 14339,
+      "addr_hex": "3803H",
+      "flag": 1,
+      "val": 249,
+      "val_hex": "F9H"
+    }
+  ],
+  "disassembly": [
+    {
+      "addr": "3A00H",
+      "hex": "C3 30 3A",
+      "asm": "JMP 3A30H"
+    },
+    {
+      "addr": "3A03H",
+      "hex": "4F",
+      "asm": "MOV C, A"
+    },
+    {
+      "addr": "3A04H",
+      "hex": "78",
+      "asm": "MOV A, B"
+    },
+    {
+      "addr": "3A05H",
+      "hex": "B7",
+      "asm": "ORA A"
+    },
+    {
+      "addr": "3A06H",
+      "hex": "CA 12 3A",
+      "asm": "JZ 3A12H"
+    },
+    {
+      "addr": "3A09H",
+      "hex": "57",
+      "asm": "MOV D, A"
+    },
+    {
+      "addr": "3A0AH",
+      "hex": "3E 00",
+      "asm": "MVI A, 00H"
+    },
+    {
+      "addr": "3A0CH",
+      "hex": "81",
+      "asm": "ADD C"
+    },
+    {
+      "addr": "3A0DH",
+      "hex": "15",
+      "asm": "DCR D"
+    },
+    {
+      "addr": "3A0EH",
+      "hex": "C2 0C 3A",
+      "asm": "JNZ 3A0CH"
+    },
+    {
+      "addr": "3A11H",
+      "hex": "C9",
+      "asm": "RET"
+    },
+    {
+      "addr": "3A12H",
+      "hex": "3E 00",
+      "asm": "MVI A, 00H"
+    },
+    {
+      "addr": "3A14H",
+      "hex": "C9",
+      "asm": "RET"
+    },
+    {
+      "addr": "3A15H",
+      "hex": "57",
+      "asm": "MOV D, A"
+    },
+    {
+      "addr": "3A16H",
+      "hex": "78",
+      "asm": "MOV A, B"
+    },
+    {
+      "addr": "3A17H",
+      "hex": "B7",
+      "asm": "ORA A"
+    },
+    {
+      "addr": "3A18H",
+      "hex": "CA 29 3A",
+      "asm": "JZ 3A29H"
+    },
+    {
+      "addr": "3A1BH",
+      "hex": "7A",
+      "asm": "MOV A, D"
+    },
+    {
+      "addr": "3A1CH",
+      "hex": "0E 00",
+      "asm": "MVI C, 00H"
+    },
+    {
+      "addr": "3A1EH",
+      "hex": "B8",
+      "asm": "CMP B"
+    },
+    {
+      "addr": "3A1FH",
+      "hex": "DA 27 3A",
+      "asm": "JC 3A27H"
+    },
+    {
+      "addr": "3A22H",
+      "hex": "90",
+      "asm": "SUB B"
+    },
+    {
+      "addr": "3A23H",
+      "hex": "0C",
+      "asm": "INR C"
+    },
+    {
+      "addr": "3A24H",
+      "hex": "C3 1E 3A",
+      "asm": "JMP 3A1EH"
+    },
+    {
+      "addr": "3A27H",
+      "hex": "79",
+      "asm": "MOV A, C"
+    },
+    {
+      "addr": "3A28H",
+      "hex": "C9",
+      "asm": "RET"
+    },
+    {
+      "addr": "3A29H",
+      "hex": "3E 01",
+      "asm": "MVI A, 01H"
+    },
+    {
+      "addr": "3A2BH",
+      "hex": "32 42 7F",
+      "asm": "STA 7F42H"
+    },
+    {
+      "addr": "3A2EH",
+      "hex": "AF",
+      "asm": "XRA A"
+    },
+    {
+      "addr": "3A2FH",
+      "hex": "C9",
+      "asm": "RET"
+    },
+    {
+      "addr": "3A30H",
+      "hex": "AF",
+      "asm": "XRA A"
+    },
+    {
+      "addr": "3A31H",
+      "hex": "32 00 38",
+      "asm": "STA 3800H"
+    },
+    {
+      "addr": "3A34H",
+      "hex": "3E 05",
+      "asm": "MVI A, 05H"
+    },
+    {
+      "addr": "3A36H",
+      "hex": "32 01 38",
+      "asm": "STA 3801H"
+    },
+    {
+      "addr": "3A39H",
+      "hex": "3A 00 38",
+      "asm": "LDA 3800H"
+    },
+    {
+      "addr": "3A3CH",
+      "hex": "F5",
+      "asm": "PUSH PSW"
+    },
+    {
+      "addr": "3A3DH",
+      "hex": "3A 01 38",
+      "asm": "LDA 3801H"
+    },
+    {
+      "addr": "3A40H",
+      "hex": "47",
+      "asm": "MOV B, A"
+    },
+    {
+      "addr": "3A41H",
+      "hex": "F1",
+      "asm": "POP PSW"
+    },
+    {
+      "addr": "3A42H",
+      "hex": "CD 03 3A",
+      "asm": "CALL 3A03H"
+    },
+    {
+      "addr": "3A45H",
+      "hex": "F5",
+      "asm": "PUSH PSW"
+    },
+    {
+      "addr": "3A46H",
+      "hex": "3E 03",
+      "asm": "MVI A, 03H"
+    },
+    {
+      "addr": "3A48H",
+      "hex": "47",
+      "asm": "MOV B, A"
+    },
+    {
+      "addr": "3A49H",
+      "hex": "F1",
+      "asm": "POP PSW"
+    },
+    {
+      "addr": "3A4AH",
+      "hex": "80",
+      "asm": "ADD B"
+    },
+    {
+      "addr": "3A4BH",
+      "hex": "32 02 38",
+      "asm": "STA 3802H"
+    },
+    {
+      "addr": "3A4EH",
+      "hex": "AF",
+      "asm": "XRA A"
+    },
+    {
+      "addr": "3A4FH",
+      "hex": "32 03 38",
+      "asm": "STA 3803H"
+    },
+    {
+      "addr": "3A52H",
+      "hex": "3A 02 38",
+      "asm": "LDA 3802H"
+    },
+    {
+      "addr": "3A55H",
+      "hex": "F5",
+      "asm": "PUSH PSW"
+    },
+    {
+      "addr": "3A56H",
+      "hex": "3A 01 38",
+      "asm": "LDA 3801H"
+    },
+    {
+      "addr": "3A59H",
+      "hex": "F5",
+      "asm": "PUSH PSW"
+    },
+    {
+      "addr": "3A5AH",
+      "hex": "3E 02",
+      "asm": "MVI A, 02H"
+    },
+    {
+      "addr": "3A5CH",
+      "hex": "47",
+      "asm": "MOV B, A"
+    },
+    {
+      "addr": "3A5DH",
+      "hex": "F1",
+      "asm": "POP PSW"
+    },
+    {
+      "addr": "3A5EH",
+      "hex": "CD 03 3A",
+      "asm": "CALL 3A03H"
+    },
+    {
+      "addr": "3A61H",
+      "hex": "47",
+      "asm": "MOV B, A"
+    },
+    {
+      "addr": "3A62H",
+      "hex": "F1",
+      "asm": "POP PSW"
+    },
+    {
+      "addr": "3A63H",
+      "hex": "90",
+      "asm": "SUB B"
+    },
+    {
+      "addr": "3A64H",
+      "hex": "32 03 38",
+      "asm": "STA 3803H"
+    },
+    {
+      "addr": "3A67H",
+      "hex": "3A 40 7F",
+      "asm": "LDA 7F40H"
+    },
+    {
+      "addr": "3A6AH",
+      "hex": "B7",
+      "asm": "ORA A"
+    },
+    {
+      "addr": "3A6BH",
+      "hex": "C0",
+      "asm": "RNZ"
+    },
+    {
+      "addr": "3A6CH",
+      "hex": "76",
+      "asm": "HLT"
+    }
+  ],
+  "output_text": "a = 0 (00H)\nb = 5 (05H)\nc = 3 (03H)\nd = 249 (F9H)\n"
+}

@@ -1,0 +1,7 @@
+﻿1: resolve c9 with c1 -> [neg(archivist(mira)),neg(record(_5654)),neg(verifies(mira,_5654))]
+2: resolve with c8 -> [neg(record(_5654)),neg(verifies(mira,_5654))]
+3: resolve with c3 -> [neg(record(_5654)),neg(finds_mark(mira,_5654)),neg(inspects(mira,_5654))]
+4: resolve with c5a -> [neg(finds_mark(mira,scroll_7)),neg(inspects(mira,scroll_7))]
+5: resolve with c7a -> [neg(finds_mark(mira,scroll_7))]
+6: resolve with c7b -> []
+Empty clause [] derived, so trusted(mira) is proved.

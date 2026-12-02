@@ -1,0 +1,5 @@
+-- sqlite3 exam.db            -- open (creates file if missing)
+-- then paste these lines, or put them in your ~/.sqliterc
+.headers on
+.mode column
+.nullvalue NULL

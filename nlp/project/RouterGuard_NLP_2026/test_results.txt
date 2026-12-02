@@ -1,0 +1,10 @@
+.............................s.......ss...................................................s.s......................ssss....................... [ 75%]
+...ss..........................................                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_equivalence.py:143: no shared expert in this flavor
+SKIPPED [2] tests/test_equivalence.py:219: set ROUTERGUARD_REAL_MODELS=1 on a GPU runtime
+SKIPPED [1] tests/test_pipeline.py:158: requires CUDA
+SKIPPED [1] tests/test_pipeline.py:224: requires CUDA
+SKIPPED [4] tests/test_step3.py:89: requires CUDA
+SKIPPED [2] tests/test_step3.py:388: requires CUDA
+178 passed, 11 skipped, 2 subtests passed in 14.12s

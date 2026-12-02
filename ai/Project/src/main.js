@@ -14,6 +14,7 @@ import { soundManager } from './audio/soundManager.js';
 class MonopolyApp {
   constructor() {
     this.speed = 1; // 1x, 2x, 5x, 20x
+    this.searchDepth = 3;
     this.viewMode = '3d'; // '3d' or '2d'
     this.gameMode = 'human_vs_ai'; // 'human_vs_ai', 'ai_vs_ai', 'ai_4p'
     this.isProcessingAITurn = false;
@@ -31,8 +32,14 @@ class MonopolyApp {
     const twodContainer = document.getElementById('twod-container');
     const treeWrap = document.getElementById('tree-canvas-wrap');
 
-    this.threeBoard = new ThreeBoard(threeContainer, (tileIdx) => this.handleTileClick(tileIdx));
-    this.twoDBoard = new TwoDBoard(twodContainer, (tileIdx) => this.handleTileClick(tileIdx));
+    const inspectTile = tileIndex => {
+      const square = tileIndex === null ? null : BoardSquares[tileIndex];
+      document.getElementById('board-tile-info').textContent = square
+        ? `${square.name}${square.price ? ` · $${square.price}` : ''}${square.taxAmount ? ` · Pay $${square.taxAmount}` : ''}`
+        : 'Point to a tile to see its name. Select a property for its deed.';
+    };
+    this.threeBoard = new ThreeBoard(threeContainer, (tileIdx) => this.handleTileClick(tileIdx), inspectTile);
+    this.twoDBoard = new TwoDBoard(twodContainer, (tileIdx) => this.handleTileClick(tileIdx), inspectTile);
     this.treeVisualizer = new GameTreeVisualizer(treeWrap);
 
     // 3. Setup UI & Modals
@@ -73,21 +80,21 @@ class MonopolyApp {
 
     if (this.gameMode === 'human_vs_ai') {
       playerConfigs = [
-        { id: 0, name: 'AI Minimax', type: 'ai', profile: 'minimax', color: '#38bdf8', avatar: '🤖' },
-        { id: 1, name: 'You (Human)', type: 'human', profile: 'human', color: '#f43f5e', avatar: '🎩' }
+        { id: 0, name: 'AI Minimax', type: 'ai', profile: 'minimax', color: '#a9863f', avatar: 'hat' },
+        { id: 1, name: 'You (Human)', type: 'human', profile: 'human', color: '#a03123', avatar: 'car' }
       ];
     } else if (this.gameMode === 'ai_vs_ai') {
       playerConfigs = [
-        { id: 0, name: 'Minimax Grandmaster', type: 'ai', profile: 'minimax', color: '#38bdf8', avatar: '🧠' },
-        { id: 1, name: 'Aggressive Monopolist', type: 'ai', profile: 'aggressive', color: '#f43f5e', avatar: '⚡' }
+        { id: 0, name: 'Minimax Grandmaster', type: 'ai', profile: 'minimax', color: '#a9863f', avatar: 'hat' },
+        { id: 1, name: 'Aggressive Monopolist', type: 'ai', profile: 'aggressive', color: '#a03123', avatar: 'car' }
       ];
     } else {
       // 4-player AI battle
       playerConfigs = [
-        { id: 0, name: 'Minimax AI', type: 'ai', profile: 'minimax', color: '#38bdf8', avatar: '🧠' },
-        { id: 1, name: 'Aggressive AI', type: 'ai', profile: 'aggressive', color: '#f43f5e', avatar: '⚡' },
-        { id: 2, name: 'Cautious AI', type: 'ai', profile: 'cautious', color: '#10b981', avatar: '🛡️' },
-        { id: 3, name: 'Transit Baron', type: 'ai', profile: 'baron', color: '#f59e0b', avatar: '🚂' }
+        { id: 0, name: 'Minimax AI', type: 'ai', profile: 'minimax', color: '#a9863f', avatar: 'hat' },
+        { id: 1, name: 'Aggressive AI', type: 'ai', profile: 'aggressive', color: '#a03123', avatar: 'car' },
+        { id: 2, name: 'Cautious AI', type: 'ai', profile: 'cautious', color: '#2f5d43', avatar: 'ship' },
+        { id: 3, name: 'Transit Baron', type: 'ai', profile: 'baron', color: '#2d4a63', avatar: 'pawn' }
       ];
     }
 
@@ -106,12 +113,18 @@ class MonopolyApp {
       if (p.type === 'ai') {
         const profile = AIProfiles[p.profile] || AIProfiles.minimax;
         const evaluator = new HeuristicEvaluator(profile.weights);
-        this.aiEngines[p.id] = new ExpectiminimaxEngine(evaluator, profile.depth || 2);
+        this.aiEngines[p.id] = new ExpectiminimaxEngine(evaluator, this.searchDepth);
       }
     });
   }
 
   bindHeaderEvents() {
+    document.getElementById('ai-depth-select').addEventListener('change', event => {
+      this.searchDepth = Number(event.target.value);
+      Object.values(this.aiEngines).forEach(engine => engine.setDepth(this.searchDepth));
+      this.treeVisualizer.setTree(null, `${this.searchDepth}-ply lookahead is ready. The next AI buying decision will use this depth.`);
+    });
+
     // Game Mode Select
     const modeSelect = document.getElementById('game-mode-select');
     modeSelect?.addEventListener('change', (e) => {
@@ -154,19 +167,31 @@ class MonopolyApp {
       threeContainer?.classList.add('hidden');
       this.twoDBoard.updatePlayers(this.game.players);
       this.twoDBoard.updateProperties(this.game.properties, this.game.players);
+      this.twoDBoard.resize();
+    });
+
+    document.getElementById('btn-board-zoom-in').addEventListener('click', () => {
+      (this.viewMode === '3d' ? this.threeBoard : this.twoDBoard).zoomBy(0.8);
+    });
+    document.getElementById('btn-board-zoom-out').addEventListener('click', () => {
+      (this.viewMode === '3d' ? this.threeBoard : this.twoDBoard).zoomBy(1.25);
+    });
+    document.getElementById('btn-board-fit').addEventListener('click', () => {
+      if (this.viewMode === '3d') this.threeBoard.setCameraPreset(this.threeBoard.cameraMode);
+      else this.twoDBoard.fit();
     });
 
     // Camera Presets
     document.getElementById('btn-cam-iso')?.addEventListener('click', (e) => {
       this.threeBoard.setCameraPreset('isometric');
       document.querySelectorAll('#cam-toggles-box .btn-icon').forEach(b => b.classList.remove('active'));
-      e.target.classList.add('active');
+      e.currentTarget.classList.add('active');
     });
 
     document.getElementById('btn-cam-top')?.addEventListener('click', (e) => {
       this.threeBoard.setCameraPreset('topDown');
       document.querySelectorAll('#cam-toggles-box .btn-icon').forEach(b => b.classList.remove('active'));
-      e.target.classList.add('active');
+      e.currentTarget.classList.add('active');
     });
 
     // AI Lab Button
@@ -177,7 +202,7 @@ class MonopolyApp {
     // Audio Toggle
     document.getElementById('btn-toggle-audio')?.addEventListener('click', (e) => {
       const enabled = soundManager.toggleSound();
-      e.target.textContent = enabled ? '🔊' : '🔇';
+      e.currentTarget.classList.toggle('is-muted', !enabled);
     });
 
     // Rules Modal
@@ -257,6 +282,7 @@ class MonopolyApp {
 
     this.dashboard.updateAll();
     this.dashboard.setThoughtStream('New match initialized! Ready for opening rolls.');
+    this.treeVisualizer.setTree(null);
     this.checkTurnExecution();
   }
 
@@ -307,7 +333,7 @@ class MonopolyApp {
     if (prop && prop.owner === null && activeP.money >= sq.price) {
       const promptBox = document.getElementById('buy-prompt-box');
       document.getElementById('buy-prompt-name').textContent = sq.name;
-      document.getElementById('buy-prompt-price').textContent = `Price: $${sq.price} (Your Cash: $${activeP.money})`;
+      document.getElementById('buy-prompt-price').textContent = `Unowned · Price $${sq.price} — your cash $${activeP.money.toLocaleString()}`;
       promptBox?.classList.remove('hidden');
     }
 

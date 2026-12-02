@@ -1,0 +1,838 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif}{\setmainfont{Noto Serif}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Fira Sans}{\setsansfont{Fira Sans}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Noto Sans Mono}{\setmonofont{Noto Sans Mono}[Scale=MatchLowercase]}%
+{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{caption,fancyhdr,titlesec,enumitem,microtype}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=teal]{hyperref}
+\definecolor{navy}{HTML}{183957}
+\definecolor{teal}{HTML}{087784}
+\definecolor{rust}{HTML}{B44C38}
+\definecolor{amber}{HTML}{996719}
+\definecolor{pale}{HTML}{EDF3F6}
+\definecolor{muted}{HTML}{62717E}
+\hypersetup{pdftitle={RouterGuard: Post-hoc Router Balancing and Redundancy-Aware Expert Pruning},
+pdfauthor={Harshal Patel; Ishwar Meena; Gourav Gour; Kanad Bajpai; Kumar Utkarsh},
+pdfsubject={Natural Language Processing 2026 — Group Project}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}\textbf{ROUTERGUARD}}
+\fancyhead[R]{\small\sffamily\color{muted}NLP 2026 · Completed experiment}
+\fancyfoot[L]{\scriptsize\sffamily OLMoE · 8-bit · one Kaggle T4 · 15 November 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{navy}}{\color{teal}\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{teal}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont={bf,sf,color=navy},labelsep=period,skip=7pt,
+justification=raggedright,singlelinecheck=false}
+\arrayrulecolor{navy!45}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\finding}[2]{\begin{center}\setlength{\fboxsep}{8pt}\fcolorbox{navy!25}{pale}{%
+\parbox{.91\linewidth}{\sffamily\textbf{\color{navy}#1}\par\smallskip\normalfont\small #2}}\end{center}}
+\newcommand{\source}[1]{{\scriptsize\color{muted}Evidence: \nolinkurl{#1}.\par}}
+\newcommand{\fig}[3]{\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures/#1.pdf}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\page}{\clearpage}
+\input{generated_values.tex}
+\input{ablation_rows.tex}
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.north west) rectangle ($(current page.north east)+(0,-20mm)$);
+\fill[teal] ($(current page.north west)+(0,-20mm)$) rectangle ($(current page.north east)+(0,-22mm)$);
+\node[anchor=north west,text=white,font=\sffamily\small] at ($(current page.north west)+(22mm,-8mm)$)
+{NATURAL LANGUAGE PROCESSING 2026 \hspace{15mm} GROUP PROJECT SUBMISSION};
+\end{tikzpicture}
+\par
+\vspace*{10mm}
+{\sffamily\fontsize{43}{48}\selectfont\bfseries\color{navy}RouterGuard\par}
+\vspace{5mm}
+{\sffamily\Large\color{navy}Post-hoc Router Balancing and\\[2mm]
+Redundancy-Aware Expert Pruning\par}
+\vspace{4mm}
+{\large What we implemented and measured on\\8-bit OLMoE using one Kaggle T4\par}
+\vspace{5mm}
+\begin{center}
+\includegraphics[width=.96\linewidth]{figures/expert_banks.pdf}
+\end{center}
+{\scriptsize\color{muted}Schematic expert banks. Stored capacity changes; eight experts remain active per token.}
+\vspace{3mm}
+\finding{Observed outcome}{Frozen router biases improve held-out load balance, but centered-cosine
+redundancy pruning fails to outperform frequency pruning. Removing half the experts
+reduces the stored-tensor footprint by \SavedPercent\%, with substantial language-model quality loss.}
+\vspace{3mm}
+{\sffamily\large\bfseries\color{navy}Project team\par}
+\vspace{2mm}
+\begin{tabularx}{.87\linewidth}{@{}Lr@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Name} & \textbf{Registration number}\\
+\midrule
+Harshal Patel & B24CS016\\
+Ishwar Meena & B24CS017\\
+Gourav Gour & B24CS014\\
+Kanad Bajpai & B24CS018\\
+Kumar Utkarsh & B24CS021\\
+\bottomrule
+\end{tabularx}
+\vfill
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+Course & Natural Language Processing 2026\\
+Assignment & Group Project Submission\\
+Assignment posted by & Kaivalya Vanmali\\
+Experiment completed & 15 November 2026\\
+Submission deadline & 16 November 2026, 5:00 PM\\
+\end{tabularx}
+\vspace{4mm}
+{\scriptsize\color{muted}Includes a completed full-protocol OLMoE experiment, reproducible source,
+raw run evidence, method diagrams, and data-derived figures. No results are claimed for unexecuted variants.}
+\end{titlepage}
+
+\section*{Abstract}
+RouterGuard studies whether post-hoc load balancing improves expert pruning
+without gradient-based retraining. It fits selection-only router biases,
+measures mean-centered expert-output similarity on common tokens, and removes
+experts greedily using redundancy and utilization. We evaluate OLMoE-1B-7B
+in 8-bit precision on one Kaggle Tesla T4, with 204,800 WikiText-103 calibration
+tokens and 102,400 held-out input tokens. The ablation compares two router
+conditions, three rankings, and 25\%/50\% expert removal.
+
+Held-out mean layer Gini falls from \EvalGiniBefore{} to \EvalGiniAfter{},
+retaining 90.74\% of the calibration improvement. Nevertheless, biased redundancy
+pruning at 50\% removal has perplexity 70.1658 against 46.1404 for frequency
+pruning. The materialized model saves \SavedGiB{} GiB of counted tensor storage
+(\SavedPercent\%), but its post-refit perplexity remains \RefitPPL{},
+versus \BasePPL{} unpruned. The unbiased pruned model scores 26.0\% on 500 custom
+three-shot MMLU questions (Wilson 95\% interval: 22.35--30.02\%) and processes
+\MeanTPS{} $\pm$ \StdTPS{} forward-pass tokens/s. Missing unpruned controls
+prevent accuracy-retention or speedup claims.
+
+The completed main experiment supports post-hoc balancing of routing loads,
+but does not support the tested redundancy heuristic over frequency pruning.
+Optional proportional, layer-budget and merge variants were not run.
+
+\vspace{2mm}
+{\small\textbf{Keywords:} sparse MoE; post-training compression; expert pruning;
+loss-free balancing; OLMoE; controlled negative result.}
+\vspace{3mm}
+{\small\setlength{\parskip}{0pt}\setcounter{tocdepth}{1}\tableofcontents}
+
+\page
+\section{Problem, objectives, and related work}
+\subsection{Why expert compression matters}
+An MoE transformer routes a token to a small number of feed-forward experts.
+This separates total parameter capacity from the parameters used on a token.
+OLMoE provides open model weights and routing behavior suitable for examining
+this distinction \cite{olmoe}. The checkpoint used here contains approximately
+6.92 billion parameters in total, with an implementation estimate of 1.28 billion
+active parameters. Sparse activation does not eliminate the storage cost of the
+inactive experts.
+
+Expert-level pruning removes whole feed-forward modules and corresponding router
+rows. It can therefore reduce model storage without requiring kernels for
+unstructured weight sparsity. The difficulty is deciding which experts can be
+removed without destroying useful specialization.
+
+\subsection{Research questions}
+\begin{enumerate}
+\item \textbf{Balancing:} can a calibration-fitted, frozen router bias reduce load
+imbalance on held-out text without changing pretrained weights?
+\item \textbf{Pruning:} does mean-centered expert-output similarity identify
+removable experts better than calibration routing frequency?
+\item \textbf{Interaction:} does balancing change expert redundancy in a way
+that improves the quality of pruning?
+\item \textbf{Deployment:} what storage reduction, perplexity, task accuracy,
+and forward-pass throughput are observed after materializing a pruned model?
+\end{enumerate}
+
+\subsection{Relationship to prior work}
+\textbf{Sparse routing and load balance.} Switch Transformers studies efficient
+sparse expert routing and its training difficulties \cite{switch}. Wang et al.\
+propose auxiliary-loss-free balancing by adjusting expert-wise routing biases
+\cite{lfb}. RouterGuard adapts the bias mechanism to a single post-training
+calibration pass and then freezes the result. This experiment does not reproduce
+the original training-time method or its published performance.
+
+\textbf{Expert pruning.} Lu et al.\ investigate post-training expert pruning and
+skipping for MoE language models \cite{pruning}. RouterGuard evaluates its own
+centered-cosine greedy heuristic against random and frequency baselines. It does
+not implement a full reproduction of that paper, and does not claim to be the
+first combination of balancing and pruning.
+
+\textbf{Evaluation.} WikiText supplies natural-language text for next-token
+evaluation \cite{wikitext}; MMLU tests multiple-choice knowledge across subjects
+\cite{mmlu}. Our fixed token block and custom MMLU prompt/scoring implementation
+make the results internal comparisons, not substitutes for standard full-benchmark scores.
+
+\subsection{Deliverables and scope}
+We implemented routing statistics, selection-only bias calibration, shared-input
+expert similarity, greedy rankings, mask simulation, physical removal and
+evaluation. We ran one full OLMoE experiment at 8-bit precision after a separate
+smoke test. Its post-pruning refit also finished. We did not run Qwen,
+proportional updates, layer-wise budgets or merging.
+
+\page
+\section{What we built and ran}
+We used the guarded Kaggle notebook with \code{RUN\_FULL=True} and both optional
+variant flags false. The full run kept the protocol's data counts, removal ratios
+and seeds. Post-pruning refitting was part of that main run, not a separate variant.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/workflow.pdf}
+\caption{The completed experiment. Solid arrows show calibration and model
+processing; dashed arrows supply held-out text for evaluation. Four ranking
+instances are random seed 42, random seed 123, frequency and redundancy.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Module responsibilities}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\code{models.py}, \code{env.py} & Quantized loading, GPU and dependency checks, expert-layout validation.\\
+\code{data.py}, \code{stats.py} & Deterministic token blocks, MMLU prompts, expert assignment counts and load metrics.\\
+\code{moe.py}, \code{balance.py} & Selection-only biases, mask simulation, expert slicing, calibration and transfer checks.\\
+\code{similarity.py}, \code{prune.py} & Shared-token output comparisons and random/frequency/redundancy keep sets.\\
+\code{eval.py}, \code{pipeline.py} & Metric computation, ablation, materialization, refit and incremental evidence saving.\\
+\code{run.py}, \code{cli.py} & Resolved configuration, revision records, run directories and command-line entry points.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{What changed in the model}
+We kept pretrained weights fixed. Calibration fitted only per-layer bias vectors;
+physical pruning sliced gate rows and removed experts. We did not train a model
+from scratch or run the weight-changing merge arm.
+
+\page
+\section{Method I: selection-only router balancing}
+For token state $x$, let $s_i(x)$ be the router logit for expert $i$ and $b_i$ its
+calibration bias. With $E$ experts and top-$k$ routing, selection is
+\begin{equation}
+\mathcal{T}(x)=\operatorname{TopK}_{i\in\{1,\ldots,E\}}\big(s_i(x)+b_i\big).
+\end{equation}
+Mixing weights come from \emph{unbiased} logits:
+\begin{equation}
+p_i(x)=\frac{\exp(s_i(x))}{\sum_{j=1}^{E}\exp(s_j(x))},
+\qquad y(x)=\sum_{i\in\mathcal{T}(x)}p_i(x)f_i(x).
+\end{equation}
+The implementation follows the checkpoint's \code{norm\_topk\_prob} setting.
+For this OLMoE checkpoint it is false, so the selected probabilities are not
+renormalized to sum to one. Adding bias before softmax would change both
+selection and weights; that is not the intervention tested here.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures/selection_only.pdf}
+\caption{Selection and mixing are separate paths. Bias changes which experts run,
+not the underlying softmax used to weight their outputs.}
+\label{fig:routing}
+\end{figure}
+
+\subsection{Calibration rule}
+Biases start at zero. After each calibration batch, cumulative expert assignment
+counts $c_i$ determine the sign update
+\begin{equation}
+b_i\leftarrow b_i+u\,\operatorname{sign}(\bar c-c_i),
+\qquad \bar c=\frac{1}{E}\sum_{j=1}^{E}c_j,\qquad u=0.001.
+\end{equation}
+One epoch of 200 batch-size-one updates is used, and the final biases are
+frozen for evaluation. This code uses cumulative counts rather than fitting a
+separate bias on the test set.
+
+\subsection{Balance and distribution-shift measures}
+For nonnegative expert loads, layer Gini is
+\begin{equation}
+G(c)=\frac{\sum_i\sum_j|c_i-c_j|}{2E\sum_i c_i}.
+\end{equation}
+We report the mean of layer Ginis, not a Gini of pooled expert indices across
+layers. Transfer is the held-out Gini decrease divided by the calibration Gini
+decrease. Routing shift is measured with
+$D_{\mathrm{KL}}(q_{\rm original}\Vert q_{\rm biased})$ on normalized assignment
+counts. The implementation applies the configured KL threshold to the
+\emph{layer mean}, despite naming the gate \code{max\_kl\_nats}.
+
+\page
+\section{Method II: similarity and greedy expert pruning}
+\subsection{Compare experts on the same inputs}
+Routing frequency measures how often an expert is selected, but not whether
+another expert has a similar function. At each layer, RouterGuard evaluates all
+experts on the same incoming token states, in chunks to limit memory. For expert
+$i$ and token $t$, define
+\begin{equation}
+z_{i,t}=f_i(x_t)-\frac{1}{E}\sum_{j=1}^{E}f_j(x_t),
+\qquad
+S_{ij}=\frac{\langle \mathrm{vec}(z_i),\mathrm{vec}(z_j)\rangle}
+{\|\mathrm{vec}(z_i)\|_2\,\|\mathrm{vec}(z_j)\|_2}.
+\end{equation}
+Centering is across experts for each token, not across tokens within one expert.
+The run caps similarity accumulation at 100,000 calibration tokens per layer.
+Both router conditions are collected because the measured calibration routing
+shift exceeds the code's $10^{-2}$ recomputation threshold.
+
+\subsection{Removal priority}
+For a current surviving set $K$, the redundancy of expert $i$ is its mean
+off-diagonal similarity to other survivors:
+\begin{equation}
+r_i(K)=\frac{1}{|K|-1}\sum_{j\in K,j\ne i}S_{ij}.
+\end{equation}
+Min--max normalized redundancy $\widehat r_i(K)$ and normalized calibration
+utilization $\widehat u_i$ give removal priority
+\begin{equation}
+a_i(K)=0.75\,\widehat r_i(K)+0.25\,(1-\widehat u_i).
+\end{equation}
+The expert with the highest priority is removed. Redundancy is recomputed from
+the surviving similarity submatrix after each removal. Utilization normalization
+is fixed from the original per-layer counts, not refitted at each greedy step.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures/greedy_pruning.pdf}
+\caption{Greedy ranking and materialization. Recomputing the score is cheap:
+the expert outputs are not recomputed after each deletion.}
+\label{fig:pruning}
+\end{figure}
+
+\subsection{Baselines and removal semantics}
+Random rankings use seeds 42 and 123; frequency keeps the highest-count experts
+for each router condition. Removing 25\% or 50\% leaves 48 or 32 experts per layer,
+with top-$k$ still eight. Mask simulation reslices gate columns before softmax,
+matching native removal rather than zeroing outputs after routing over all
+64 experts.
+
+\page
+\section{Experimental protocol}
+\begin{table}[ht]\centering\small
+\caption{Executed main-run configuration. All experiment batch sizes are one.}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Item} & \textbf{Executed setting}\\
+\midrule
+Model & \code{allenai/OLMoE-1B-7B-0924}; 16 MoE layers; 64 experts/layer; top-8.\\
+Precision & bitsandbytes 8-bit load; float16 computation on T4.\\
+Hardware & One Tesla T4, 14.56 GiB reported usable memory; second allocated T4 unused.\\
+Calibration & WikiText-103 raw v1 train; 200 $\times$ 1,024 = 204,800 tokens.\\
+Held-out evaluation & WikiText-103 raw v1 test; 100 $\times$ 1,024 = 102,400 input tokens.\\
+Token construction & Concatenate nonempty rows with EOS, choose seeded offset,
+then reshape a contiguous token block; seed 42.\\
+Scored predictions & 102,300 next-token targets: each 1,024-token sequence provides 1,023 targets.\\
+Similarity budget & At most 100,000 tokens/layer; float32 expert-output comparison;
+original and biased matrices saved.\\
+Pruning & Uniform 25\% and 50\% removal; random seeds 42/123; frequency and redundancy rankings.\\
+Bias fitting & Sign update, $u=0.001$, one pass; selection-only semantics.\\
+MMLU & 500 test questions, seed 42, three-shot prompts, final-position answer-letter scoring.\\
+Throughput & Batch 1, 512 tokens, 5 warm-ups and 10 timed forward passes; no KV cache.\\
+Extensions & Post-prune refit on; merge, proportional updates and layer budget off.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Metrics and comparisons}
+Perplexity is $\exp(\sum_t\mathrm{NLL}_t/N)$, with target-token weighting rather
+than averaging sequence perplexities. Every ablation cell uses the same test
+block and 8-bit checkpoint. Random seeds affect random rankings, not independent
+repetitions of the full experiment.
+
+Storage is a \emph{state-dict tensor-byte proxy}: sum tensor element counts
+times element sizes before and after removal. It includes tensor entries exposed
+by the state dict, but excludes serialization overhead and any non-tensor or
+unexposed quantization metadata. It is not an actual saved checkpoint file size
+and not the CUDA allocator's reserved-memory reading.
+
+\subsection{Evidence boundary}
+The export contains one completed smoke run and one completed full run.
+The report uses only \code{20261115-132639\_unknown\_kaggle\_full} for scientific
+numbers. The smoke run's reduced token counts are diagnostic only.
+The full manifest records revision
+\code{69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669}.
+
+The full pipeline took \RunSeconds{} seconds, approximately 2 h 56 min.
+This is an observed completed-run duration, not a future runtime guarantee.
+
+\page
+\section{Results I: balance transfers, with a KL caveat}
+\begin{table}[ht]\centering
+\caption{Frozen bias effects before pruning. Gini is the mean across 16 layers.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Split} & \textbf{Original Gini} & \textbf{Biased Gini} & \textbf{Decrease}\\
+\midrule
+Calibration & 0.2710 & 0.1563 & 0.1147\\
+Held-out test & 0.2833 & 0.1793 & 0.1041\\
+\bottomrule
+\end{tabular}
+\end{table}
+The held-out Gini decrease is 36.73\% relative to its starting value. The transfer
+ratio is \Transfer{}, above the registered minimum of 0.5. No calibration
+overshoot warning appears in the run. These measurements answer the first
+research question positively for the selected train/test blocks.
+
+\fig{balance_kl}{Balancing lowers calibration and held-out Gini (left). KL varies
+by layer (right): the mean satisfies the implemented threshold, while eight
+layers exceed 0.05 nats individually.}{fig:balance}
+
+\subsection{What the KL gate checks}
+The recorded layer-mean held-out KL is 0.044639 nats, below 0.05, so the pipeline
+reports a pass. The largest layer KL is 0.069371 nats. Eight of sixteen layers
+are above 0.05. Therefore, the export does \emph{not} establish a per-layer maximum
+KL bound of 0.05. A pass here bounds the mean; it does not impose the same bound
+on every layer.
+
+\subsection{Why better balance is not a quality guarantee}
+Gini measures how evenly assignments are distributed. It does not measure whether
+each token reaches the most useful expert. A bias can reduce load skew while
+routing tokens away from specialized functions. The pruning ablation below
+tests the quality consequence rather than treating balance as a surrogate
+for language-model accuracy.
+
+\source{metrics/balance.json; metrics/load_stats_calib.json; metrics/load_stats_eval.json}
+
+\page
+\section{Results II: controlled pruning ablation}
+\begin{table}[ht]\centering\small
+\caption{All 16 mask-simulation cells. Lower perplexity is better.
+The unpruned, original-router baseline is \BasePPL{}.}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Ranking} & \textbf{Router} & \textbf{25\% removed} & \textbf{50\% removed}\\
+\midrule
+\ablationrows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{ablation}{Frequency is the best tested ranking at both removal ratios and
+under both router conditions. Random seed variation is shown directly, not
+presented as a confidence interval. The two panels use different vertical limits;
+compare the printed values across removal ratios.}{fig:ablation}
+
+At 50\% removal, redundancy is worse than frequency by 20.5676 perplexity
+points under original routing and 24.0254 points under biased routing.
+The registered headline gain is defined as
+$\mathrm{PPL}_{\rm frequency}-\mathrm{PPL}_{\rm redundancy}$.
+Its value is $-24.0254$, failing the required gain of at least $+1.0$.
+
+The lowest observed cell is original-router frequency pruning at 25\% removal,
+with perplexity 13.0027, below the unpruned value of 15.2721. This is an observation
+on one contiguous test block, not evidence of a general accuracy improvement.
+That cell was not materialized or evaluated on MMLU and throughput in this run.
+It should be independently confirmed before choosing it for deployment.
+
+\source{metrics/ablation_2x2.json; metrics/gates.json}
+
+\page
+\section{Similarity diagnostics}
+\fig{similarity_heatmaps}{Saved centered-cosine matrices from three original-router
+layers on a common scale. The unit diagonal is masked in gray so the display
+emphasizes off-diagonal structure. Zero is the center of the diverging color
+scale.}{fig:simheat}
+
+The similarity structure is not uniform across layers. Among the saved top
+pairs, layer 1 contains experts 11 and 18 with cosine 0.5332; layer 15 contains
+experts 7 and 21 with cosine 0.3902. Many other reported top-pair cosines are much
+smaller. Positive similarity between a few pairs does not imply that half of a
+layer's experts are dispensable.
+
+\fig{similarity_change}{Original versus biased similarity, computed from the
+32 saved matrices. Left: mean absolute off-diagonal change by layer.
+Right: overlap of the ten strongest unordered expert pairs. These are descriptive
+diagnostics, not additional registered success criteria.}{fig:simchange}
+
+\subsection{Interpreting changes under balancing}
+Layer 0 receives embedding-derived states before any MoE routing has occurred;
+its two saved matrices are identical. Deeper layers can receive different states
+after upstream routing changes. Their mean absolute off-diagonal changes range
+from approximately $7.61\times10^{-5}$ to $6.91\times10^{-4}$. Top-ten pair
+overlap is 80--100\%. Thus the measured matrices change only slightly despite
+the routing shift.
+
+Mean similarity over survivors can dilute a single strongly similar pair, while
+min--max normalization can amplify small score differences. Neither explanation
+is isolated by this experiment.
+
+\source{sim_unbalanced/layer_00.npy ... layer_15.npy; sim_balanced/layer_00.npy ... layer_15.npy}
+
+\page
+\section{Materialized model: storage and bias refitting}
+The pipeline materializes the predeclared biased-redundancy 50\% arm even though
+it fails the quality gate. Each layer then has 32 experts instead of 64: 512
+routed experts survive across 16 layers. The model's counted parameter total
+falls from 6,919,161,856 to 3,696,887,808 (46.57\%). Top-8 routing remains top-8,
+so halving stored experts does not imply halving active expert computation.
+
+\fig{storage_refit}{Storage reduction and the quality cost of the materialized
+50\% arm. The refit recovers only a small fraction of the pruning-induced
+perplexity increase. Tensor bytes are a storage proxy, not allocator memory.}{fig:storage}
+
+\begin{table}[ht]\centering\small
+\caption{Native pruned-model measurements and storage accounting.}
+\begin{tabularx}{\linewidth}{@{}Lr@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Unpruned tensor-byte proxy, derived as remaining + saved & 7,144,741,952 bytes\\
+Pruned tensor-byte proxy & 3,913,029,184 bytes\\
+Saved tensor bytes & 3,231,712,768 bytes (\SavedGiB{} GiB)\\
+Relative tensor-byte reduction & \SavedPercent\%\\
+Pruned perplexity, no selection bias & \PrunedPPL{}\\
+Pruned perplexity, re-indexed pre-prune bias & \BiasedPPL{}\\
+Pruned perplexity, newly refitted bias & \RefitPPL{}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The native biased model's perplexity (70.1675) differs from its mask-simulation
+cell (70.1658) by approximately 0.0017. The data show close agreement, not bitwise
+equivalence for this quantized real-checkpoint run.
+
+Refitting changes perplexity by $-0.5934$ relative to the re-indexed pre-prune
+bias. This is about 0.85\% relative recovery and does not reverse the quality
+loss: the final value remains about 4.56 times the unpruned perplexity.
+Post-prune held-out Gini falls from 0.2328 to 0.1349, with transfer ratio 0.9603.
+The refit improved load balance without recovering most of the perplexity loss.
+
+\source{metrics/summary.json; metrics/pruned_eval.json; metrics/pruned_eval_balanced.json; metrics/pruned_refit_ppl.json}
+
+\page
+\section{MMLU, throughput, and measurement boundaries}
+\fig{mmlu_throughput}{Task accuracy and timed forward-pass throughput of the
+materialized redundancy-pruned model \emph{without} selection bias. The Wilson
+interval includes four-choice chance. Timings cover repeated full-sequence
+forward passes, not autoregressive decoding.}{fig:task}
+
+\subsection{MMLU: one measured model, no retention comparison}
+The pruned model answers 130 of 500 questions correctly: accuracy 26.00\%, with
+Wilson 95\% interval [22.35\%, 30.02\%]. The implementation uses a custom
+three-shot prompt and single-token answer-letter scores at the final position.
+It is not the standard lm-evaluation-harness MMLU protocol.
+
+The interval contains 25\%, the nominal four-choice chance level. This run
+therefore does not demonstrate performance above chance. Subject-level samples
+range from very few questions to larger subsets; their individual percentages
+are not reliable comparative rankings.
+
+\subsection{Throughput: a forward-pass microbenchmark}
+Mean throughput is \MeanTPS{} tokens/s, with sample standard deviation
+\StdTPS{} tokens/s across ten timed runs. The recorded coefficient of variation
+is 1.63\%. Each run processes one 512-token sequence with \code{use\_cache=False}.
+Input generation and transfer happen before timing, and CUDA is synchronized
+around measurements. These figures describe this model and device under this
+microbenchmark; they are not generated-token/s.
+
+\begin{table}[ht]\centering\small
+\caption{Which model conditions have which measurements in the archive.}
+\begin{tabularx}{\linewidth}{@{}Lccc@{}}
+\toprule
+\rowcolor{pale}
+\textbf{Condition} & \textbf{PPL} & \textbf{MMLU} & \textbf{Throughput}\\
+\midrule
+Unpruned, original routing & Yes & No & No\\
+Mask-simulation ablation cells & Yes & No & No\\
+Materialized pruned, no bias & Yes & Yes & Yes\\
+Materialized pruned, sliced bias & Yes & No & No\\
+Materialized pruned, refitted bias & Yes & No & No\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+MMLU and throughput were measured before either bias context. Without unpruned
+controls, neither an MMLU accuracy delta nor a throughput speedup can be computed.
+
+\source{metrics/pruned_eval.json; source/routerguard/pipeline.py}
+
+\page
+\section{Engineering validation and reproducibility}
+\subsection{Validation performed}
+The local CPU suite completed with \textbf{178 passed, 11 skipped, and two
+subtests passed}. Skips include CUDA-only paths, opt-in downloaded-model checks,
+and one model configuration without a shared expert. These tests use tiny models
+built from real Transformers classes; they are not repeated full-checkpoint
+experiments. The submitted \code{test\_results.txt} records the actual run.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{Invariant or failure mode} & \textbf{Coverage}\\
+\midrule
+Router semantics & No-op patch equivalence; selection-only weighting;
+mask simulation versus physical expert removal on tiny models.\\
+Calibration & Count-device compatibility, bias updates, balance transfer,
+overshoot behavior, post-pruning bias re-indexing and refit.\\
+Ranking & Greedy removal, expert counts, similarity behavior and
+conservation of optional layer-wise budgets.\\
+Evaluation & Perplexity token weighting, answer-letter scoring,
+Wilson intervals, seeded throughput and incremental metric saving.\\
+Integration & Tiny full pipeline including synthetic MMLU, throughput and refit;
+offline execution of embedded notebook programs.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Checks and runtime fixes before the completed run}
+The notebook checks base PyTorch CUDA access, installs compatible libraries in
+a virtual environment, tests a real bitsandbytes int8 CUDA operation, and runs
+a tiny synthetic CUDA pipeline before downloading the checkpoint. Smoke success
+is required before the expensive full run. The expanded preflight also exercises
+synthetic MMLU scoring, throughput and post-pruning refit.
+
+Before the completed run, we fixed three device-handling failures: CPU/CUDA count
+accumulation, missing device placement in similarity collection, and a CPU random
+generator passed to a CUDA allocation. We added regression coverage and expanded
+the preflight to include the full-only evaluation paths. The submitted full log
+then reaches its final success marker. Throughput inputs are generated on CPU
+and transferred before timing, so this correction does not add transfer cost to
+the recorded benchmark.
+
+\subsection{Provenance and audit}
+The report builder checks the export's ZIP integrity, manifest, revision, full
+sample counts, ratios, seeds, completed metrics, 16 ablation cells, valid
+similarity matrices, and final success marker. The full-run summary contains no
+extension-failure notes. Derived figures and tables are generated directly from
+JSON/NumPy evidence; smoke metrics are excluded.
+
+Both \code{git\_sha.txt} and the notebook manifest record revision\\
+\code{69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669}, despite \code{unknown} in the
+directory label.
+
+The package includes the original export, logs, token splits, biases, matrices,
+source, report and checksums. Model weights and environments are excluded;
+experiment modules match the recorded revision.
+
+\page
+\section{Discussion, limitations, and conclusion}
+\subsection{Answers to the research questions}
+The frozen calibration bias reduces held-out Gini,
+and 90.74\% of its calibration improvement survives on the test block.
+This supports the post-hoc routing intervention within the measured setting.
+
+Our redundancy ranking loses to frequency at both
+pruning ratios under both router conditions. Balancing makes redundancy
+perplexity worse, not better, at each tested ratio. The main interaction
+hypothesis is therefore not supported.
+
+The materialized 50\% arm saves \SavedPercent\% of counted tensor storage. Refitting recovers
+only 0.5934 perplexity points and leaves the model far worse than unpruned.
+This arm is not a recommended deployment configuration.
+
+\subsection{Limitations that affect interpretation}
+\begin{itemize}
+\item \textbf{One checkpoint and precision.} No Qwen, unquantized confirmation,
+or second hardware result is available. Quantization and slicing can affect
+numerical behavior.
+\item \textbf{Limited data coverage.} WikiText evaluation is one seeded contiguous
+block near the beginning of the test corpus, not the entire test set or a random
+sample across domains. Block-specific effects may explain the favorable 25\%
+frequency cell.
+\item \textbf{Incomplete controls.} There is no unpruned biased-router perplexity
+measurement, so balancing's effect on unpruned quality cannot be isolated.
+There are also no unpruned MMLU/throughput controls.
+\item \textbf{No independent replications.} Two random ranking seeds do not
+provide uncertainty for all methods. There is no full-run repeat or
+sequence-resampling confidence interval for perplexity.
+\item \textbf{Heuristic similarity.} Shared-input centered cosine is not a
+reconstruction-loss objective, nor a guarantee that pruning preserves routed
+expert combinations.
+\item \textbf{Proxy and benchmark limits.} Tensor bytes are not a serialized file
+size; CUDA reservation is not model storage; forward tokens/s is not decoding
+speed. The KL gate enforces a mean, not a per-layer maximum.
+\end{itemize}
+
+\subsection{Next experiments}
+Confirm 25\% frequency pruning on disjoint token blocks, with matched
+unpruned/pruned MMLU and timings. Then test reconstruction-based or
+routed-input-aware scores and smaller removal ratios. Proportional updates
+and layer-wise budgets remain untested candidates. Changes following these
+results need a new, explicitly recorded protocol.
+
+\subsection{Conclusion}
+We built and tested a pipeline from router calibration to physical expert
+removal, then completed it on 8-bit OLMoE using one T4. Frozen biases improved
+held-out assignment balance, but our redundancy score did not identify better
+keep sets than frequency. Refitting gave only a small recovery after 50\%
+removal. On this checkpoint and test block, frequency remains the stronger
+pruning baseline.
+
+\page
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begingroup
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{9}
+\bibitem{olmoe}
+N. Muennighoff et al.
+\textit{OLMoE: Open Mixture-of-Experts Language Models}.
+arXiv:2409.02060, 2024 (revised 2025).
+\url{https://arxiv.org/abs/2409.02060}.
+
+\bibitem{lfb}
+L. Wang, H. Gao, C. Zhao, X. Sun, and D. Dai.
+\textit{Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts}.
+arXiv:2408.15664, 2024.
+\url{https://arxiv.org/abs/2408.15664}.
+
+\bibitem{pruning}
+X. Lu, Q. Liu, Y. Xu, A. Zhou, S. Huang, B. Zhang, J. Yan, and H. Li.
+\textit{Not All Experts are Equal: Efficient Expert Pruning and Skipping
+for Mixture-of-Experts Large Language Models}.
+ACL 2024; arXiv:2402.14800.
+\url{https://arxiv.org/abs/2402.14800}.
+
+\bibitem{switch}
+W. Fedus, B. Zoph, and N. Shazeer.
+\textit{Switch Transformers: Scaling to Trillion Parameter Models with Simple
+and Efficient Sparsity}. arXiv:2101.03961, 2021 (revised 2022).
+\url{https://arxiv.org/abs/2101.03961}.
+
+\bibitem{wikitext}
+S. Merity, C. Xiong, J. Bradbury, and R. Socher.
+\textit{Pointer Sentinel Mixture Models}. arXiv:1609.07843, 2016.
+Introduces the WikiText corpus.
+\url{https://arxiv.org/abs/1609.07843}.
+
+\bibitem{mmlu}
+D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt.
+\textit{Measuring Massive Multitask Language Understanding}. ICLR 2021;
+arXiv:2009.03300.
+\url{https://arxiv.org/abs/2009.03300}.
+\end{thebibliography}
+\endgroup
+
+\vspace{5mm}
+\subsection*{Reference verification and attribution}
+Titles, authors and arXiv identifiers above were checked against the primary
+arXiv records during report preparation. Background descriptions follow those
+records; the report does not borrow numerical performance claims from the
+papers. In particular, the expert-pruning reference is identified as ACL 2024,
+not the unverified TMLR attribution present in historical project notes.
+
+The pretrained model and datasets belong to their respective creators and
+retain their original terms. All result figures in this report are produced
+from the submitted run's measurements; conceptual diagrams describe the project
+implementation rather than copying a paper figure.
+
+\page
+\appendix
+\section{Evidence map and reproduction checklist}
+\subsection{Where each reported result comes from}
+Evidence root: \code{evidence/routerguard-results/}.\\
+Run directory: \code{20261115-132639\_unknown\_kaggle\_full/}.
+
+{\small\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{Evidence file} & \textbf{Report use}\\
+\midrule
+\code{notebook\_settings.json} & Revision, batch sizes, model/precision, smoke exclusion.\\
+\code{config.resolved.yaml} & Frozen sample counts, ratios, seeds, metric settings and enabled extensions.\\
+\code{metrics/balance.json} & Gini before/after, transfer, mean/max KL and fitted-bias diagnostics.\\
+\code{metrics/ablation\_2x2.json} & All 16 pruning-cell perplexities.\\
+\code{metrics/gates.json} & Registered thresholds, signed frequency gain and pass/fail results.\\
+\code{metrics/pruned\_eval.json} & Unbiased native-model PPL, MMLU, timings and counted storage.\\
+\code{metrics/pruned\_eval\_balanced.json} & Native PPL with sliced pre-prune biases.\\
+\code{metrics/pruned\_refit\_ppl.json} & Refitted-bias PPL and recovery.\\
+\code{metrics/balance\_after\_prune.json} & Post-prune refit load statistics and transfer.\\
+\code{metrics/summary.json} & Saved bytes, completion duration and absence of run notes.\\
+\code{sim\_unbalanced/}, \code{sim\_balanced/} & Original and biased 64$\times$64 matrices for all 16 layers.\\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Recorded software environment}
+\begin{tabularx}{\linewidth}{@{}lLlL@{}}
+\toprule
+Python & 3.13.16 & PyTorch & 2.11.0+cu130\\
+Transformers & 4.48.3 & bitsandbytes & 0.50.2\\
+HF Hub & 0.36.2 & Accelerate & 1.15.0\\
+Datasets & 4.8.5 & NumPy & 2.1.3\\
+CUDA build & 13.0 & GPU & Tesla T4, cc 7.5\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Reproduction sequence}
+\begin{enumerate}
+\item Upload \code{source/notebooks/04\_kaggle\_safe\_run.ipynb} to Kaggle,
+select the T4 accelerator and enable Internet.
+\item Keep \code{RUN\_FULL=True}, \code{RUN\_PROPORTIONAL=False} and
+\code{RUN\_LAYER\_BUDGET=False}. Run configuration, clone/update, environment
+setup, preflight and smoke in order. Confirm the printed code revision.
+\item Run the full cell. Preserve the protocol's sample counts, ratios and seeds.
+Stop on runtime failure; a scientific gate failure is recorded, not hidden.
+\item Inspect \code{summary.json} and its notes, then export the ZIP before
+ending the session. The original full run completed successfully; future runs
+still depend on GPU quota, network access and a compatible Kaggle image.
+\item Rebuild figures and the PDF with \code{tools/build\_submission.py}.
+See \code{START\_HERE.md} for dependencies and the exact package layout.
+\end{enumerate}
+
+\page
+\section{Registered gates and final submission record}
+\begin{table}[ht]\centering\small
+\caption{Recorded decisions for the completed full run.}
+\begin{tabularx}{\linewidth}{@{}Lrrl@{}}
+\toprule
+\textbf{Criterion} & \textbf{Threshold} & \textbf{Measured} & \textbf{Outcome}\\
+\midrule
+Baseline calibration Gini & $\geq 0.20$ & 0.27098 & Balance\\
+Held-out mean layer KL (nats) & $\leq 0.05$ & 0.04464 & Pass\\
+Redundancy gain over frequency (PPL points), biased 50\% arm & $\geq 1.00$ & $-24.02541$ & Fail\\
+Balance transfer ratio & $\geq 0.50$ & 0.90737 & Pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The quality-gate failure is part of the deliverable. The completed run is an
+execution success with a negative scientific outcome, not a successful
+quality-preserving compression configuration.
+
+\subsection{Package contents}
+\begin{itemize}
+\item \code{RouterGuard\_Project\_Report.pdf}: this final report.
+\item \code{README.md}: the completed-run results, measured conditions and limitations.
+\item \code{source/}: all project Python modules, tests, configs, notebooks,
+tools, dependency guidance and the supplied README.
+\item \code{report/}: editable LaTeX, generated values, vector PDF and PNG
+figures, ablation CSV, and audit-derived JSON.
+\item \code{evidence/}: original Kaggle export plus extracted logs, raw metrics,
+token blocks, fitted biases and similarity matrices.
+\item \code{test\_results.txt}, \code{submission\_manifest.json},
+and \code{SHA256SUMS.txt}: test evidence, revision provenance and file integrity.
+\end{itemize}
+
+The historical source README is preserved, including pre-run status statements;
+this report and raw evidence supersede those statements. The package omits
+the Git database, local virtual environment, downloaded checkpoint and caches.
+Source code is sufficient to obtain public model/data dependencies at run time;
+the multi-gigabyte pretrained model itself is not a project-authored source file.
+
+\subsection{Group identification}
+\begin{tabularx}{\linewidth}{@{}Lr@{}}
+\toprule
+Harshal Patel & B24CS016\\
+Ishwar Meena & B24CS017\\
+Gourav Gour & B24CS014\\
+Kanad Bajpai & B24CS018\\
+Kumar Utkarsh & B24CS021\\
+\bottomrule
+\end{tabularx}
+
+Only one member should submit the single project ZIP on behalf of the group.
+No individual contribution allocations are asserted here because they were not
+provided in the project record.
+\end{document}

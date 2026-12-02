@@ -1,0 +1,149 @@
+{
+  "baseline_ppl": 15.272093884712142,
+  "cells": [
+    {
+      "router": "unbalanced",
+      "ranking": "random[s42]",
+      "ratio": 0.25,
+      "perplexity": 24.041365253200482,
+      "delta_vs_baseline": 8.76927136848834,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "random[s42]",
+      "ratio": 0.5,
+      "perplexity": 131.3425110923322,
+      "delta_vs_baseline": 116.07041720762004,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "random[s123]",
+      "ratio": 0.25,
+      "perplexity": 22.26662591068951,
+      "delta_vs_baseline": 6.994532025977367,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "random[s123]",
+      "ratio": 0.5,
+      "perplexity": 77.9861703297801,
+      "delta_vs_baseline": 62.71407644506795,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "frequency",
+      "ratio": 0.25,
+      "perplexity": 13.00266312080343,
+      "delta_vs_baseline": -2.269430763908712,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "frequency",
+      "ratio": 0.5,
+      "perplexity": 40.56495753310003,
+      "delta_vs_baseline": 25.292863648387886,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "redundancy",
+      "ratio": 0.25,
+      "perplexity": 23.026577515561293,
+      "delta_vs_baseline": 7.754483630849151,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "unbalanced",
+      "ranking": "redundancy",
+      "ratio": 0.5,
+      "perplexity": 61.13251519877466,
+      "delta_vs_baseline": 45.86042131406252,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "random[s42]",
+      "ratio": 0.25,
+      "perplexity": 24.57771546210523,
+      "delta_vs_baseline": 9.305621577393087,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "random[s42]",
+      "ratio": 0.5,
+      "perplexity": 138.14354987244798,
+      "delta_vs_baseline": 122.87145598773583,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "random[s123]",
+      "ratio": 0.25,
+      "perplexity": 22.711152108075265,
+      "delta_vs_baseline": 7.439058223363123,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "random[s123]",
+      "ratio": 0.5,
+      "perplexity": 79.96349795491548,
+      "delta_vs_baseline": 64.69140407020333,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "frequency",
+      "ratio": 0.25,
+      "perplexity": 15.588815869177303,
+      "delta_vs_baseline": 0.3167219844651612,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "frequency",
+      "ratio": 0.5,
+      "perplexity": 46.14040344799226,
+      "delta_vs_baseline": 30.86830956328012,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "redundancy",
+      "ratio": 0.25,
+      "perplexity": 24.185886251919882,
+      "delta_vs_baseline": 8.91379236720774,
+      "kept_per_layer": 48,
+      "layer_budget": false
+    },
+    {
+      "router": "balanced",
+      "ranking": "redundancy",
+      "ratio": 0.5,
+      "perplexity": 70.1658125527671,
+      "delta_vs_baseline": 54.89371866805495,
+      "kept_per_layer": 32,
+      "layer_budget": false
+    }
+  ]
+}

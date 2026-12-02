@@ -1,0 +1,93 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=0.48in,bottom=0.48in,left=0.55in,right=0.55in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{tabularx}
+
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+\titleformat{\section}{\normalsize\bfseries\uppercase}{\thesection.}{0.5em}{}[\titlerule]
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{Advanced Campus Cleaning Robot Planning}}\\[2pt]
+    {\small \textbf{Automated Task Planning and Execution Report}}
+\end{center}
+
+\vspace{-4pt}
+\section{Problem Overview \& Environmental Layout}
+The planning problem models an autonomous campus cleaning robot tasked with servicing multiple rooms across a simplified linear topology:
+\[
+    \textbf{Classroom} \longleftrightarrow \textbf{Cafeteria} \longleftrightarrow \textbf{Dustbin}
+\]
+The robot begins in the \texttt{classroom}. Both the \texttt{classroom} and \texttt{cafeteria} are initially in a \texttt{dirty} state and contain uncollected trash (\texttt{has-trash}). The \texttt{dustbin} area is dedicated exclusively to waste disposal. The system enforces key physical constraints:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=1pt,parsep=0pt]
+    \item \textbf{Payload Constraint}: The robot has a carrying capacity of exactly one unit of trash at a time.
+    \item \textbf{Cleaning Hierarchy}: Mopping an area strictly requires that the area has already been swept. Sweeping requires the area to be dirty.
+    \item \textbf{Goal Criteria}: Both rooms must be fully mopped, all room trash must be collected and disposed of into the dustbin, and the robot must not be carrying any trash upon completion.
+\end{itemize}
+
+\section{PDDL Domain Formulation}
+The domain (\texttt{cleaning-domain}) is specified in STRIPS with \texttt{:typing} and \texttt{:negative-preconditions}. The model defines two types (\texttt{robot}, \texttt{location}) and eight predicates tracking robot position \texttt{(at ?r ?l)}, connectivity \texttt{(connected ?f ?t)}, room cleanliness \texttt{(dirty ?l)}, \texttt{(swept ?l)}, \texttt{(mopped ?l)}, trash presence \texttt{(has-trash ?l)}, robot payload \texttt{(carrying-trash ?r)}, and the disposal site \texttt{(is-dustbin ?l)}.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+\textbf{Action Schema} & \textbf{Preconditions} & \textbf{Effects} \\
+\midrule
+\texttt{move(?r, ?from, ?to)} & \texttt{(at ?r ?from)}, \texttt{(connected ?from ?to)} & \texttt{not(at ?r ?from)}, \texttt{(at ?r ?to)} \\
+\texttt{sweep(?r, ?loc)} & \texttt{(at ?r ?loc)}, \texttt{(dirty ?loc)} & \texttt{not(dirty ?loc)}, \texttt{(swept ?loc)} \\
+\texttt{mop(?r, ?loc)} & \texttt{(at ?r ?loc)}, \texttt{(swept ?loc)} & \texttt{(mopped ?loc)} \\
+\texttt{pick-trash(?r, ?loc)} & \texttt{(at ?r ?loc)}, \texttt{(has-trash ?loc)}, \texttt{not(carrying-trash ?r)} & \texttt{not(has-trash ?loc)}, \texttt{(carrying-trash ?r)} \\
+\texttt{drop-trash(?r, ?loc)} & \texttt{(at ?r ?loc)}, \texttt{(is-dustbin ?loc)}, \texttt{(carrying-trash ?r)} & \texttt{not(carrying-trash ?r)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{-10pt}
+\section{Problem Specification \& Goal Representation}
+The problem instance defines \texttt{robot1 - robot} and locations \texttt{classroom}, \texttt{cafeteria}, and \texttt{dustbin}. Symmetrical connections are declared between adjacent areas. The goal state formalizes the terminal cleaning and disposal requirements:
+\begin{center}
+\small
+\texttt{(:goal (and (mopped classroom) (mopped cafeteria) (not (has-trash classroom))}\\
+\texttt{\phantom{(:goal (and }(not (has-trash cafeteria)) (not (carrying-trash robot1))))}
+\end{center}
+
+\vspace{-10pt}
+\section{Generated Action Plan}
+Using Fast Downward (LAMA-first heuristic search) and validated via the IPC VAL plan validator, the planner synthesizes a cost-optimal 12-step plan:
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{r l X r l X}
+\toprule
+\textbf{Step} & \textbf{Action} & \textbf{Description} & \textbf{Step} & \textbf{Action} & \textbf{Description} \\
+\midrule
+0 & \texttt{(sweep robot1 classroom)} & Sweep initial dirty room & 6 & \texttt{(move robot1 cafeteria dustbin)} & Travel to disposal zone \\
+1 & \texttt{(mop robot1 classroom)} & Mop swept classroom & 7 & \texttt{(drop-trash robot1 dustbin)} & Dispose classroom trash \\
+2 & \texttt{(pick-trash robot1 classroom)} & Pick up classroom trash & 8 & \texttt{(move robot1 dustbin cafeteria)} & Return to cafeteria \\
+3 & \texttt{(move robot1 classroom cafeteria)} & Transit to cafeteria & 9 & \texttt{(pick-trash robot1 cafeteria)} & Pick up cafeteria trash \\
+4 & \texttt{(sweep robot1 cafeteria)} & Sweep cafeteria floor & 10 & \texttt{(move robot1 cafeteria dustbin)} & Travel to disposal zone \\
+5 & \texttt{(mop robot1 cafeteria)} & Mop swept cafeteria & 11 & \texttt{(drop-trash robot1 dustbin)} & Dispose cafeteria trash \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{-10pt}
+\section{Plan Explanation \& Goal Achievement}
+The generated plan achieves the final goal by sequentially sweeping and mopping the classroom before collecting its trash unit. The robot then traverses the corridor to the cafeteria, completes the full cleaning sequence (sweep and mop) there, and continues to the dustbin to dispose of the first unit of collected trash. Because the robot is physically constrained to carry only one unit of trash at a time, it returns to the cafeteria to pick up the remaining waste and makes a second trip to the dustbin for disposal. Consequently, both target rooms reach a fully mopped state, all campus trash is cleared and deposited into the dustbin, and the robot concludes execution without carrying any residual waste.
+
+\end{document}

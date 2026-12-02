@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">02 / Where do we intervene?</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Inside every MoE feed-forward block, across transformer layers 0–15.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Architecture: 16 MoE layers × 64 routed experts; top-8 per token, per layer.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">02</text>
+<rect x="64" y="205" width="560" height="82" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="344.0" y="255.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#2b2521">Text → tokens → embeddings</text>
+<polyline points="344,292 344,319" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="325" width="560" height="82" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="344.0" y="375.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#2b2521">Transformer layer 0</text>
+<polyline points="344,412 344,439" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="445" width="560" height="82" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="344.0" y="495.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#2b2521">Transformer layers 1 … 14</text>
+<polyline points="344,532 344,559" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="565" width="560" height="82" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="344.0" y="615.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#2b2521">Transformer layer 15</text>
+<polyline points="344,652 344,679" fill="none" stroke="#865b17" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="685" width="560" height="82" rx="10" fill="#ffffff" stroke="#2b2521" stroke-width="2"/>
+<text x="344.0" y="735.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#2b2521">Output head → next-token scores</text>
+<rect x="736" y="205" width="640" height="530" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="2"/>
+<text x="770" y="260.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">One transformer layer</text>
+<rect x="790" y="310" width="530" height="90" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="1055.0" y="364.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" text-anchor="middle" fill="#865b17">Self-attention: unchanged</text>
+<polyline points="1055,405 1055,445" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="790" y="450" width="530" height="138" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="1055.0" y="512.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">MoE block: router + experts</text>
+<text x="1055.0" y="547.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#7a2e2e">ROUTERGUARD OPERATES HERE</text>
+<text x="780" y="657.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">64 stored experts → select 8</text>
+<text x="780" y="690.75" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" text-anchor="start" fill="#2b2521">Expert IDs are local to each layer.</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Experts are not transformer layers. We remove experts within layers, not whole layers.</text>
+</svg>

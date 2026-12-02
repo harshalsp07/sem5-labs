@@ -1,0 +1,959 @@
+% ============================================================================
+%  RouterGuard — full experiment report (three completed Kaggle exports)
+%  Build:  latexmk -xelatex -interaction=nonstopmode routerguard_full_report.tex
+%  Palette: warm ink / maroon / bronze / olive — no blues.
+%  Figures: report/figures_full/*.{pdf} produced by tools/report_figures_v2.py
+%  Macros:  generated_values_full.tex (auto-generated from the raw metrics)
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif}{\setmainfont{Noto Serif}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Fira Sans}{\setsansfont{Fira Sans}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Noto Sans Mono}{\setmonofont{Noto Sans Mono}[Scale=MatchLowercase]}%
+{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{caption,fancyhdr,titlesec,enumitem,microtype}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,urlcolor=maroon,citecolor=bronze]{hyperref}
+\usepackage{catchfile}
+
+% ---- the single warm palette (no blues anywhere) ----------------------------
+\definecolor{ink}{HTML}{2B2521}
+\definecolor{maroon}{HTML}{7A2E2E}
+\definecolor{maroonD}{HTML}{59211F}
+\definecolor{maroonL}{HTML}{B07A6E}
+\definecolor{bronze}{HTML}{9A6A1F}
+\definecolor{bronzeL}{HTML}{C9A96A}
+\definecolor{olive}{HTML}{5F6F3E}
+\definecolor{graytxt}{HTML}{6E675F}
+\definecolor{grayL}{HTML}{B9B1A4}
+\definecolor{paper}{HTML}{F7F2E9}
+\definecolor{tintM}{HTML}{F2E3DF}
+\definecolor{tintB}{HTML}{F5ECDA}
+\definecolor{tintO}{HTML}{EFF1E4}
+
+\hypersetup{pdftitle={RouterGuard: Post-hoc Router Balancing and Redundancy-Aware
+Expert Pruning — Three Completed Experiments},
+pdfauthor={Harshal Patel; Ishwar Meena; Gourav Gour; Kanad Bajpai; Kumar Utkarsh},
+pdfsubject={Natural Language Processing 2026 --- Group Project Report}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{maroon}\textbf{ROUTERGUARD}}
+\fancyhead[R]{\small\sffamily\color{graytxt}NLP 2026 · three completed experiments}
+\fancyfoot[L]{\scriptsize\sffamily OLMoE-1B-7B · 8-bit · one Kaggle T4 · 15--16 November 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\color{maroon}\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{maroonD}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{12pt}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\setlist[itemize]{leftmargin=1.4em,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,labelfont={bf,sf,color=ink},labelsep=period,skip=7pt,
+justification=raggedright,singlelinecheck=false}
+\arrayrulecolor{maroon!50}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\src}[1]{{\scriptsize\color{graytxt}Evidence: #1.\par}}
+\newcommand{\finding}[2]{\begin{center}\setlength{\fboxsep}{8pt}\fcolorbox{maroon!35}{tintM}{%
+\parbox{.91\linewidth}{\sffamily\textbf{\color{maroonD}#1}\par\smallskip\normalfont\small #2}}\end{center}}
+\newcommand{\notebox}[2]{\begin{center}\setlength{\fboxsep}{8pt}\fcolorbox{bronze!40}{tintB}{%
+\parbox{.91\linewidth}{\sffamily\textbf{\color{ink}#1}\par\smallskip\normalfont\small #2}}\end{center}}
+\newcommand{\fig}[3]{\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{figures_full/#1.pdf}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\figw}[4]{\begin{figure}[ht]\centering
+\includegraphics[width=#4\linewidth]{figures_full/#1.pdf}\caption{#2}\label{#3}\end{figure}}
+\input{generated_values_full.tex}
+\CatchFileDef{\ablationrowsfull}{ablation_rows_full.tex}{\endlinechar=-1 }
+
+\begin{document}
+
+% ============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[maroonD] (current page.north west) rectangle ($(current page.north east)+(0,-20mm)$);
+\fill[bronze] ($(current page.north west)+(0,-20mm)$) rectangle ($(current page.north east)+(0,-22mm)$);
+\node[anchor=north west,text=white,font=\sffamily\small] at ($(current page.north west)+(22mm,-8mm)$)
+{NATURAL LANGUAGE PROCESSING 2026 \hspace{12mm} GROUP PROJECT REPORT};
+\end{tikzpicture}
+\par
+\vspace*{7mm}
+{\sffamily\fontsize{40}{45}\selectfont\bfseries\color{ink}RouterGuard\par}
+\vspace{3.5mm}
+{\sffamily\Large\color{maroonD}Post-hoc Router Balancing and\\[1.5mm]
+Redundancy-Aware Expert Pruning\par}
+\vspace{3mm}
+{\large Three completed Kaggle experiments on 8-bit OLMoE:\\
+sign-update balancing, proportional-update balancing,\\
+and layer-wise removal budgeting\par}
+\vspace{3.5mm}
+\begin{center}
+\begin{tikzpicture}[xscale=1.0, yscale=0.92]
+  \foreach \x/\lab in {0/, 1/, 2/} {}
+  % original bank: 64 experts, 8 selected
+  \foreach \r in {0,...,3}{
+    \foreach \c in {0,...,15}{
+      \pgfmathtruncatemacro{\idx}{\r*16+\c}
+      \ifnum\idx<8
+        \node[draw=maroon, fill=maroon!85, minimum width=3.4mm, minimum height=2.5mm,
+              inner sep=0pt] at (\c*0.42, -\r*0.34) {};
+      \else
+        \node[draw=grayL, fill=tintB, minimum width=3.4mm, minimum height=2.5mm,
+              inner sep=0pt] at (\c*0.42, -\r*0.34) {};
+      \fi
+    }}
+  \node[font=\scriptsize\color{ink}] at (3.15,-1.75) {original: 64 stored · top-8 routed};
+  \draw[-{Stealth[length=2mm]}, maroon, thick] (6.9,-0.55) -- (8.1,-0.55)
+       node[midway, above, font=\scriptsize\color{maroon}] {remove 50\%};
+  % pruned bank: 32 experts, 8 selected
+  \foreach \r in {0,...,3}{
+    \foreach \c in {0,...,15}{
+      \pgfmathtruncatemacro{\idx}{\r*16+\c}
+      \pgfmathtruncatemacro{\on}{mod(\idx,2)}
+      \ifnum\idx<16
+        \ifnum\on=0
+          \ifnum\idx<8
+            \node[draw=maroon, fill=maroon!85, minimum width=3.4mm, minimum height=2.5mm,
+                  inner sep=0pt] at (8.4+\c*0.42, -\r*0.34) {};
+          \else
+            \node[draw=bronze, fill=bronzeL, minimum width=3.4mm, minimum height=2.5mm,
+                  inner sep=0pt] at (8.4+\c*0.42, -\r*0.34) {};
+          \fi
+        \else
+          \node[draw=grayL, fill=white, minimum width=3.4mm, minimum height=2.5mm,
+                inner sep=0pt] at (8.4+\c*0.42, -\r*0.34) {};
+        \fi
+      \else
+        \node[draw=grayL, fill=white, minimum width=3.4mm, minimum height=2.5mm,
+              inner sep=0pt] at (8.4+\c*0.42, -\r*0.34) {};
+      \fi
+    }}
+  \node[font=\scriptsize\color{ink}] at (11.55,-1.75) {pruned: 32 stored · top-8 routed};
+\end{tikzpicture}
+\end{center}
+{\scriptsize\color{graytxt}Schematic expert banks. Stored capacity halves; eight experts stay active per token.
+The layer-budget arm pushed this further and collapsed three layers to a single stored expert.}
+\vspace{2mm}
+\finding{Observed outcome across the three runs}{Frozen router biases improve held-out load balance under
+both update rules, and the proportional rule routes far closer to the original router
+(mean KL \PropKLMean{} vs.\ \SignKLMean{} nats). Centered-cosine redundancy pruning still
+loses to frequency pruning in every router condition. Proportional biases cut the
+materialized 50\%-removal perplexity from \SignPrunedPpl{} to \PropPrunedPpl{}
+(\PropRefitPpl{} after refit), saving \SavedPercent\% of counted tensor storage.
+The layer-budget allocator collapsed to a noise-driven signal, kept one expert in three
+layers, and raised perplexity to \LBPrunedPpl{} --- a negative result we report in full.}
+\vspace{2mm}
+{\sffamily\large\bfseries\color{ink}Project team\par}
+\vspace{2mm}
+\begin{tabularx}{.87\linewidth}{@{}Lr@{}}
+\toprule
+\rowcolor{paper}
+\textbf{Name} & \textbf{Registration number}\\
+\midrule
+Harshal Patel & B24CS016\\
+Ishwar Meena & B24CS017\\
+Gourav Gour & B24CS014\\
+Kanad Bajpai & B24CS018\\
+Kumar Utkarsh & B24CS021\\
+\bottomrule
+\end{tabularx}
+\vfill
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+Course & Natural Language Processing 2026\\
+Assignment & Group Project Report\\
+Assignment posted by & Kaivalya Vanmali\\
+Experiments completed & 15--16 November 2026 (Kaggle, Tesla T4)\\
+Submission deadline & 16 November 2026, 5:00 PM\\
+\end{tabularx}
+\vspace{4mm}
+{\scriptsize\color{graytxt}Every number in this report is read directly from the metrics of three Kaggle exports
+(16 JSON run directories). No results are claimed for unexecuted variants; smoke tests are excluded.}
+\end{titlepage}
+
+% ============================================================================
+\section*{Abstract}
+RouterGuard asks whether \emph{post-hoc} router balancing can make mixture-of-experts
+pruning safer without any gradient-based retraining. We fit selection-only router
+biases on frozen 8-bit OLMoE-1B-7B, measure mean-centered expert-output similarity on
+common calibration tokens, and remove experts greedily under three schemes. This report
+consolidates three completed Kaggle runs that share one protocol, one checkpoint, one
+data recipe, and one code revision: \textbf{(A)} the registered sign-update run with a
+uniform removal budget, \textbf{(B)} a proportional-update run with the same uniform
+budget, and \textbf{(C)} a layer-wise budget that distributes removals across layers in
+proportion to measured redundancy.
+
+Across all three runs, balance calibration works and transfers to held-out text
+(Gini $0.2833\rightarrow0.1793$ sign, $0.2833\rightarrow0.2084$ proportional;
+transfer ratios \SignTransfer{} and \PropTransfer{}). The proportional rule changes
+routing much less (mean KL \PropKLMean{} nats, all 16 layers under the 0.05 gate,
+versus \SignKLMean{} nats with 8 layers above it) and yields better held-out
+perplexity in every balanced ablation cell: materialized 50\%-removal perplexity
+improves from \SignPrunedPpl{} (sliced sign biases) to \PropPrunedPpl{} (sliced
+proportional biases), and to \PropRefitPpl{} after a second calibration pass.
+Redundancy ranking still fails its registered gate against frequency pruning
+(\SignGainHeadline{} and \PropGainHeadline{} PPL points on the headline cell).
+The layer-budget allocator is the clearest lesson: the redundancy signal varies by
+only \RedRange{} across layers, so proportional allocation handed nearly the whole
+budget to three layers, kept a single expert in layers 1, 2 and 15, broke top-8
+routing, and exploded perplexity to \LBPrunedPpl{}; its refit arm then crashed on a
+tensor-shape assumption. We report the full evidence, diagnostics, and what we would
+change next.
+
+% ============================================================================
+\section{Problem, objectives, and research questions}
+\subsection{Why expert compression matters}
+Sparse mixture-of-experts (MoE) language models activate a small subset of
+\emph{experts} per token while storing all of them. OLMoE-1B-7B stores 64 routed
+experts in each of 16 MoE layers and routes every token to the top 8, so roughly 87\%
+of expert parameters are idle for any given token. Storing them all costs memory,
+download time, and serving footprint. If we could delete half of the experts while
+keeping quality, we would halve the stored footprint of the expert banks. The risk is
+that ``rarely used'' does not mean ``safe to delete'': rare experts often carry rare
+but critical behaviour.
+
+\subsection{Research questions}
+Four questions structure the report; each maps to a results section.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{0.55cm}p{10.1cm}L@{}}
+\toprule
+\rowcolor{paper} \textbf{RQ} & \textbf{Question} & \textbf{Answered in}\\
+\midrule
+1 & Does fitted-and-frozen router balancing transfer from calibration text to
+held-out text, and how much routing distortion does it cost? & \S\ref{sec:balance}\\
+2 & Does centered-cosine redundancy ranking beat frequency ranking under a uniform
+removal budget? & \S\ref{sec:ablation}\\
+3 & Does a gap-proportional bias update improve downstream quality over the sign
+update at equal balance effort? & \S\ref{sec:balance}--\S\ref{sec:materialized}\\
+4 & Can a layer-wise removal budget (allocate deletions by per-layer redundancy)
+beat a uniform budget? & \S\ref{sec:layerbudget}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Relationship to prior work}
+Load-balancing losses and auxiliary-free balancing with router biases follow the
+DeepSeek line of work; expert-output similarity as a merging criterion appears in
+expert-merging literature. Our contribution is narrower and empirical: both mechanisms
+used \emph{post hoc} on a frozen 8-bit checkpoint, with pre-registered gates, a
+materialized (not merely simulated) pruning arm, and two engineered extensions run
+under identical conditions. We did not retrain, merge experts, or touch
+dense (non-MoE) layers.
+
+\subsection{Deliverables and scope}
+We deliver the \code{routerguard} Python package (balancing, statistics, similarity,
+pruning, mask simulation, physical removal, evaluation, gates), four notebooks, a test
+suite, and the three Kaggle exports. Out of scope: merging, Qwen-class checkpoints,
+fp16/bf16 re-runs, training-based balancing, and end-to-end generation benchmarks.
+
+% ============================================================================
+\section{What we built and ran}
+\subsection{Pipeline at a glance}
+Figure~\ref{fig:pipeline} shows the executed pipeline. Every arm shares steps 1--4;
+the three experiments differ only in the balance update rule (sign vs.\ proportional)
+and the removal budget policy (uniform vs.\ layer-wise, the latter applied to the
+redundancy arm only).
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  box/.style={draw=ink, fill=paper, align=left, inner sep=5pt, line width=0.5pt, font=\small},
+  hi/.style={box, draw=maroon, fill=tintM},
+  br/.style={box, draw=bronze, fill=tintB},
+  ar/.style={-{Stealth[length=2.4mm]}, ink, line width=0.6pt},
+  lab/.style={font=\scriptsize\color{graytxt}, align=left}]
+  \node[box, anchor=north west, text width=5.7cm] (cal) at (0,0)
+        {\textbf{Frozen model + calibration text}\\ 8-bit OLMoE · WikiText-103 train\\ 204{,}800 tokens · batch 1};
+  \node[box, anchor=north west, text width=4.5cm] (held) at (7.6,0)
+        {\textbf{Held-out test text}\\ WikiText-103 test\\ 102{,}400 input tokens};
+  \node[box, anchor=north west, text width=5.7cm] (stats) at (0,-2.5)
+        {\textbf{Routing statistics}\\ per-expert counts, Gini gate (baseline 0.2710)};
+  \node[hi,  anchor=north west, text width=5.7cm] (fit) at (0,-4.0)
+        {\textbf{Fit + freeze selection biases}\\ arm A/B: sign vs.\ proportional update\\ $u=0.001$ · one pass · 200 batches};
+  \node[box, anchor=north west, text width=5.7cm] (sim) at (0,-5.7)
+        {\textbf{Expert-output similarity}\\ mean-centered cosine\\ cap 100{,}000 tokens per layer};
+  \node[box, anchor=north west, text width=8.5cm] (abl) at (0,-7.6)
+        {\textbf{Mask-simulation ablation}\\ 2 routers $\times$ 4 rankings $\times$ 2 ratios
+         (+ layer-budget cells in arm C)};
+  \node[br,  anchor=north west, text width=5.4cm, minimum height=1.15cm] (rem) at (0,-9.9)
+        {\textbf{Physical removal}\\ registered 50\% redundancy arm};
+  \node[box, anchor=north west, text width=6.1cm, minimum height=1.15cm] (ev) at (6.4,-9.9)
+        {\textbf{Native measurements}\\ raw $\rightarrow$ sliced $\rightarrow$ refit perplexity;\\ MMLU · throughput · memory};
+  \draw[ar] (cal.south) -- (stats.north);
+  \draw[ar] (stats.south) -- (fit.north);
+  \draw[ar] (fit.south) -- (sim.north);
+  \draw[ar] (sim.south) -- (abl.north);
+  \draw[ar] (abl.south) -- (rem.north);
+  \draw[ar] (rem.east) -- (ev.west);
+  \draw[ar, dashed] (held.south) -- ++(0,-4.6) coordinate (j1);
+  \draw[ar, dashed] (j1) -| (abl.east);
+  \draw[ar, dashed] (j1) |- (ev.east);
+  \node[lab, anchor=west] at ($(j1)+(2.5mm,0)$) {evaluation only; never used to fit\\ biases, rankings or keep sets};
+\end{tikzpicture}
+\caption{Executed pipeline. Solid arrows carry information used for fitting; dashed
+arrows are evaluation-only. Arm A = sign update, uniform budget; arm B = proportional
+update, uniform budget; arm C = sign update, layer-wise budget for the redundancy arm.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Module responsibilities}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{paper} \textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\code{balance.py} & bias fitting (sign / proportional), Gini + KL balance reports\\
+\code{stats.py} & load counts, Gini, transfer ratio, KL divergence, Wilson intervals\\
+\code{similarity.py} & shared-input expert outputs, mean-centered cosine matrices\\
+\code{prune.py} & random / frequency / redundancy rankings, greedy removal,
+layer-wise budget allocator\\
+\code{moe.py} & selection-bias patching and \code{MaskSim} context (simulated removal)\\
+\code{eval.py} & perplexity, custom three-shot MMLU, forward-pass throughput, memory\\
+\code{pipeline.py} & protocol resolution, gates, orchestration of all arms\\
+\code{run.py}, \code{env.py} & run directories, provenance, environment capture\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ============================================================================
+\section{Method I: selection-only router balancing}
+\subsection{Two paths through the gate}
+OLMoE's gate computes logits $s = W_g x$ for all $n=64$ experts, selects the top-8 by
+$s$, and weights them by a softmax over $s$. We modify only the \emph{selection} path
+by adding a frozen per-expert bias $b$ (Figure~\ref{fig:selection}):
+\begin{equation}
+\mathrm{sel}(x) \;=\; \mathrm{topk}_8\!\big(s(x) + b\big),
+\qquad
+w_i(x) \;=\; \frac{\exp s_i(x)}{\sum_{j\in \mathrm{sel}(x)} \exp s_j(x)} .
+\end{equation}
+Biases change \emph{which} experts are chosen but never \emph{how much} a chosen
+expert contributes, so the layer output stays calibrated even if the bias vector is
+poorly fitted. This is what makes the mechanism safe to apply post hoc.
+
+\begin{figure}[ht]\centering
+\resizebox{0.94\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=ink, fill=paper, align=center, inner sep=5pt, font=\small, line width=0.5pt},
+  hi/.style={box, draw=maroon, fill=tintM},
+  br/.style={box, draw=bronze, fill=tintB},
+  ar/.style={-{Stealth[length=2.4mm]}, ink, line width=0.6pt}]
+  \node[box, text width=2.5cm] (tok) {\textbf{token state}\\ $x$};
+  \node[box, text width=2.8cm, right=7mm of tok] (logit) {\textbf{gate logits}\\ $s = W_g\,x$};
+  \node[hi, text width=3.7cm, right=16mm of logit, yshift=12mm] (sel)
+        {\textbf{selection path}\\ top-8 of $s + b$\\ bias changes indices only};
+  \node[br, text width=3.7cm, right=16mm of logit, yshift=-12mm] (wgt2)
+        {\textbf{weighting path}\\ softmax over unbiased $s$\\ renormalised on selected set};
+  \node[box, text width=2.9cm] (out) at ($(sel.east)!0.5!(wgt2.east) + (15mm,0)$)
+        {\textbf{MoE output}\\ $\sum_i w_i\,E_i(x)$};
+  \draw[ar] (tok) -- (logit);
+  \draw[ar, maroon] (logit.east) -- ++(0.5,0) |- (sel.west);
+  \draw[ar, bronze] (logit.east) -- ++(0.5,0) |- (wgt2.west);
+  \draw[ar, maroon] (sel.east) -| (out.north);
+  \draw[ar, bronze] (wgt2.east) -| (out.south);
+  \draw[ar, maroon, dashed] (sel.south) to[bend right=28]
+        node[fill=white, inner sep=1pt, font=\scriptsize\color{maroon}] {selected indices}
+        (wgt2.north);
+\end{tikzpicture}}%
+\caption{Selection-only biasing. The frozen bias $b$ enters the top-8 comparison
+(maroon) but the routing weights come from the unbiased logits (bronze).}
+\label{fig:selection}
+\end{figure}
+
+\subsection{The two update rules}
+Both rules are online (per calibration batch, batch 1), one pass, $u=0.001$,
+$c$ the cumulative per-expert load, $\bar c$ its mean:
+\begin{align}
+\text{sign (registered default):}\qquad
+\Delta b_i &= u\cdot\mathrm{sign}\!\big(\bar c - c_i\big),\\
+\text{proportional (arm B):}\qquad
+\Delta b_i &= u\cdot\frac{\bar c - c_i}{\bar c + 10^{-12}}.
+\end{align}
+The sign rule steps at full magnitude $u$ forever, so after 200 batches it saturates:
+the fitted biases reached $|b|=\SignBiasMax$ exactly. The proportional rule scales the
+step by the relative load gap, decaying to zero near balance for under-loaded experts
+but \emph{amplifying} corrections for hot ones; its fitted biases reached
+$|b|=\PropBiasMax$.
+
+\subsection{Balance and distribution-shift measures}
+For each split we record per-expert assignment counts and report
+\begin{itemize}
+\item the \textbf{mean layer Gini coefficient} of the assignment histogram
+      (lower = more even), and
+\item the per-layer \textbf{KL divergence} between the biased-router assignment
+      distribution and the original-router distribution on held-out text, in nats,
+      with a registered gate at $0.05$.
+\end{itemize}
+The \textbf{transfer ratio} divides the held-out Gini gain by the calibration gain:
+it measures how much of the balancing effect survives out of sample.
+
+% ============================================================================
+\section{Method II: similarity, greedy pruning, and the two budget policies}
+\subsection{Comparing experts on the same inputs}
+We run all 64 experts of a layer on common calibration states, mean-center each
+expert's outputs, and form the cosine matrix $S\in\mathbb{R}^{64\times64}$
+(capped at 100{,}000 tokens per layer). High $S_{ij}$ suggests experts $i$ and $j$
+produce similar outputs on the same tokens --- a candidate for interchangeability.
+
+\subsection{Removal priority and the greedy loop}
+The redundancy score of a surviving expert is its mean similarity to the others,
+weighted toward frequently used experts (utilization weight 0.25); the greedy loop
+removes the highest-priority expert, updates survivor scores, and re-checks the budget
+(Figure~\ref{fig:greedy}). Rankings compete against two baselines: \textbf{random}
+(seeds 42 and 123) and \textbf{frequency} (remove the least-assigned experts).
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink, fill=paper, align=left, inner sep=5pt, font=\small, line width=0.5pt},
+  hi/.style={box, draw=maroon, fill=tintM},
+  br/.style={box, draw=bronze, fill=tintB},
+  ar/.style={-{Stealth[length=2.4mm]}, ink, line width=0.6pt}]
+  \node[box, text width=3.7cm] (a) {\textbf{1 · compare}\\ run all 64 experts on\\ common calibration states};
+  \node[box, text width=3.7cm, right=6mm of a] (b) {\textbf{2 · measure}\\ centre outputs;\\ cosine matrix $S$};
+  \node[hi, text width=3.7cm, right=6mm of b] (c) {\textbf{3 · rank + remove}\\ drop the highest\\ removal-priority expert};
+  \node[br, text width=3.7cm, below=12mm of c] (d) {\textbf{4 · check budget}\\ 48 kept (25\%) or 32 kept (50\%)};
+  \node[box, text width=3.7cm, left=6mm of d] (e) {\textbf{5 · materialize}\\ registered 50\% arm only:\\ slice gate + expert weights};
+  \node[box, text width=3.7cm, left=6mm of e] (f) {\textbf{6 · evaluate}\\ raw, sliced-bias,\\ then refit-bias PPL};
+  \draw[ar] (a) -- (b); \draw[ar, maroon] (b) -- (c);
+  \draw[ar, maroon] ([xshift=-4mm]c.south) -- ([xshift=-4mm]d.north);
+  \draw[ar, bronze] ([xshift=4mm]d.north) -- ([xshift=4mm]c.south)
+        node[midway, right=1.2mm, font=\scriptsize\color{bronze}, align=left]
+        {budget left:\\ update survivor\\ scores, repeat};
+  \draw[ar] (d) -- (e); \draw[ar] (e) -- (f);
+  \draw[ar, bronze] (f.west) -- ++(-0.45,0) |- (a.west);
+\end{tikzpicture}
+\caption{Greedy removal loop. Similarity is collected once per router condition;
+only survivor scores are recomputed each step. Mask simulation evaluates keep-sets
+without destroying the model; step 5 is destructive and executed once per run.}
+\label{fig:greedy}
+\end{figure}
+
+\subsection{Budget policy 1: uniform (arms A and B)}
+Every layer keeps the same number of experts: 48 at the 25\% ratio, 32 at the 50\%
+ratio. The registered, physically materialized arm is redundancy ranking at 50\%.
+
+\subsection{Budget policy 2: layer-wise (arm C)}
+Arm C keeps the total budget fixed at $B=\lfloor 0.5\times1024\rfloor=512$ removals
+but allocates them across layers by largest remainder with weights
+\begin{equation}
+w_\ell \;=\; r_\ell - \min_{\ell'} r_{\ell'} + \varepsilon,
+\qquad r_\ell = \tfrac{2}{n(n-1)}\!\!\sum_{i<j} S^{(\ell)}_{ij},
+\end{equation}
+i.e.\ each layer's mean off-diagonal centered cosine, shifted so the least redundant
+layer keeps a small positive weight. The only per-layer constraint is ``keep at least
+one expert''; no per-layer ratio cap was registered. This design is what arm C tests.
+
+\subsection{Removal semantics}
+Physical removal slices the gate weight matrix and every expert module of the kept
+experts, re-indexes the router, and keeps top-8 unchanged. We evaluate the
+materialized model three ways: \textbf{raw} (no bias), \textbf{sliced} (pre-pruning
+biases re-indexed to survivors), and \textbf{refit} (a second calibration pass on the
+pruned model). Mask simulation (\code{MaskSim}) produces identical keep-set behaviour
+without touching weights, which is what makes the 16-cell ablation affordable.
+
+% ============================================================================
+\section{Experimental protocol}
+\subsection{Shared settings}
+All three arms ran the same code revision
+(\code{69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669}) on one Kaggle Tesla T4 with this
+recipe; every smoke test is excluded from all numbers below.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{paper} \textbf{Setting} & \textbf{Executed value}\\
+\midrule
+Checkpoint & \code{allenai/OLMoE-1B-7B-0924}; 16 MoE layers, 64 experts, top-8\\
+Precision & 8-bit weights (\code{bitsandbytes} 0.50.2), float16 compute\\
+Hardware & one Tesla T4, 14.56 GiB reported usable\\
+Calibration & WikiText-103 raw v1 train, 200 $\times$ 1{,}024 = 204{,}800 tokens (offset 109)\\
+Held-out eval & WikiText-103 raw v1 test, 100 $\times$ 1{,}024 input tokens (offset 102)\\
+Perplexity targets & 102{,}300 next-token targets, one contiguous test block\\
+Bias fitting & one pass, 200 batches, batch 1, $u=0.001$; sign (A, C) / proportional (B)\\
+Similarity & mean-centered cosine, cap 100{,}000 tokens per layer\\
+Ratios, seeds & 0.25 / 0.50 uniform; random seeds 42, 123; utilization weight 0.25\\
+Gates & baseline Gini $\geq0.20$; mean KL $\leq0.05$ nats; gain over frequency
+$\geq+1.0$; transfer $\geq0.50$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The three arms}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLLr@{}}
+\toprule
+\rowcolor{paper} \textbf{Arm} & \textbf{Run id} & \textbf{Balance rule} & \textbf{Budget policy} & \textbf{Wall-clock}\\
+\midrule
+A & \code{20261115-132639} & sign & uniform 25\%/50\% & \SignElapsed{} h\\
+B & \code{20261115-192307} & proportional & uniform 25\%/50\% & \PropElapsed{} h\\
+C & \code{20261115-214158} & sign & layer-wise (redundancy arm) & \LBElapsed{} h\\
+\bottomrule
+\end{tabularx}\par
+{\scriptsize\color{graytxt}Full run ids append \code{\_unknown\_kaggle\_full}, \code{\_unknown\_kaggle\_proportional}
+and \code{\_unknown\_kaggle\_layer\_budget} respectively; the \code{unknown} component is the git repo name field
+left blank in the Kaggle environment, not a missing revision.}
+\end{center}
+Each export also re-executed the sign/uniform full run before its variant; the three
+executions produced \emph{identical} headline metrics to full float precision
+(baseline \BaselinePpl{}, sliced \SignPrunedPpl{}, refit \SignRefitPpl{}), with
+wall-clock 10{,}549.45 s, 10{,}791.71 s and 10{,}350.19 s --- a useful determinism
+check across sessions. Figure~\ref{fig:timeline} shows when the arms ran; arms B and C
+overlapped on the same GPU.
+
+\fig{run_timeline}{Execution timeline of the three arms (UTC). Arm A is replicated inside
+exports B and C with byte-identical headline metrics.}{fig:timeline}
+
+% ============================================================================
+\section{Results I: balancing transfers --- and how much it distorts routing}
+\label{sec:balance}
+\finding{Answer to RQ1 (and part of RQ3)}{Both update rules improve held-out load
+balance and keep most of the calibration gain out of sample. The proportional rule
+gains slightly less Gini but distorts routing far less: every layer's KL stays under
+the 0.05-nat gate, versus 8 of 16 layers for the sign rule.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrrr@{}}
+\toprule
+\rowcolor{paper} & \multicolumn{2}{c}{\textbf{Sign update (A, C)}} &
+\multicolumn{2}{c}{\textbf{Proportional update (B)}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Measure} & before & after & before & after\\
+\midrule
+Gini, calibration & 0.2710 & 0.1563 & 0.2710 & 0.1914\\
+Gini, held-out test & 0.2833 & 0.1793 & 0.2833 & 0.2084\\
+\addlinespace
+Gini gain, calibration & \multicolumn{2}{c}{0.1147} & \multicolumn{2}{c}{0.0796}\\
+Gini gain, held-out & \multicolumn{2}{c}{0.1041} & \multicolumn{2}{c}{0.0749}\\
+Transfer ratio & \multicolumn{2}{c}{\SignTransfer} & \multicolumn{2}{c}{\PropTransfer}\\
+Mean layer KL, nats & \multicolumn{2}{c}{\SignKLMean} & \multicolumn{2}{c}{\PropKLMean}\\
+Max layer KL, nats & \multicolumn{2}{c}{\SignKLMax} & \multicolumn{2}{c}{\PropKLMax}\\
+Layers above the 0.05 gate & \multicolumn{2}{c}{8 of 16} & \multicolumn{2}{c}{0 of 16}\\
+Max $|b|$ after fitting & \multicolumn{2}{c}{\SignBiasMax\ (saturated)} &
+\multicolumn{2}{c}{\PropBiasMax}\\
+\bottomrule
+\end{tabularx}\par
+\src{\code{metrics/balance.json} and \code{metrics/summary.json}, arms A and B}
+\end{center}
+
+\fig{gini_balance}{Mean layer Gini before and after balancing, per update rule and
+split. The sign rule moves Gini further; the proportional rule keeps more of the
+original routing behaviour (annotations show the absolute gain).}{fig:gini}
+
+\fig{kl_per_layer}{Per-layer KL divergence between biased and original router
+assignment distributions on held-out text. Filled markers are the balance pass; open
+markers are the refit pass on the pruned model. The shaded band marks distributions
+above the registered 0.05-nat gate: the sign rule crosses it in 8 layers during
+balancing and 5 layers after refit; the proportional rule never does.}{fig:kl}
+
+\subsection{Why better balance is not a quality guarantee}
+Gini measures how evenly tokens are spread across experts; it says nothing about
+\emph{which} experts a token should visit. A router can be perfectly balanced and
+wrong. The KL columns quantify how far balancing pushes the router away from the
+model's own routing preferences --- and \S\ref{sec:ablation} shows this distortion
+has a direct quality cost: in every ranking condition, adding either bias vector
+\emph{worsened} the simulated perplexity relative to the original router. Balancing
+makes the load ledger prettier while making the model slightly worse; the proportional
+rule simply does less damage.
+
+% ============================================================================
+\section{Results II: the controlled pruning ablation}
+\label{sec:ablation}
+\finding{Answer to RQ2}{No. Centered-cosine redundancy ranking loses to frequency
+ranking in all 8 router-condition cells of the uniform ablation, by margins from
+$-1.4$ to $-24.0$ perplexity points. The registered headline gate
+(gain $\geq+1.0$) fails in both arms.}
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\rowcolor{paper} \textbf{Ranking instance} & \textbf{Original router} &
+\textbf{Balanced, sign} & \textbf{Balanced, prop.} & \textbf{sign $-$ prop.}\\
+\midrule
+\ablationrowsfull
+\bottomrule
+\end{tabular}\par
+\src{\code{metrics/ablation\_2x2.json}, arms A, B and C}
+\end{center}
+
+Each cell is a held-out mask-simulation perplexity on the same 102,300-token block
+(baseline \BaselinePpl{}; dotted line in Figure~\ref{fig:ablation}). The right column
+is the sign-balanced cell minus its proportional counterpart: positive means the
+proportional rule produced the better (lower) number, and it is positive in all eight
+rows --- RQ3's ablation-level answer.
+
+\fig{ablation_grid}{The uniform ablation, log scale. Grey bars share the original
+router across both arms; maroon bars are balanced with sign biases (arm A), bronze
+bars with proportional biases (arm B). Frequency ranking (removing least-used
+experts) is the only ranking that beats random seeding; redundancy never does.}
+{fig:ablation}
+
+\subsection{Reading the table}
+\begin{itemize}
+\item \textbf{Frequency wins}. At 25\% removal with the original router it even
+      \emph{improves} over the unpruned baseline (13.00 vs.\ 15.27) --- the
+      least-assigned experts are close to free. The best observed cell is one
+      contiguous-block measurement; we did not materialize that cell, so we treat it
+      as promising, not deployable.
+\item \textbf{Redundancy loses}. Its centered-cosine ranking keeps frequently
+      co-active look-alikes and drops experts that were individually distinctive,
+      which is the opposite of what the held-out block rewards.
+\item \textbf{Biases cost quality here}. Under the original router,
+      50\%-removal frequency gives 40.56; under balanced routers, 46.14 (sign) /
+      40.95 (prop). The bias vectors were fitted on calibration text and never saw
+      the pruning, so their top-8 choices drift after removal.
+\item \textbf{Seeds matter a lot}. Random seed 123 beats seed 42 by 11--53 points at
+      50\% removal, so single-seed comparisons of expensive methods are untrustworthy.
+\end{itemize}
+
+% ============================================================================
+\section{Results III: materialized 50\%-removal models}
+\label{sec:materialized}
+\finding{Answer to RQ3}{Yes --- decisively at equal effort. With identical data,
+seeds, ratios, and step size, proportional biases cut the materialized 50\%-removal
+perplexity from \SignPrunedPpl{} to \PropPrunedPpl{} sliced (a $9.87$-point
+improvement) and to \PropRefitPpl{} after refit. Still, every
+materialized model is 4--5$\times$ worse than the unpruned baseline.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrr@{}}
+\toprule
+\rowcolor{paper} \textbf{Materialized condition (50\% removed, 32/layer)} & \textbf{Raw} &
+\textbf{Sliced bias} & \textbf{Refit bias}\\
+\midrule
+Arm A --- sign update, uniform & \SignRawPrunedPpl & \SignPrunedPpl & \SignRefitPpl\\
+Arm B --- proportional update, uniform & \PropRawPrunedPpl & \PropPrunedPpl & \PropRefitPpl\\
+Arm C --- sign update, layer budget & \LBRawPrunedPpl & \LBPrunedPpl & crashed$^{*}$\\
+\bottomrule
+\end{tabularx}\par
+{\scriptsize\color{graytxt}$^{*}$ Arm C's refit raised
+\code{RuntimeError: stack expects each tensor to be equal size, but got [40] at entry 0
+and [1] at entry 1} --- see \S\ref{sec:layerbudget}. }
+\end{center}
+
+\fig{headline_ppl}{Held-out perplexity of every materialized condition plus two
+reference points (log scale). The proportional arm dominates the sign arm at every
+stage; the layer-budget arm is off the readable scale.}{fig:headline}
+
+\notebox{The one result that changed our mind}{We expected the sign update (the
+registered DeepSeek-style default) to be at least as good as the proportional
+variant, since it moves Gini further. The opposite held everywhere it can be
+compared: all 8 balanced ablation cells, both materialized perplexities, and both
+refits. The mechanism is visible in Figure~\ref{fig:kl}: the sign rule saturates at
+$|b|=0.2$ and drags 8 layers past the KL gate, while the proportional rule makes
+smaller, gap-aware corrections and stays at \PropKLMax{} nats. A balance metric can
+be improved in a way that hurts the model; the KL constraint is the guardrail that
+caught this.}
+
+\subsection{Storage}
+\figw{storage}{Counted state-dict tensor storage before and after the registered
+50\%-removal arm (arms A, B, C all save the same bytes). The measure counts tensor
+entries exposed by \code{state\_dict()}; it is not a serialized-file size and
+excludes unexposed quantization metadata.}{fig:storage}{0.62}
+
+\begin{center}\small
+\begin{tabularx}{0.86\linewidth}{@{}lrr@{}}
+\toprule
+\rowcolor{paper} \textbf{Storage measure} & \textbf{Before} & \textbf{After}\\
+\midrule
+Counted parameters & 6{,}919{,}161{,}856 & 3{,}696{,}887{,}808\\
+Tensor-byte proxy & 7{,}144{,}741{,}952 B & 3{,}913{,}029{,}184 B\\
+Same proxy in GiB & 6.654 & 3.644\\
+\midrule
+Saved & \multicolumn{2}{c}{\SavedBytes{} bytes = \SavedGiB{} GiB = \SavedPercent\%}\\
+\bottomrule
+\end{tabularx}\par
+\src{\code{metrics/summary.json} and the \code{params} block of \code{metrics/pruned\_eval.json}}
+\end{center}
+
+\subsection{Bias refitting on the pruned model}
+A second calibration pass on the pruned model recovers part of the loss:
+\SignRefitPpl{} vs.\ \SignPrunedPpl{} in arm A ($-0.5934$ points) and \PropRefitPpl{}
+vs.\ \PropPrunedPpl{} in arm B ($-0.2975$ points). Refitting also improves balance on
+the pruned model (held-out Gini $0.2328\rightarrow0.1349$ sign,
+$0.2317\rightarrow0.1699$ proportional) with transfer ratios \SignRefitTransfer{} /
+\PropRefitTransfer. Refitting is cheap (269 s / 264 s) relative to the full run, and
+the fitted biases re-slice cleanly in the uniform arms --- but not in arm C
+(\S\ref{sec:layerbudget}).
+
+% ============================================================================
+\section{Results IV: the layer-budget post-mortem}
+\label{sec:layerbudget}
+\finding{Answer to RQ4}{No --- and instructively so. Allocating the 512-removal
+budget by per-layer mean cosine similarity produced a catastrophically lopsided keep
+pattern (three layers left with one expert), perplexity of \LBPrunedPpl{}, and a
+refit crash. The allocator's signal varied by only \RedRange{} across layers, so the
+``redundant'' layers it attacked were distinguished by noise.}
+
+\subsection{What the allocator did}
+Arm C's ablation shows the budgeted cells collapsing: unbalanced budgeted cells give
+4{,}496.6 (25\% of budget) and 92{,}575.9 (50\%), balanced ones 15{,}355.6 and
+73{,}906.2. The materialized arm kept
+$[40, 1, 1, 37, 42, 47, 41, 46, 46, 43, 40, 28, 37, 37, 25, 1]$ experts across the 16
+layers: layers 1, 2 and 15 kept a \emph{single} expert each (the allocator's hard
+floor), while layer 5 kept 47.
+
+\fig{layer_budget}{The failure mechanism. Top: the per-layer redundancy signal
+(mean off-diagonal centered cosine) that drives the allocation --- nearly flat, range
+\RedRange{}. Bottom: experts kept after the materialized removal; maroon bars mark
+layers collapsed to $\leq8$ experts, which is fewer than top-8 routing can use.}
+{fig:layerbudget}
+
+Three design flaws compounded:
+\begin{enumerate}
+\item \textbf{A noise-level signal}. Mean-centered cosine hovers near zero
+      (Figure~\ref{fig:simheat}): the strongest layer signal differs from the weakest
+      by \RedRange{}, well within the block-to-block variability of the calibration
+      slice. Largest-remainder allocation then concentrates on whichever layers
+      happen to have the ``highest'' values --- here layers 2, 1, 15.
+\item \textbf{No minimum-capacity guard}. The only constraint was ``keep
+      $\geq1$ expert per layer''. Nothing required keeping $\geq$ top-8 experts, so
+      three layers could no longer honour top-8 routing at all.
+\item \textbf{A refit path assuming uniform layer sizes}. The refit stacks per-layer
+      bias tensors and crashed on the first non-uniform shape
+      (\code{[40] vs [1]}). The failure was recorded in the run notes; the arm is
+      reported as crashed, not silently dropped.
+\end{enumerate}
+
+\fig{similarity_heatmap}{Layer 1's centered-cosine matrix (diagonal masked; collapsed
+layer, kept 1 of 64). Off-diagonal values concentrate just below zero with a long
+thin tail above --- there is no strong pair structure for an allocator to exploit,
+and the two visible dark cells are the only expert pairs with cosine above 0.1.}
+{fig:simheat}
+
+\notebox{Negative results are results}{Arm C cost 2.55 h of T4 time and returned a
+perplexity five orders of magnitude off the baseline --- but it falsified a specific
+design hypothesis (``allocate by measured redundancy'') with a recorded mechanism,
+crash, and gates. The 45.23\% storage saving it achieved is identical to the other
+arms: the failure is entirely a routing-capacity failure, not a storage failure.}
+
+\subsection{Throughput note}
+Arm C's forward-pass throughput was \LBThrMean{}\,$\pm$\,\LBThrStd{} tokens/s ---
+\emph{higher} than arm A's \SignThrMean{}\,$\pm$\,\SignThrStd{} --- simply because
+collapsed layers dispatch far fewer experts per token. Speed gained by degenerate
+routing is not a quality trade we would ever accept, but it is a measurable signature
+of the collapse: a healthy budgeted arm should \emph{not} accelerate forward passes
+relative to its uniform counterpart.
+
+% ============================================================================
+\section{MMLU and throughput}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrr@{}}
+\toprule
+\rowcolor{paper} \textbf{Pruned model (no selection bias applied)} &
+\textbf{Arm A (sign)} & \textbf{Arm B (prop.)} & \textbf{Arm C (budget)}\\
+\midrule
+Three-shot MMLU accuracy & \SignMMLUPct\% & \PropMMLUPct\% & \LBMMLUPct\%\\
+(correct / 500) & (\SignMMLUN/500) & (\PropMMLUN/500) & (\LBMMLUN/500)\\
+Wilson 95\% interval & [\SignMMLULo, \SignMMLUHi]\% & [\PropMMLULo, \PropMMLUHi]\% &
+[\LBMMLULo, \LBMMLUHi]\%\\
+Forward-pass tokens/s & \SignThrMean\,$\pm$\,\SignThrStd & \PropThrMean\,$\pm$\,\PropThrStd &
+\LBThrMean\,$\pm$\,\LBThrStd\\
+\bottomrule
+\end{tabularx}\par
+\src{\code{metrics/pruned\_eval.json}, \code{mmlu} and \code{throughput} blocks}
+\end{center}
+
+All three pruned models sit at or below the four-choice chance level of 25\%: the
+MMLU intervals all straddle 25\%, consistent with the 4--5$\times$ perplexity
+explosions. These are measurements of the pruned models \emph{without} selection
+biases, before sliced or refit bias contexts; we did not measure the unpruned model's
+MMLU, so no retention percentage is claimed. Forward-pass tokens/s is a
+microbenchmark, not autoregressive generation speed.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{figures_full/mmlu_subjects.pdf}
+\caption{Per-subject accuracy of arm A's pruned model for the 22 subjects with at
+least eight questions (olive above chance, maroon at or below). Spread is enormous
+(0--62\%) with wide intervals at these $n$; the aggregate 26.0\% hides both.}
+\label{fig:mmlu}
+\end{figure}
+
+\subsection{Memory}
+Peak CUDA allocation while evaluating the materialized model was 7.307 GiB
+(reserved 7.447 GiB) on the 14.56 GiB T4 --- the 8-bit pruned model (3.653 GiB
+allocated) fits comfortably, which is what made native evaluation possible at all.
+
+% ============================================================================
+\section{Registered gates across the three arms}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrL@{}}
+\toprule
+\rowcolor{paper} \textbf{Gate} & \textbf{Threshold} & \textbf{Direction} & \textbf{Outcome per arm}\\
+\midrule
+Baseline calibration Gini & $\geq0.20$ & decision & 0.2710 in all arms
+$\rightarrow$ proceed with balancing\\
+Mean held-out KL, nats & $\leq0.05$ & constraint & A \SignKLMean\ pass ·
+B \PropKLMean\ pass · C \LBKLMean\ pass\\
+Gain over frequency, PPL pts & $\geq+1.0$ & constraint & A \SignGainHeadline\ fail ·
+B \PropGainHeadline\ fail · C $-73{,}860.10$ fail\\
+Balance transfer ratio & $\geq0.50$ & constraint & A \SignTransfer\ pass ·
+B \PropTransfer\ pass · C \LBTransfer\ pass\\
+\bottomrule
+\end{tabularx}\par
+\src{\code{metrics/gates.json}, arms A, B and C}
+\end{center}
+
+A completed run and a supported hypothesis are different outcomes: the pipeline
+finished in all three arms, two of four registered constraints pass everywhere, and
+the scientific gate that matters --- redundancy beats frequency --- failed in every
+router condition, as pre-registered.
+
+\paragraph{A note on arm C's gate values.} Arm C's KL ($0.04464$) and transfer
+($0.9074$) are bitwise identical to arm A's, and this is what the export records:
+the layer-budget run keeps \code{update\_mode: sign}, so it re-executes the same
+seeded sign-balancing stage before materializing the budgeted cells. Those two
+gates therefore measure the shared balancing stage, not the collapsed budgeted
+model --- whose router shift was never gated (and, at five orders of magnitude off
+baseline perplexity, would certainly not have passed). The gain-over-frequency
+gate is the only arm-C-specific measurement, and it is the one that fails.
+
+% ============================================================================
+\section{Discussion, limitations, and next experiments}
+\subsection{What the three arms establish}
+\begin{itemize}
+\item \textbf{Balancing works as a routing intervention but costs quality when
+      applied blind.} Both rules improve Gini with high transfer; both make held-out
+      perplexity worse in ablation cells. The proportional rule trades a little Gini
+      for much lower routing distortion and is strictly better downstream --- our
+      clearest positive engineering finding.
+\item \textbf{Mean-centered cosine is not a deletion-safety signal on OLMoE.} It
+      fails as an \emph{expert} ranking against frequency (RQ2) and fails more
+      spectacularly as a \emph{layer} allocation signal (RQ4). Its distribution
+      (Figure~\ref{fig:simheat}) concentrates just below zero with weak tails: two
+      experts rarely look alike enough to substitute on held-out text.
+\item \textbf{Frequency ranking is the strong baseline.} Cheap, deterministic, and it
+      improves perplexity at 25\% removal with the original router --- a cell worth
+      materializing and measuring on MMLU before any further machinery.
+\item \textbf{Capacity guards are non-negotiable.} Any future budget allocator needs
+      an explicit per-layer minimum (e.g.\ keep $\geq 2\times$top-8) and a signal
+      whose dynamic range is validated before it controls the budget.
+\end{itemize}
+
+\subsection{Limitations that affect interpretation}
+\begin{itemize}
+\item Perplexity is one contiguous 102,300-target block of WikiText-103 test; it is
+      not a multi-corpus estimate and single-block cells carry block variance
+      (visible in the seed spread).
+\item MMLU uses a custom 500-question three-shot subset, not the official harness;
+      per-subject $n$ are small (Figure~\ref{fig:mmlu}).
+\item We measured MMLU/throughput only for the pruned models, so no retention
+      percentage or speedup versus the unpruned model is claimed.
+\item The 8-bit checkpoint, fp16 compute, and T4 make results hardware- and
+      precision-specific; the storage figure is a counted-tensor proxy, not a file
+      size.
+\item Arms B and C each changed one factor against arm A (update rule; budget
+      policy) --- good isolation, but they also re-ran arm A's pipeline, so arm A
+      numbers come from three concordant executions rather than one.
+\item Arm C's ablation reuses arm A's uniform cells; only its budgeted cells are new,
+      and its refit crashed, so refit behaviour under non-uniform budgets is unknown.
+\end{itemize}
+
+\subsection{Next experiments}
+\begin{enumerate}
+\item Materialize the \textbf{frequency @25\%, original-router} cell (best observed:
+      13.00) and measure its MMLU and throughput --- the cheapest candidate for a
+      deployable model.
+\item Re-run the layer-budget allocator with (i) a per-layer floor of 16 kept
+      experts, (ii) a signal with validated spread (e.g.\ per-layer frequency
+      imbalance instead of cosine), and (iii) a refit path that handles ragged
+      per-layer bias tensors.
+\item Sweep the proportional rule's step size ($u\in\{0.0003,0.001,0.003\}$) to see
+      whether its KL advantage persists while Gini gain approaches the sign rule's.
+\item Extend bias fitting to two calibration passes on \emph{diverse} text blocks to
+      test whether the sliced-bias perplexity penalty in ablation cells disappears.
+\end{enumerate}
+
+% ============================================================================
+\section{Validation, provenance, and reproducibility}
+\subsection{Engineering validation}
+The bundled local test log records \textbf{178 passed, 11 skipped, 2 subtests passed}
+--- CPU and tiny-model checks covering ranking determinism, mask-simulation equality
+with physical removal at equal keep sets, gate logic, and the CUDA failure modes we
+hit before the first completed run. All three arms ran under the same pinned
+environment: Python 3.13.16, PyTorch 2.11.0+cu130, Transformers 4.48.3, Accelerate
+1.15.0, bitsandbytes 0.50.2, CUDA 13.0 on the T4 (cc 7.5).
+
+\subsection{Provenance and audit trail}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{paper} \textbf{Item} & \textbf{Value}\\
+\midrule
+Code revision & \code{69c6ddcf6d1333628fbcd5d2b7fc601c1cd06669} (all arms)\\
+Arm A run & \code{20261115-132639\_unknown\_kaggle\_full} (started 13:26:37 UTC)\\
+Arm B run & \code{20261115-192307\_unknown\_kaggle\_proportional} (19:23:05 UTC)\\
+Arm C run & \code{20261115-214158\_unknown\_kaggle\_layer\_budget} (21:41:56 UTC)\\
+Arm A replications & \code{20261115-162312} (export B) and \code{20261115-184924}
+(export C): identical headline metrics\\
+Excluded & all six \code{smoke\_NOT\_PROTOCOL} runs (smaller data, not evidence)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Where each reported result comes from}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\rowcolor{paper} \textbf{Result} & \textbf{Source file (per run directory)}\\
+\midrule
+Balance table, Gini/KL figure & \code{metrics/balance.json}, \code{metrics/summary.json}\\
+Ablation table and grid & \code{metrics/ablation\_2x2.json}\\
+Materialized perplexities, refit & \code{metrics/pruned\_eval.json},
+\code{metrics/summary.json} (\code{refit} block)\\
+Layer-budget keep pattern & \code{metrics/pruned\_removal.json}, \code{sim\_unbalanced/*.npy}\\
+Refit crash record & \code{metrics/summary.json} $\rightarrow$ \code{notes}\\
+MMLU, throughput, memory & \code{metrics/pruned\_eval.json}\\
+Gate outcomes & \code{metrics/gates.json}\\
+Protocol and environment & \code{config.resolved.yaml}, \code{env.txt},
+\code{notebook\_settings.json}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Reproduce}
+\begin{enumerate}
+\item Open \code{notebooks/04\_kaggle\_safe\_run.ipynb} on Kaggle; enable a T4 GPU
+      and Internet.
+\item Arm A needs \code{RUN\_FULL=True}; arm B additionally
+      \code{RUN\_PROPORTIONAL=True}; arm C additionally
+      \code{RUN\_LAYER\_BUDGET=True} (update mode stays \code{sign}).
+\item Keep the registered counts, ratios, seeds and offsets; run setup, preflight,
+      smoke and full cells in order; export before the session ends.
+\item Regenerate this report's figures and macros with
+      \code{python3 tools/report\_figures\_v2.py}, then
+      \code{latexmk -xelatex report/routerguard\_full\_report.tex}.
+\end{enumerate}
+
+% ============================================================================
+\section{Conclusion}
+RouterGuard set out to make post-hoc MoE compression safer with two mechanisms:
+selection-only router balancing and similarity-guided expert removal. The three
+completed runs give a clear, evidence-backed verdict. Frozen biases reliably improve
+load balance and transfer out of sample; the gap-proportional update dominates the
+sign update downstream while distorting routing far less. Centered-cosine redundancy
+--- our original hypothesis --- is falsified twice: as an expert ranking it loses to
+plain frequency pruning everywhere, and as a layer-budget signal it collapses to
+noise, breaks top-8 routing, and produces a $73{,}745$-perplexity model. What
+survives is a 45.23\% storage saving, a much better balancing rule, a strong cheap
+baseline (frequency @25\% at 13.00 perplexity, pending confirmation), and a
+well-documented failure mode that tells the next iteration exactly which guardrails
+to build. We submit the code, the three raw exports, the tests, and this report as
+our project deliverable.
+
+\vspace{4mm}
+\begin{center}\small\color{graytxt}
+RouterGuard · Natural Language Processing 2026 · group report · compiled 16 November 2026
+\end{center}
+
+\end{document}

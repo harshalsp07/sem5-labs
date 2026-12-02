@@ -1,0 +1,33 @@
+# Normalise text files to LF in the repository.
+* text=auto eol=lf
+
+# Binary assets — never apply line-ending conversion or text diffs.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.svg   text
+*.zip   binary
+*.7z    binary
+*.rar   binary
+*.tar   binary
+*.gz    binary
+*.pt    binary
+*.pth   binary
+*.onnx  binary
+*.h5    binary
+*.pkl   binary
+*.npy   binary
+*.npz   binary
+*.db    binary
+*.sqlite binary
+*.sqlite3 binary
+*.pptx  binary
+*.docx  binary
+*.xlsx  binary
+
+# Notebooks are JSON, but Git's default diff is noisy; keep them as text.
+*.ipynb text

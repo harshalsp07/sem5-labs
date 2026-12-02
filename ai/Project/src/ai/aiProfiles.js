@@ -5,7 +5,7 @@ export const AIProfiles = {
     id: 'minimax',
     name: 'Minimax Grandmaster',
     avatar: '🧠',
-    description: 'Advanced Expectiminimax game tree search with 2-ply lookahead & dynamic game-phase adaptation.',
+    description: 'Advanced Expectiminimax game tree search with configurable lookahead & dynamic game-phase adaptation.',
     depth: 2,
     weights: { ...DefaultWeights }
   },

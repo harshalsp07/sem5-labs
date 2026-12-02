@@ -1,0 +1,4 @@
+-- Scratchpad: paste the ONE query you are currently working on here.
+-- Run it instantly with:
+--   sqlite3 -init 4_tools/sqliterc 3_data/university.db
+--   then:  .read 4_tools/scratch.sql

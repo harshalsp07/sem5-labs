@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">14 / Result 3 / storage is not quality</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Physical 50% redundancy pruning; compare each router condition explicitly.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Evidence: summary.json + pruned_eval.json. Bytes are state-dict tensor proxies, not file sizes.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">14</text>
+<text x="64" y="250.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="start" fill="#7a2e2e">Counted tensor storage</text>
+<text x="64" y="309.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="start" fill="#2b2521">Before: 6.654 GiB</text>
+<rect x="64" y="320" width="600.0" height="60" rx="0" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="64" y="444.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" text-anchor="start" fill="#2b2521">After: 3.644 GiB</text>
+<rect x="64" y="455" width="328.60774065364035" height="60" rx="0" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="64" y="643.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="48" text-anchor="start" fill="#7a2e2e">45.23% saved</text>
+<rect x="762" y="220" width="330" height="80" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="261.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Model condition</text>
+<rect x="1092" y="220" width="284" height="80" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="261.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Test PPL ↓</text>
+<rect x="762" y="300" width="330" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="341.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Unpruned</text>
+<rect x="1092" y="300" width="284" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="341.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">15.2721</text>
+<rect x="762" y="380" width="330" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="421.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Sign + bias</text>
+<rect x="1092" y="380" width="284" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="421.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">70.1675</text>
+<rect x="762" y="460" width="330" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="501.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Sign + refit</text>
+<rect x="1092" y="460" width="284" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="501.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">69.5742</text>
+<rect x="762" y="540" width="330" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="581.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Prop. + bias</text>
+<rect x="1092" y="540" width="284" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="581.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">60.2962</text>
+<rect x="762" y="620" width="330" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="777" y="661.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Prop. + refit</text>
+<rect x="1092" y="620" width="284" height="80" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1107" y="661.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">59.9987</text>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#f2e3df" stroke="#7a2e2e" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#7a2e2e">We reduced storage, but did not preserve quality. Better than another pruned arm ≠ good enough.</text>
+</svg>

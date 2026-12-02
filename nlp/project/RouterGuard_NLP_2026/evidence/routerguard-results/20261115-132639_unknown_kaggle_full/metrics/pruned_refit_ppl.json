@@ -1,0 +1,6 @@
+{
+  "ppl_pruned": 70.16752200590851,
+  "ppl_refit": 69.5741604830564,
+  "delta": -0.5933615228521063,
+  "note": "refit biases fitted on the pruned model; negative delta = recovery vs the pre-pruning bias re-applied to the pruned router"
+}

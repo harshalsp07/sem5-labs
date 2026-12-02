@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="context-stroke"/></marker></defs>
+<rect x="0" y="0" width="1440" height="960" rx="0" fill="#faf8f4" stroke="#faf8f4" stroke-width="2"/>
+<text x="60" y="82.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="44" text-anchor="start" fill="#2b2521">04 / A tiny routing example</text>
+<text x="64" y="134.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#655d56">Synthetic teaching example: 4 experts, top-2. The real model uses 64 and top-8.</text>
+<polyline points="64,162 1376,162" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<polyline points="64,886 1376,886" fill="none" stroke="#c9c1b8" stroke-width="1"/>
+<text x="64" y="921.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" text-anchor="start" fill="#655d56">Illustration only — not experiment data. Mixing still draws scores from s.</text>
+<text x="1310" y="924.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" text-anchor="start" fill="#7a2e2e">04</text>
+<rect x="64" y="215" width="280" height="77" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="256.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Expert</text>
+<rect x="344" y="215" width="250" height="77" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="256.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Original s</text>
+<rect x="594" y="215" width="250" height="77" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="256.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Bias b</text>
+<rect x="844" y="215" width="260" height="77" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="859" y="256.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Selection s+b</text>
+<rect x="1104" y="215" width="272" height="77" rx="0" fill="#f5ecda" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1119" y="256.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#7a2e2e">Selected after</text>
+<rect x="64" y="292" width="280" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">E1</text>
+<rect x="344" y="292" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.50</text>
+<rect x="594" y="292" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">−0.25</text>
+<rect x="844" y="292" width="260" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="859" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.25</text>
+<rect x="1104" y="292" width="272" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1119" y="333.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">No</text>
+<rect x="64" y="369" width="280" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="410.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">E2</text>
+<rect x="344" y="369" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="410.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.30</text>
+<rect x="594" y="369" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="410.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.00</text>
+<rect x="844" y="369" width="260" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="859" y="410.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.30</text>
+<rect x="1104" y="369" width="272" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1119" y="410.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Yes</text>
+<rect x="64" y="446" width="280" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="487.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">E3</text>
+<rect x="344" y="446" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="487.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.15</text>
+<rect x="594" y="446" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="487.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">+0.20</text>
+<rect x="844" y="446" width="260" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="859" y="487.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.35</text>
+<rect x="1104" y="446" width="272" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1119" y="487.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">Yes</text>
+<rect x="64" y="523" width="280" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="79" y="564.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">E4</text>
+<rect x="344" y="523" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="359" y="564.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.05</text>
+<rect x="594" y="523" width="250" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="609" y="564.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.00</text>
+<rect x="844" y="523" width="260" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="859" y="564.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">0.05</text>
+<rect x="1104" y="523" width="272" height="77" rx="0" fill="#ffffff" stroke="#c9c1b8" stroke-width="1"/>
+<text x="1119" y="564.0" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="start" fill="#2b2521">No</text>
+<rect x="64" y="656" width="590" height="100" rx="10" fill="#f5ecda" stroke="#865b17" stroke-width="2"/>
+<text x="359.0" y="717.25" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="middle" fill="#865b17">Before bias: E1 + E2</text>
+<rect x="786" y="656" width="590" height="100" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="1081.0" y="717.25" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" text-anchor="middle" fill="#506334">After bias: E3 + E2</text>
+<polyline points="662,706 778,706" fill="none" stroke="#7a2e2e" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="64" y="782" width="1312" height="80" rx="10" fill="#eff1e4" stroke="#506334" stroke-width="2"/>
+<text x="720.0" y="831.375" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" text-anchor="middle" fill="#506334">Balanced routing changes who gets work. It does not prove better language predictions.</text>
+</svg>

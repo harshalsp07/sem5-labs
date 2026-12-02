@@ -1,0 +1,33 @@
+{
+  "mini_params": 4172034,
+  "mini_train_time": 61.86,
+  "mini_acc": 0.7076,
+  "mini_f1": 0.7106,
+  "train_losses": [
+    0.6632,
+    0.5326,
+    0.3942,
+    0.2518,
+    0.149
+  ],
+  "val_accuracies": [
+    0.6617,
+    0.7122,
+    0.6961,
+    0.7167,
+    0.7076
+  ],
+  "bert_params": 109483778,
+  "bert_full_train_time": 56.41,
+  "bert_full_acc": 0.9232,
+  "bert_full_f1": 0.9248,
+  "frozen_trainable": 1538,
+  "frozen_total": 109483778,
+  "bert_frozen_train_time": 38.15,
+  "bert_frozen_acc": 0.8521,
+  "bert_frozen_f1": 0.8554,
+  "distil_params": 66955010,
+  "distil_train_time": 29.84,
+  "distil_acc": 0.9083,
+  "distil_f1": 0.9096
+}
